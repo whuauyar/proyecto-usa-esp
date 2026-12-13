@@ -52,7 +52,6 @@
       "slug": "Slug (URL pública)",
       "slugHelp": "Solo minúsculas, números y guiones. Ej.: bbb-quality-painting",
       "legalName": "Razón social",
-      "logoUrl": "URL del logo",
       "primaryColor": "Color principal",
       "secondaryColor": "Color secundario",
       "whatsappNumber": "Número de WhatsApp",
@@ -115,10 +114,26 @@
     "unique": "Este valor ya está en uso",
     "regex": "Formato no válido",
     "enum": "Opción no válida",
-    "default": "Valor no válido"
+    "default": "Valor no válido",
+    "file": "Debes elegir un archivo",
+    "svgUnsafe": "El SVG contiene scripts o recursos externos",
+    "file_size": "El archivo supera los 2 MB",
+    "file_extname": "Tipo de archivo no permitido (PNG, JPG, SVG o WEBP)"
   },
   "notFound": {
     "title": "Página no encontrada",
     "back": "Volver al inicio"
+  },
+  "logo": {
+    "label": "Logo de la empresa",
+    "choose": "Elegir archivo de logo",
+    "drop": "Arrastra el logo aquí o haz clic para elegirlo",
+    "hint": "PNG, JPG, SVG o WEBP · máximo 2 MB",
+    "preview": "Vista previa del logo",
+    "remove": "Quitar logo",
+    "errors": {
+      "type": "Tipo de archivo no permitido (PNG, JPG, SVG o WEBP)",
+      "size": "El archivo supera los 2 MB"
+    }
   }
 }

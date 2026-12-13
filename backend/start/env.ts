@@ -40,4 +40,13 @@ export default await Env.create(new URL('../', import.meta.url), {
 
   // CORS: orígenes permitidos en producción (separados por coma)
   CORS_ORIGIN: Env.schema.string.optional(),
+
+  // Archivos (logos, PDFs): disco 'fs' (local) o 's3' (Railway Buckets / S3 compatible)
+  DRIVE_DISK: Env.schema.enum(['fs', 's3'] as const),
+  S3_ENDPOINT: Env.schema.string.optional(),
+  S3_BUCKET: Env.schema.string.optional(),
+  S3_REGION: Env.schema.string.optional(),
+  S3_ACCESS_KEY_ID: Env.schema.string.optional(),
+  S3_SECRET_ACCESS_KEY: Env.schema.string.optional(),
+  S3_FORCE_PATH_STYLE: Env.schema.boolean.optional(),
 })

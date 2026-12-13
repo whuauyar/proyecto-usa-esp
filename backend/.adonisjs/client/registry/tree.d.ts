@@ -2,6 +2,9 @@
 import type { routes } from './index.ts'
 
 export interface ApiDefinition {
+  logos: {
+    show: typeof routes['logos.show']
+  }
   auth: {
     login: typeof routes['auth.login']
     logout: typeof routes['auth.logout']
@@ -21,6 +24,10 @@ export interface ApiDefinition {
         update: typeof routes['admin.companies.users.update']
         destroy: typeof routes['admin.companies.users.destroy']
       }
+    }
+    logos: {
+      store: typeof routes['admin.logos.store']
+      destroy: typeof routes['admin.logos.destroy']
     }
   }
   company: {

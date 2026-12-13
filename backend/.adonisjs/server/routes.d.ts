@@ -4,6 +4,7 @@ type ParamValue = string | number | bigint | boolean
 
 export type ScannedRoutes = {
   ALL: {
+    'logos.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'auth.login': { paramsTuple?: []; params?: {} }
     'auth.logout': { paramsTuple?: []; params?: {} }
     'auth.me': { paramsTuple?: []; params?: {} }
@@ -12,6 +13,8 @@ export type ScannedRoutes = {
     'admin.companies.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.companies.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.companies.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.logos.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.logos.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.companies.users.index': { paramsTuple: [ParamValue]; params: {'companyId': ParamValue} }
     'admin.companies.users.store': { paramsTuple: [ParamValue]; params: {'companyId': ParamValue} }
     'admin.companies.users.show': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
@@ -20,6 +23,7 @@ export type ScannedRoutes = {
     'company.company.show': { paramsTuple?: []; params?: {} }
   }
   GET: {
+    'logos.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'auth.me': { paramsTuple?: []; params?: {} }
     'admin.companies.index': { paramsTuple?: []; params?: {} }
     'admin.companies.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -28,6 +32,7 @@ export type ScannedRoutes = {
     'company.company.show': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
+    'logos.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'auth.me': { paramsTuple?: []; params?: {} }
     'admin.companies.index': { paramsTuple?: []; params?: {} }
     'admin.companies.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -39,6 +44,7 @@ export type ScannedRoutes = {
     'auth.login': { paramsTuple?: []; params?: {} }
     'auth.logout': { paramsTuple?: []; params?: {} }
     'admin.companies.store': { paramsTuple?: []; params?: {} }
+    'admin.logos.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.companies.users.store': { paramsTuple: [ParamValue]; params: {'companyId': ParamValue} }
   }
   PUT: {
@@ -51,6 +57,7 @@ export type ScannedRoutes = {
   }
   DELETE: {
     'admin.companies.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.logos.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.companies.users.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
   }
 }

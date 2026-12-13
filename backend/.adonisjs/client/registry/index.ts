@@ -8,6 +8,12 @@ export type { Route, Path } from './schema.d.ts'
 const placeholder: any = {}
 
 const routes = {
+  'logos.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/companies/:id/logo',
+    tokens: [[0,"companies"],[1,"id"],[0,"logo"]],
+    types: placeholder as Registry['logos.show']['types'],
+  },
   'auth.login': {
     methods: ["POST"],
     pattern: '/auth/login',
@@ -55,6 +61,18 @@ const routes = {
     pattern: '/admin/companies/:id',
     tokens: [[0,"admin"],[0,"companies"],[1,"id"]],
     types: placeholder as Registry['admin.companies.destroy']['types'],
+  },
+  'admin.logos.store': {
+    methods: ["POST"],
+    pattern: '/admin/companies/:id/logo',
+    tokens: [[0,"admin"],[0,"companies"],[1,"id"],[0,"logo"]],
+    types: placeholder as Registry['admin.logos.store']['types'],
+  },
+  'admin.logos.destroy': {
+    methods: ["DELETE"],
+    pattern: '/admin/companies/:id/logo',
+    tokens: [[0,"admin"],[0,"companies"],[1,"id"],[0,"logo"]],
+    types: placeholder as Registry['admin.logos.destroy']['types'],
   },
   'admin.companies.users.index': {
     methods: ["GET","HEAD"],

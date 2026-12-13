@@ -4,12 +4,12 @@ import { useTranslation } from 'react-i18next'
 import { ApiError, api, errorMessage } from '../../lib/api'
 import type { Company } from '../../lib/types'
 import Field from '../../components/Field'
+import LogoUploader from '../../components/LogoUploader'
 
 type FormState = {
   name: string
   slug: string
   legalName: string
-  logoUrl: string
   primaryColor: string
   secondaryColor: string
   whatsappNumber: string
@@ -32,7 +32,6 @@ const TEXT_FIELDS = [
   'address',
   'licenseInfo',
   'insuranceInfo',
-  'logoUrl',
 ] as const
 
 function toForm(c?: Company): FormState {
@@ -40,7 +39,6 @@ function toForm(c?: Company): FormState {
     name: c?.name ?? '',
     slug: c?.slug ?? '',
     legalName: c?.legalName ?? '',
-    logoUrl: c?.logoUrl ?? '',
     primaryColor: c?.primaryColor ?? '#1F5C99',
     secondaryColor: c?.secondaryColor ?? '#F2A900',
     whatsappNumber: c?.whatsappNumber ?? '',
@@ -78,6 +76,8 @@ export default function CompanyForm({
   const [slugTouched, setSlugTouched] = useState(Boolean(company))
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<unknown>(null)
+  // undefined = sin cambios, File = subir, null = quitar
+  const [logoChange, setLogoChange] = useState<File | null | undefined>(undefined)
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((f) => ({ ...f, [key]: value }))
@@ -91,9 +91,16 @@ export default function CompanyForm({
       body[key] = form[key].trim() === '' ? null : form[key].trim()
     }
     try {
-      const saved = company
+      let saved = company
         ? await api<Company>(`/admin/companies/${company.id}`, { method: 'PATCH', body })
         : await api<Company>('/admin/companies', { method: 'POST', body })
+      if (logoChange) {
+        const data = new FormData()
+        data.append('logo', logoChange)
+        saved = await api<Company>(`/admin/companies/${saved.id}/logo`, { method: 'POST', body: data })
+      } else if (logoChange === null && saved.logoUrl) {
+        saved = await api<Company>(`/admin/companies/${saved.id}/logo`, { method: 'DELETE' })
+      }
       onSaved(saved)
     } catch (err) {
       setError(err)
@@ -111,6 +118,11 @@ export default function CompanyForm({
           {errorMessage(error)}
         </div>
       )}
+      <LogoUploader
+        currentUrl={company?.logoUrl ?? null}
+        onChange={setLogoChange}
+        error={fe.logo}
+      />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t('admin.fields.name')} error={fe.name}>
           <input
@@ -168,7 +180,7 @@ export default function CompanyForm({
           <Field key={key} label={t(`admin.fields.${key}`)} error={fe[key]}>
             <input
               className="input"
-              type={key === 'email' ? 'email' : key === 'logoUrl' ? 'url' : 'text'}
+              type={key === 'email' ? 'email' : 'text'}
               value={form[key]}
               onChange={(e) => set(key, e.target.value)}
             />

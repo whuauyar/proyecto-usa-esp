@@ -10,10 +10,14 @@ import router from '@adonisjs/core/services/router'
 const AuthController = () => import('#controllers/auth_controller')
 const CompanyController = () => import('#controllers/company_controller')
 const CompaniesController = () => import('#controllers/admin/companies_controller')
+const LogosController = () => import('#controllers/logos_controller')
 const CompanyUsersController = () => import('#controllers/admin/company_users_controller')
 
 router.get('/', () => ({ name: 'proyecto-usa-esp-api', status: 'ok' }))
 router.get('/health', () => ({ status: 'ok' }))
+
+// Logo público de una empresa (cabeceras seguras, ver LogosController)
+router.get('/companies/:id/logo', [LogosController, 'show']).where('id', router.matchers.number())
 
 // Autenticación
 router
@@ -32,6 +36,8 @@ router
 router
   .group(() => {
     router.resource('companies', CompaniesController).apiOnly()
+    router.post('companies/:id/logo', [LogosController, 'store'])
+    router.delete('companies/:id/logo', [LogosController, 'destroy'])
     router
       .resource('companies.users', CompanyUsersController)
       .apiOnly()

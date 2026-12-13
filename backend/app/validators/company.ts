@@ -15,7 +15,6 @@ const slug = () =>
 
 const optionalFields = {
   legalName: vine.string().trim().maxLength(200).nullable().optional(),
-  logoUrl: vine.string().trim().maxLength(500).nullable().optional(),
   secondaryColor: hexColor().nullable().optional(),
   whatsappNumber: vine.string().trim().maxLength(30).nullable().optional(),
   email: vine.string().trim().email().maxLength(254).nullable().optional(),

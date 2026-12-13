@@ -31,7 +31,7 @@ export class ApiError extends Error {
     const out: Record<string, string> = {}
     for (const item of this.items) {
       if (!item.field || out[item.field]) continue
-      const key = `validation.${item.rule}`
+      const key = `validation.${(item.rule ?? "").replace(/\./g, "_")}`
       out[item.field] = i18n.exists(key) ? i18n.t(key) : i18n.t('validation.default')
     }
     return out
@@ -62,14 +62,19 @@ export async function api<T = unknown>(
   }
   const token = tokenStore.get()
   if (token) headers.Authorization = `Bearer ${token}`
-  if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+  const isForm = options.body instanceof FormData
+  if (options.body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
 
   let response: Response
   try {
     response = await fetch(`${BASE_URL}${path}`, {
       method: options.method ?? 'GET',
       headers,
-      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      body: isForm
+        ? (options.body as FormData)
+        : options.body !== undefined
+          ? JSON.stringify(options.body)
+          : undefined,
     })
   } catch {
     throw new ApiError(0, [{ code: 'E_NETWORK', message: i18n.t('errors.E_NETWORK') }])

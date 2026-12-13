@@ -52,7 +52,6 @@
       "slug": "Slug (public URL)",
       "slugHelp": "Lowercase letters, numbers and dashes only. E.g. bbb-quality-painting",
       "legalName": "Legal name",
-      "logoUrl": "Logo URL",
       "primaryColor": "Primary color",
       "secondaryColor": "Secondary color",
       "whatsappNumber": "WhatsApp number",
@@ -115,10 +114,26 @@
     "unique": "This value is already taken",
     "regex": "Invalid format",
     "enum": "Invalid option",
-    "default": "Invalid value"
+    "default": "Invalid value",
+    "file": "Debes elegir un archivo",
+    "svgUnsafe": "El SVG contiene scripts o recursos externos",
+    "file_size": "The file is larger than 2 MB",
+    "file_extname": "File type not allowed (PNG, JPG, SVG or WEBP)"
   },
   "notFound": {
     "title": "Page not found",
     "back": "Back to home"
+  },
+  "logo": {
+    "label": "Company logo",
+    "choose": "Choose logo file",
+    "drop": "Drag the logo here or click to choose it",
+    "hint": "PNG, JPG, SVG or WEBP · max 2 MB",
+    "preview": "Logo preview",
+    "remove": "Remove logo",
+    "errors": {
+      "type": "File type not allowed (PNG, JPG, SVG or WEBP)",
+      "size": "The file is larger than 2 MB"
+    }
   }
 }

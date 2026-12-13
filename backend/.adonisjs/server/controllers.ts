@@ -10,4 +10,5 @@ export const controllers = {
   },
   Auth: () => import('#controllers/auth_controller'),
   Company: () => import('#controllers/company_controller'),
+  Logos: () => import('#controllers/logos_controller'),
 }

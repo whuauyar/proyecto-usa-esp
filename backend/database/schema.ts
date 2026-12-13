@@ -33,7 +33,7 @@ export class AuthAccessTokenSchema extends BaseModel {
 }
 
 export class CompanySchema extends BaseModel {
-  static $columns = ['address', 'createdAt', 'defaultLocale', 'email', 'id', 'industry', 'insuranceInfo', 'isActive', 'legalName', 'licenseInfo', 'logoUrl', 'name', 'phone', 'primaryColor', 'secondaryColor', 'slug', 'updatedAt', 'whatsappNumber'] as const
+  static $columns = ['address', 'createdAt', 'defaultLocale', 'email', 'id', 'industry', 'insuranceInfo', 'isActive', 'legalName', 'licenseInfo', 'logoPath', 'name', 'phone', 'primaryColor', 'secondaryColor', 'slug', 'updatedAt', 'whatsappNumber'] as const
   $columns = CompanySchema.$columns
   @column()
   declare address: string | null
@@ -56,7 +56,7 @@ export class CompanySchema extends BaseModel {
   @column()
   declare licenseInfo: string | null
   @column()
-  declare logoUrl: string | null
+  declare logoPath: string | null
   @column()
   declare name: string
   @column()

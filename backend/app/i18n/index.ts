@@ -36,6 +36,10 @@ const messages: Record<Locale, Record<string, string>> = {
     'validation.in': 'El valor de {field} no es una opción válida',
     'validation.boolean': 'El campo {field} debe ser verdadero o falso',
     'validation.url': 'El campo {field} debe ser una URL válida',
+    'validation.file': 'El campo {field} debe ser un archivo',
+    'validation.file.size': 'El archivo supera el tamaño máximo (2 MB)',
+    'validation.file.extname': 'Tipo de archivo no permitido (PNG, JPG, SVG o WEBP)',
+    'validation.svgUnsafe': 'El SVG contiene scripts o recursos externos y no se acepta',
     'validation.default': 'El campo {field} no es válido',
   },
   en: {
@@ -62,6 +66,10 @@ const messages: Record<Locale, Record<string, string>> = {
     'validation.in': 'The {field} value is not a valid option',
     'validation.boolean': 'The {field} field must be true or false',
     'validation.url': 'The {field} field must be a valid URL',
+    'validation.file': 'The {field} field must be a file',
+    'validation.file.size': 'The file exceeds the maximum size (2 MB)',
+    'validation.file.extname': 'File type not allowed (PNG, JPG, SVG or WEBP)',
+    'validation.svgUnsafe': 'The SVG contains scripts or external resources and is not accepted',
     'validation.default': 'The {field} field is not valid',
   },
 }
