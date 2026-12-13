@@ -1,6 +1,6 @@
 import { CompanyDocumentTextSchema } from '#database/schema'
 
-export const DOCUMENT_TYPES = ['invoice', 'pre_contract', 'contract'] as const
+export const DOCUMENT_TYPES = ['estimate', 'invoice', 'pre_contract', 'contract'] as const
 export const DOCUMENT_TEXT_KEYS = [
   'header_note',
   'terms',
@@ -8,6 +8,7 @@ export const DOCUMENT_TEXT_KEYS = [
   'warranty',
   'notes',
   'footer',
+  'reminder',
 ] as const
 export const DOCUMENT_TEXT_MAX_LENGTH = 5000
 

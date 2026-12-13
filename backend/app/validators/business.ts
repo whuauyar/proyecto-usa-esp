@@ -1,0 +1,133 @@
+import vine from '@vinejs/vine'
+import { WORK_TYPES, JOB_STATUSES } from '#models/job'
+import { ESTIMATE_STATUSES } from '#models/estimate'
+import { INVOICE_STATUSES } from '#models/invoice'
+
+type Meta = { companyId: number; id?: number }
+
+const text = (max: number) => vine.string().trim().maxLength(max).nullable().optional()
+const isoDate = () => vine.date({ formats: ['YYYY-MM-DD'] })
+
+/** Clave foránea que debe pertenecer a la empresa del usuario */
+const ownedBy = (table: string) =>
+  vine
+    .number()
+    .positive()
+    .withoutDecimals()
+    .exists({
+      table,
+      column: 'id',
+      filter: (db, _value, field) => {
+        db.where('company_id', (field.meta as Meta).companyId)
+      },
+    })
+
+// ---------- Clientes ----------
+const customerFields = {
+  address: text(300),
+  cityStateZip: text(200),
+  externalCode: text(50),
+  email: vine.string().trim().email().maxLength(254).nullable().optional(),
+  phone: text(30),
+  notes: text(5000),
+}
+export const createCustomerValidator = vine.withMetaData<Meta>().create({
+  name: vine.string().trim().minLength(2).maxLength(200),
+  ...customerFields,
+})
+export const updateCustomerValidator = vine.withMetaData<Meta>().create({
+  name: vine.string().trim().minLength(2).maxLength(200).optional(),
+  ...customerFields,
+})
+
+// ---------- Obras ----------
+const jobFields = {
+  address: text(300),
+  workType: vine.enum(WORK_TYPES).optional(),
+  status: vine.enum(JOB_STATUSES).optional(),
+  description: text(5000),
+}
+export const createJobValidator = vine.withMetaData<Meta>().create({
+  customerId: ownedBy('customers'),
+  name: vine.string().trim().minLength(2).maxLength(200),
+  ...jobFields,
+})
+export const updateJobValidator = vine.withMetaData<Meta>().create({
+  customerId: ownedBy('customers').optional(),
+  name: vine.string().trim().minLength(2).maxLength(200).optional(),
+  ...jobFields,
+})
+export const jobPhotoValidator = vine.create({
+  photo: vine.file({ size: '8mb', extnames: ['jpg', 'jpeg', 'png', 'webp'] }),
+  caption: text(300),
+  isPublic: vine.boolean().optional(),
+})
+export const updateJobPhotoValidator = vine.create({
+  caption: text(300),
+  isPublic: vine.boolean().optional(),
+  position: vine.number().withoutDecimals().min(0).optional(),
+})
+
+// ---------- Líneas (presupuesto e invoice) ----------
+const money = () => vine.number().min(-9_999_999).max(9_999_999)
+const lines = () =>
+  vine
+    .array(
+      vine.object({
+        lineDate: isoDate().nullable().optional(),
+        unitLabel: text(100),
+        description: text(5000),
+        men: vine.number().min(0).max(9999).nullable().optional(),
+        hours: vine.number().min(0).max(99999).nullable().optional(),
+        amount: money().nullable().optional(),
+        costCode: text(50),
+        isSectionHeader: vine.boolean().optional(),
+      })
+    )
+    .maxLength(500)
+
+// ---------- Presupuestos ----------
+const estimateFields = {
+  issueDate: isoDate(),
+  validUntil: isoDate().nullable().optional(),
+  termsText: text(5000),
+  reminderText: text(2000),
+  notes: text(5000),
+  lines: lines(),
+}
+export const createEstimateValidator = vine.withMetaData<Meta>().create({
+  jobId: ownedBy('jobs'),
+  number: vine.number().withoutDecimals().min(1).max(999999),
+  ...estimateFields,
+  status: vine.enum(['draft', 'sent', 'approved', 'rejected'] as const).optional(),
+})
+export const updateEstimateValidator = vine.withMetaData<Meta>().create({
+  jobId: ownedBy('jobs').optional(),
+  number: vine.number().withoutDecimals().min(1).max(999999).optional(),
+  issueDate: isoDate().optional(),
+  validUntil: estimateFields.validUntil,
+  termsText: estimateFields.termsText,
+  reminderText: estimateFields.reminderText,
+  notes: estimateFields.notes,
+  lines: lines().optional(),
+})
+export const estimateStatusValidator = vine.create({
+  status: vine.enum(ESTIMATE_STATUSES),
+})
+export const generateInvoiceValidator = vine.create({
+  issueDate: isoDate().optional(),
+  dueDate: isoDate().nullable().optional(),
+})
+
+// ---------- Invoices ----------
+export const updateInvoiceValidator = vine.create({
+  issueDate: isoDate().optional(),
+  dueDate: isoDate().nullable().optional(),
+  termsText: text(5000),
+  reminderText: text(2000),
+  notes: text(5000),
+  lines: lines().optional(),
+})
+export const invoiceStatusValidator = vine.create({
+  status: vine.enum(INVOICE_STATUSES),
+})

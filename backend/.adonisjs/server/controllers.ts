@@ -11,6 +11,11 @@ export const controllers = {
   },
   Auth: () => import('#controllers/auth_controller'),
   Company: () => import('#controllers/company_controller'),
+  Customers: () => import('#controllers/customers_controller'),
   DocumentTexts: () => import('#controllers/document_texts_controller'),
+  Estimates: () => import('#controllers/estimates_controller'),
+  Invoices: () => import('#controllers/invoices_controller'),
+  Jobs: () => import('#controllers/jobs_controller'),
   Logos: () => import('#controllers/logos_controller'),
+  Summary: () => import('#controllers/summary_controller'),
 }

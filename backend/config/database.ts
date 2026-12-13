@@ -1,5 +1,11 @@
 import env from '#start/env'
 import { defineConfig } from '@adonisjs/lucid'
+import pg from 'pg'
+
+// NUMERIC → number (importes de 2 decimales; muy por debajo del límite de precisión)
+pg.types.setTypeParser(1700, (value) => Number.parseFloat(value))
+// DATE → texto YYYY-MM-DD (evita desfases de zona horaria)
+pg.types.setTypeParser(1082, (value) => value)
 
 const dbConfig = defineConfig({
   connection: 'pg',

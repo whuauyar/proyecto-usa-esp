@@ -15,12 +15,23 @@ const DocumentTextsController = () => import('#controllers/document_texts_contro
 const AdminDocumentTextsController = () =>
   import('#controllers/admin/company_document_texts_controller')
 const CompanyUsersController = () => import('#controllers/admin/company_users_controller')
+const CustomersController = () => import('#controllers/customers_controller')
+const JobsController = () => import('#controllers/jobs_controller')
+const EstimatesController = () => import('#controllers/estimates_controller')
+const InvoicesController = () => import('#controllers/invoices_controller')
+const SummaryController = () => import('#controllers/summary_controller')
 
 router.get('/', () => ({ name: 'proyecto-usa-esp-api', status: 'ok' }))
 router.get('/health', () => ({ status: 'ok' }))
 
 // Logo público de una empresa (cabeceras seguras, ver LogosController)
 router.get('/companies/:id/logo', [LogosController, 'show']).where('id', router.matchers.number())
+
+// Foto de obra: URL firmada (caduca), sin token, para usarla en <img>
+router
+  .get('/job-photos/:id/file', [JobsController, 'photoFile'])
+  .where('id', router.matchers.number())
+  .as('job_photos.file')
 
 // Autenticación
 router
@@ -58,7 +69,31 @@ router
     router.get('/', [CompanyController, 'show'])
     router.get('/document-texts', [DocumentTextsController, 'index'])
     router.put('/document-texts', [DocumentTextsController, 'update'])
+    router.get('/summary', [SummaryController, 'show'])
   })
   .prefix('/company')
   .as('company')
+  .use([middleware.auth(), middleware.role({ roles: ['company_admin'] }), middleware.tenant()])
+
+// Negocio de la empresa (company_admin): clientes, obras, presupuestos, invoices
+router
+  .group(() => {
+    router.resource('customers', CustomersController).apiOnly()
+
+    router.resource('jobs', JobsController).apiOnly()
+    router.post('jobs/:id/photos', [JobsController, 'storePhoto'])
+    router.patch('jobs/:id/photos/:photoId', [JobsController, 'updatePhoto'])
+    router.delete('jobs/:id/photos/:photoId', [JobsController, 'destroyPhoto'])
+
+    router.get('estimates/defaults', [EstimatesController, 'defaults'])
+    router.resource('estimates', EstimatesController).apiOnly()
+    router.post('estimates/:id/status', [EstimatesController, 'status'])
+    router.post('estimates/:id/invoice', [EstimatesController, 'generateInvoice'])
+    router.get('estimates/:id/pdf', [EstimatesController, 'pdf'])
+
+    router.resource('invoices', InvoicesController).except(['store']).apiOnly()
+    router.post('invoices/:id/status', [InvoicesController, 'status'])
+    router.get('invoices/:id/pdf', [InvoicesController, 'pdf'])
+  })
+  .where('id', router.matchers.number())
   .use([middleware.auth(), middleware.role({ roles: ['company_admin'] }), middleware.tenant()])

@@ -5,6 +5,9 @@ export interface ApiDefinition {
   logos: {
     show: typeof routes['logos.show']
   }
+  jobPhotos: {
+    file: typeof routes['job_photos.file']
+  }
   auth: {
     login: typeof routes['auth.login']
     logout: typeof routes['auth.logout']
@@ -42,5 +45,44 @@ export interface ApiDefinition {
       index: typeof routes['company.document_texts.index']
       update: typeof routes['company.document_texts.update']
     }
+    summary: {
+      show: typeof routes['company.summary.show']
+    }
+  }
+  customers: {
+    index: typeof routes['customers.index']
+    store: typeof routes['customers.store']
+    show: typeof routes['customers.show']
+    update: typeof routes['customers.update']
+    destroy: typeof routes['customers.destroy']
+  }
+  jobs: {
+    index: typeof routes['jobs.index']
+    store: typeof routes['jobs.store']
+    show: typeof routes['jobs.show']
+    update: typeof routes['jobs.update']
+    destroy: typeof routes['jobs.destroy']
+    storePhoto: typeof routes['jobs.store_photo']
+    updatePhoto: typeof routes['jobs.update_photo']
+    destroyPhoto: typeof routes['jobs.destroy_photo']
+  }
+  estimates: {
+    defaults: typeof routes['estimates.defaults']
+    index: typeof routes['estimates.index']
+    store: typeof routes['estimates.store']
+    show: typeof routes['estimates.show']
+    update: typeof routes['estimates.update']
+    destroy: typeof routes['estimates.destroy']
+    status: typeof routes['estimates.status']
+    generateInvoice: typeof routes['estimates.generate_invoice']
+    pdf: typeof routes['estimates.pdf']
+  }
+  invoices: {
+    index: typeof routes['invoices.index']
+    show: typeof routes['invoices.show']
+    update: typeof routes['invoices.update']
+    destroy: typeof routes['invoices.destroy']
+    status: typeof routes['invoices.status']
+    pdf: typeof routes['invoices.pdf']
   }
 }

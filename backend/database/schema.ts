@@ -94,6 +94,211 @@ export class CompanyDocumentTextSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class CustomerSchema extends BaseModel {
+  static $columns = ['address', 'cityStateZip', 'companyId', 'createdAt', 'email', 'externalCode', 'id', 'name', 'notes', 'phone', 'updatedAt'] as const
+  $columns = CustomerSchema.$columns
+  @column()
+  declare address: string | null
+  @column()
+  declare cityStateZip: string | null
+  @column()
+  declare companyId: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare email: string | null
+  @column()
+  declare externalCode: string | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare name: string
+  @column()
+  declare notes: string | null
+  @column()
+  declare phone: string | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class EstimateLineSchema extends BaseModel {
+  static $columns = ['amount', 'costCode', 'description', 'estimateId', 'hours', 'id', 'isSectionHeader', 'lineDate', 'men', 'position', 'unitLabel'] as const
+  $columns = EstimateLineSchema.$columns
+  @column()
+  declare amount: number
+  @column()
+  declare costCode: string | null
+  @column()
+  declare description: string | null
+  @column()
+  declare estimateId: number
+  @column()
+  declare hours: number | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare isSectionHeader: boolean
+  @column.date()
+  declare lineDate: DateTime | null
+  @column()
+  declare men: number | null
+  @column()
+  declare position: number
+  @column()
+  declare unitLabel: string | null
+}
+
+export class EstimateSchema extends BaseModel {
+  static $columns = ['companyId', 'createdAt', 'customerId', 'id', 'issueDate', 'jobId', 'notes', 'number', 'reminderText', 'sourceFile', 'status', 'subtotal', 'termsText', 'total', 'updatedAt', 'validUntil'] as const
+  $columns = EstimateSchema.$columns
+  @column()
+  declare companyId: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare customerId: number
+  @column({ isPrimary: true })
+  declare id: number
+  @column.date()
+  declare issueDate: DateTime
+  @column()
+  declare jobId: number
+  @column()
+  declare notes: string | null
+  @column()
+  declare number: number
+  @column()
+  declare reminderText: string | null
+  @column()
+  declare sourceFile: string | null
+  @column()
+  declare status: string
+  @column()
+  declare subtotal: number
+  @column()
+  declare termsText: string | null
+  @column()
+  declare total: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column.date()
+  declare validUntil: DateTime | null
+}
+
+export class InvoiceLineSchema extends BaseModel {
+  static $columns = ['amount', 'costCode', 'description', 'hours', 'id', 'invoiceId', 'isSectionHeader', 'lineDate', 'men', 'position', 'unitLabel'] as const
+  $columns = InvoiceLineSchema.$columns
+  @column()
+  declare amount: number
+  @column()
+  declare costCode: string | null
+  @column()
+  declare description: string | null
+  @column()
+  declare hours: number | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare invoiceId: number
+  @column()
+  declare isSectionHeader: boolean
+  @column.date()
+  declare lineDate: DateTime | null
+  @column()
+  declare men: number | null
+  @column()
+  declare position: number
+  @column()
+  declare unitLabel: string | null
+}
+
+export class InvoiceSchema extends BaseModel {
+  static $columns = ['companyId', 'createdAt', 'customerId', 'dueDate', 'estimateId', 'id', 'issueDate', 'jobId', 'notes', 'number', 'paidAt', 'reminderText', 'status', 'subtotal', 'termsText', 'total', 'updatedAt'] as const
+  $columns = InvoiceSchema.$columns
+  @column()
+  declare companyId: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare customerId: number
+  @column.date()
+  declare dueDate: DateTime | null
+  @column()
+  declare estimateId: number | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column.date()
+  declare issueDate: DateTime
+  @column()
+  declare jobId: number
+  @column()
+  declare notes: string | null
+  @column()
+  declare number: number
+  @column.dateTime()
+  declare paidAt: DateTime | null
+  @column()
+  declare reminderText: string | null
+  @column()
+  declare status: string
+  @column()
+  declare subtotal: number
+  @column()
+  declare termsText: string | null
+  @column()
+  declare total: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class JobPhotoSchema extends BaseModel {
+  static $columns = ['caption', 'companyId', 'createdAt', 'id', 'isPublic', 'jobId', 'path', 'position', 'updatedAt'] as const
+  $columns = JobPhotoSchema.$columns
+  @column()
+  declare caption: string | null
+  @column()
+  declare companyId: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare isPublic: boolean
+  @column()
+  declare jobId: number
+  @column()
+  declare path: string
+  @column()
+  declare position: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class JobSchema extends BaseModel {
+  static $columns = ['address', 'companyId', 'createdAt', 'customerId', 'description', 'id', 'name', 'status', 'updatedAt', 'workType'] as const
+  $columns = JobSchema.$columns
+  @column()
+  declare address: string | null
+  @column()
+  declare companyId: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare customerId: number
+  @column()
+  declare description: string | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare name: string
+  @column()
+  declare status: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare workType: string
+}
+
 export class UserSchema extends BaseModel {
   static $columns = ['companyId', 'createdAt', 'email', 'fullName', 'id', 'isActive', 'locale', 'password', 'role', 'updatedAt'] as const
   $columns = UserSchema.$columns

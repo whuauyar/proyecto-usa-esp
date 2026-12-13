@@ -5,6 +5,7 @@ type ParamValue = string | number | bigint | boolean
 export type ScannedRoutes = {
   ALL: {
     'logos.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'job_photos.file': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'auth.login': { paramsTuple?: []; params?: {} }
     'auth.logout': { paramsTuple?: []; params?: {} }
     'auth.me': { paramsTuple?: []; params?: {} }
@@ -25,9 +26,39 @@ export type ScannedRoutes = {
     'company.company.show': { paramsTuple?: []; params?: {} }
     'company.document_texts.index': { paramsTuple?: []; params?: {} }
     'company.document_texts.update': { paramsTuple?: []; params?: {} }
+    'company.summary.show': { paramsTuple?: []; params?: {} }
+    'customers.index': { paramsTuple?: []; params?: {} }
+    'customers.store': { paramsTuple?: []; params?: {} }
+    'customers.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'customers.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'customers.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'jobs.index': { paramsTuple?: []; params?: {} }
+    'jobs.store': { paramsTuple?: []; params?: {} }
+    'jobs.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'jobs.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'jobs.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'jobs.store_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'jobs.update_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'jobs.destroy_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'estimates.defaults': { paramsTuple?: []; params?: {} }
+    'estimates.index': { paramsTuple?: []; params?: {} }
+    'estimates.store': { paramsTuple?: []; params?: {} }
+    'estimates.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimates.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimates.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimates.status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimates.generate_invoice': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimates.pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'invoices.index': { paramsTuple?: []; params?: {} }
+    'invoices.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'invoices.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'invoices.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'invoices.status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'invoices.pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   GET: {
     'logos.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'job_photos.file': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'auth.me': { paramsTuple?: []; params?: {} }
     'admin.companies.index': { paramsTuple?: []; params?: {} }
     'admin.companies.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -36,9 +67,22 @@ export type ScannedRoutes = {
     'admin.companies.users.show': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
     'company.company.show': { paramsTuple?: []; params?: {} }
     'company.document_texts.index': { paramsTuple?: []; params?: {} }
+    'company.summary.show': { paramsTuple?: []; params?: {} }
+    'customers.index': { paramsTuple?: []; params?: {} }
+    'customers.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'jobs.index': { paramsTuple?: []; params?: {} }
+    'jobs.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimates.defaults': { paramsTuple?: []; params?: {} }
+    'estimates.index': { paramsTuple?: []; params?: {} }
+    'estimates.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimates.pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'invoices.index': { paramsTuple?: []; params?: {} }
+    'invoices.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'invoices.pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   HEAD: {
     'logos.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'job_photos.file': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'auth.me': { paramsTuple?: []; params?: {} }
     'admin.companies.index': { paramsTuple?: []; params?: {} }
     'admin.companies.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -47,6 +91,18 @@ export type ScannedRoutes = {
     'admin.companies.users.show': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
     'company.company.show': { paramsTuple?: []; params?: {} }
     'company.document_texts.index': { paramsTuple?: []; params?: {} }
+    'company.summary.show': { paramsTuple?: []; params?: {} }
+    'customers.index': { paramsTuple?: []; params?: {} }
+    'customers.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'jobs.index': { paramsTuple?: []; params?: {} }
+    'jobs.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimates.defaults': { paramsTuple?: []; params?: {} }
+    'estimates.index': { paramsTuple?: []; params?: {} }
+    'estimates.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimates.pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'invoices.index': { paramsTuple?: []; params?: {} }
+    'invoices.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'invoices.pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   POST: {
     'auth.login': { paramsTuple?: []; params?: {} }
@@ -54,21 +110,42 @@ export type ScannedRoutes = {
     'admin.companies.store': { paramsTuple?: []; params?: {} }
     'admin.logos.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.companies.users.store': { paramsTuple: [ParamValue]; params: {'companyId': ParamValue} }
+    'customers.store': { paramsTuple?: []; params?: {} }
+    'jobs.store': { paramsTuple?: []; params?: {} }
+    'jobs.store_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimates.store': { paramsTuple?: []; params?: {} }
+    'estimates.status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimates.generate_invoice': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'invoices.status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   PUT: {
     'admin.companies.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.admin_document_texts.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.companies.users.update': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
     'company.document_texts.update': { paramsTuple?: []; params?: {} }
+    'customers.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'jobs.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimates.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'invoices.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   PATCH: {
     'admin.companies.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.companies.users.update': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
+    'customers.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'jobs.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'jobs.update_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'estimates.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'invoices.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   DELETE: {
     'admin.companies.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.logos.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.companies.users.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
+    'customers.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'jobs.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'jobs.destroy_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'estimates.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'invoices.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
 }
 declare module '@adonisjs/core/types/http' {

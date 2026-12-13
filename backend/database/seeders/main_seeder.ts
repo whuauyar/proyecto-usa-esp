@@ -33,6 +33,18 @@ const BBB_INVOICE_TEXTS = {
   },
 } as const
 
+/** Textos de los presupuestos de BBB, tomados de sus Excel (Billing Statement) */
+const BBB_ESTIMATE_TEXTS = {
+  en: {
+    payment_terms: 'Terms: Balance due upon receiving quote',
+    reminder: 'Reminder: Please include the statement number on your check.',
+  },
+  es: {
+    payment_terms: 'Condiciones: saldo a pagar al recibir el presupuesto',
+    reminder: 'Recordatorio: incluya el número de presupuesto en su cheque.',
+  },
+} as const
+
 /**
  * Datos iniciales (idempotente: se puede correr varias veces).
  *   node ace db:seed
@@ -87,6 +99,14 @@ export default class extends BaseSeeder {
       for (const [key, content] of Object.entries(texts)) {
         await CompanyDocumentText.firstOrCreate(
           { companyId: bbb.id, documentType: 'invoice', key: key as any, locale: locale as any },
+          { content }
+        )
+      }
+    }
+    for (const [locale, texts] of Object.entries(BBB_ESTIMATE_TEXTS)) {
+      for (const [key, content] of Object.entries(texts)) {
+        await CompanyDocumentText.firstOrCreate(
+          { companyId: bbb.id, documentType: 'estimate', key: key as any, locale: locale as any },
           { content }
         )
       }
