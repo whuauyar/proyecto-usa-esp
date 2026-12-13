@@ -8,6 +8,13 @@ import CompaniesPage from './pages/admin/CompaniesPage'
 import DashboardPage from './pages/company/DashboardPage'
 import DocumentTextsPage from './pages/company/DocumentTextsPage'
 import NotFoundPage from './pages/NotFoundPage'
+import CustomersPage from './pages/company/CustomersPage'
+import JobsPage from './pages/company/JobsPage'
+import JobDetailPage from './pages/company/JobDetailPage'
+import EstimatesPage from './pages/company/EstimatesPage'
+import EstimateEditorPage from './pages/company/EstimateEditorPage'
+import InvoicesPage from './pages/company/InvoicesPage'
+import InvoiceEditorPage from './pages/company/InvoiceEditorPage'
 
 function HomeRedirect() {
   const { t } = useTranslation()
@@ -28,6 +35,14 @@ export default function App() {
         <Route element={<RequireRole role="company_admin" />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/dashboard/document-texts" element={<DocumentTextsPage />} />
+          <Route path="/customers" element={<CustomersPage />} />
+          <Route path="/jobs" element={<JobsPage />} />
+          <Route path="/jobs/:id" element={<JobDetailPage />} />
+          <Route path="/estimates" element={<EstimatesPage />} />
+          <Route path="/estimates/new" element={<EstimateEditorPage key="new" />} />
+          <Route path="/estimates/:id" element={<EstimateEditorPage />} />
+          <Route path="/invoices" element={<InvoicesPage />} />
+          <Route path="/invoices/:id" element={<InvoiceEditorPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

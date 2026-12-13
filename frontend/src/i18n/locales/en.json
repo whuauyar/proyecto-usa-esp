@@ -104,21 +104,30 @@
     "E_VALIDATION_ERROR": "Please check the form data",
     "E_SERVER_ERROR": "Server error. Please try again",
     "E_NETWORK": "Could not reach the server",
-    "unknown": "An unexpected error occurred"
+    "unknown": "An unexpected error occurred",
+    "E_ESTIMATE_NOT_APPROVED": "Only an approved estimate can be invoiced",
+    "E_ESTIMATE_ALREADY_INVOICED": "This estimate already has an invoice (void it to create another)",
+    "E_ESTIMATE_LOCKED": "An invoiced estimate cannot be modified",
+    "E_INVOICE_LOCKED": "Only a draft invoice can be modified",
+    "E_INVALID_STATUS_CHANGE": "That status change is not allowed",
+    "E_IN_USE": "Cannot delete: it has related jobs or estimates"
   },
   "validation": {
     "required": "This field is required",
     "email": "Enter a valid email",
     "minLength": "Too short",
     "maxLength": "Too long",
-    "unique": "This value is already taken",
+    "unique": "This value is already taken (e.g. duplicate number in the job)",
     "regex": "Invalid format",
     "enum": "Invalid option",
     "default": "Invalid value",
     "file": "Debes elegir un archivo",
     "svgUnsafe": "El SVG contiene scripts o recursos externos",
-    "file_size": "The file is larger than 2 MB",
-    "file_extname": "File type not allowed (PNG, JPG, SVG or WEBP)"
+    "file_size": "The file is too large",
+    "file_extname": "File type not allowed",
+    "exists": "Does not exist or is not yours",
+    "date": "Invalid date",
+    "number": "Must be a number"
   },
   "notFound": {
     "title": "Page not found",
@@ -149,7 +158,8 @@
     "types": {
       "invoice": "Invoice",
       "pre_contract": "Pre-contract",
-      "contract": "Contract"
+      "contract": "Contract",
+      "estimate": "Estimate"
     },
     "keys": {
       "header_note": "Header note",
@@ -157,7 +167,8 @@
       "payment_terms": "Payment terms",
       "warranty": "Warranty",
       "notes": "Notes",
-      "footer": "Footer"
+      "footer": "Footer",
+      "reminder": "Reminder"
     },
     "placeholders": {
       "header_note": "E.g. Thank you for your business",
@@ -165,7 +176,186 @@
       "payment_terms": "E.g. Payment due within 15 days of the document date",
       "warranty": "E.g. 1-year labor warranty",
       "notes": "Additional information for the client",
-      "footer": "E.g. Licensed & Insured in RI"
+      "footer": "E.g. Licensed & Insured in RI",
+      "reminder": "E.g. Please include the statement number on your check"
     }
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "customers": "Customers",
+    "jobs": "Jobs",
+    "estimates": "Estimates",
+    "invoices": "Invoices",
+    "documentTexts": "Texts"
+  },
+  "status": {
+    "estimate": {
+      "draft": "Draft",
+      "sent": "Sent",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "invoiced": "Invoiced"
+    },
+    "invoice": {
+      "draft": "Draft",
+      "issued": "Issued",
+      "paid": "Paid",
+      "void": "Void"
+    },
+    "job": {
+      "active": "Active",
+      "on_hold": "On hold",
+      "completed": "Completed"
+    }
+  },
+  "workType": {
+    "interior": "Interior",
+    "exterior": "Exterior",
+    "other": "Other"
+  },
+  "summary": {
+    "customers": "Customers",
+    "jobs": "Jobs",
+    "estimates": "Estimates by status",
+    "invoices": "Invoices by status",
+    "count_one": "{{count}} document",
+    "count_other": "{{count}} documents",
+    "empty": "No documents yet"
+  },
+  "customers": {
+    "title": "Customers",
+    "subtitle": "The people or companies you quote and invoice",
+    "new": "New customer",
+    "edit": "Edit customer",
+    "empty": "You have no customers yet",
+    "search": "Search customer...",
+    "confirmDelete": "Delete the customer \"{{name}}\"?",
+    "fields": {
+      "name": "Name",
+      "address": "Address",
+      "cityStateZip": "City, state and ZIP",
+      "externalCode": "Customer ID",
+      "email": "Email",
+      "phone": "Phone",
+      "notes": "Notes"
+    }
+  },
+  "jobs": {
+    "title": "Jobs",
+    "subtitle": "Projects per customer, with their photos",
+    "new": "New job",
+    "edit": "Edit job",
+    "empty": "You have no jobs yet",
+    "allCustomers": "All customers",
+    "confirmDelete": "Delete the job \"{{name}}\" and its photos?",
+    "open": "Open job",
+    "back": "Back to jobs",
+    "fields": {
+      "customer": "Customer",
+      "name": "Job name",
+      "address": "Address / site",
+      "workType": "Work type",
+      "status": "Status",
+      "description": "Description"
+    },
+    "photos": {
+      "title": "Photos",
+      "add": "Upload photos",
+      "hint": "JPG, PNG or WEBP · max 8 MB each",
+      "empty": "This job has no photos",
+      "public": "Public portfolio",
+      "private": "Private",
+      "makePublic": "Show in portfolio",
+      "makePrivate": "Remove from portfolio",
+      "confirmDelete": "Delete this photo?",
+      "uploading": "Uploading..."
+    },
+    "estimates": "Job estimates"
+  },
+  "estimates": {
+    "title": "Estimates",
+    "subtitle": "Estimates per job. Once approved, they generate the invoice",
+    "new": "New estimate",
+    "editTitle": "Estimate #{{number}}",
+    "newTitle": "New estimate",
+    "empty": "No estimates",
+    "allStatuses": "All statuses",
+    "back": "Back to estimates",
+    "imported": "Imported from {{file}}",
+    "locked": "This estimate has been invoiced and cannot be modified.",
+    "generateInvoice": "Generate invoice",
+    "generateConfirm": "Generate the invoice for this estimate? It will be created as a draft so you can review it before issuing.",
+    "confirmDelete": "Delete estimate #{{number}}?",
+    "invoicesOf": "Invoices of this estimate",
+    "changeStatus": "Change status",
+    "fields": {
+      "job": "Job",
+      "customer": "Customer",
+      "number": "Number",
+      "issueDate": "Date",
+      "validUntil": "Valid until",
+      "status": "Status",
+      "total": "Total",
+      "termsText": "Terms",
+      "reminderText": "Reminder",
+      "notes": "Notes"
+    },
+    "actions": {
+      "sent": "Mark as sent",
+      "approved": "Approve",
+      "rejected": "Reject",
+      "draft": "Back to draft"
+    }
+  },
+  "invoices": {
+    "title": "Invoices",
+    "subtitle": "Generated from an approved estimate",
+    "empty": "No invoices yet. Generate them from an approved estimate.",
+    "editTitle": "Invoice #{{number}}",
+    "back": "Back to invoices",
+    "locked": "Only a draft invoice can be modified.",
+    "fromEstimate": "From estimate #{{number}}",
+    "confirmDelete": "Delete draft invoice #{{number}}? The estimate will be approved again.",
+    "confirmVoid": "Void invoice #{{number}}? This cannot be undone; the estimate can then be invoiced again.",
+    "fields": {
+      "number": "Number",
+      "issueDate": "Date",
+      "dueDate": "Due date",
+      "status": "Status",
+      "total": "Total",
+      "paidAt": "Paid on",
+      "estimate": "Estimate"
+    },
+    "actions": {
+      "issued": "Issue",
+      "paid": "Mark as paid",
+      "void": "Void",
+      "unpay": "Undo payment"
+    }
+  },
+  "lines": {
+    "title": "Lines",
+    "add": "Add line",
+    "addSection": "Add section title",
+    "remove": "Remove",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "date": "Date",
+    "unit": "APT / Bldg",
+    "description": "Description",
+    "men": "# of men",
+    "hours": "Hours",
+    "amount": "Amount",
+    "costCode": "Cost code",
+    "section": "Section title",
+    "rateHint": "If you leave the amount at 0 and enter hours, it is calculated at ${{rate}}/hour.",
+    "total": "Total",
+    "empty": "No lines. Add the first one."
+  },
+  "doc": {
+    "pdf": "View PDF",
+    "save": "Save",
+    "saved": "Saved",
+    "delete": "Delete"
   }
 }

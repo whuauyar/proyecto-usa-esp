@@ -85,6 +85,17 @@ Todas las respuestas exitosas vienen en `{ data: ... }`. Los errores siempre tie
 | GET    | `/companies/:id/logo`                  | público         |
 | GET    | `/company`                             | company_admin   |
 | GET/PUT | `/company/document-texts`             | company_admin   |
+| GET    | `/company/summary`                     | company_admin (totales por estado) |
+| CRUD   | `/customers`, `/jobs`                  | company_admin   |
+| POST / PATCH / DELETE | `/jobs/:id/photos[/:photoId]` | company_admin (multipart, campo `photo`) |
+| GET    | `/job-photos/:id/file?signature=…`     | URL firmada, válida 24 h |
+| GET    | `/estimates/defaults?jobId=`           | company_admin (número sugerido y textos) |
+| CRUD   | `/estimates`                           | company_admin   |
+| POST   | `/estimates/:id/status`                | company_admin   |
+| POST   | `/estimates/:id/invoice`               | company_admin ("Generar invoice") |
+| GET    | `/estimates/:id/pdf`, `/invoices/:id/pdf` | company_admin |
+| GET/PUT/DELETE | `/invoices[/:id]`               | company_admin (editar/borrar solo en borrador) |
+| POST   | `/invoices/:id/status`                 | company_admin   |
 
 ## Multiempresa
 
@@ -107,13 +118,50 @@ Todas las respuestas exitosas vienen en `{ data: ... }`. Los errores siempre tie
 
 ## Textos de documentos ("Statements")
 
-Cada empresa edita, por tipo de documento (invoice, pre-contrato, contrato) y por idioma (es/en), estos
-textos: nota de encabezado, términos y condiciones, condiciones de pago, garantía, notas y pie de página.
+Cada empresa edita, por tipo de documento (presupuesto, invoice, pre-contrato, contrato) y por idioma (es/en), estos
+textos: nota de encabezado, términos y condiciones, condiciones de pago, recordatorio, garantía, notas y pie de página.
 El company_admin los edita en **Panel → Textos de documentos**; el superadmin, desde la ficha de cada empresa.
 
 > ⚠️ Los textos del invoice de BBB que crea el seeder (pago a 15 días, garantía de mano de obra de 1 año,
 > "Licensed & Insured in RI") son **ejemplos**: BBB debe revisarlos y ajustarlos antes de emitir invoices
 > reales. El seeder solo los crea si no existen, así que nunca pisa lo que la empresa haya editado.
+
+## Clientes, obras, presupuestos e invoices
+
+Flujo: **cliente → obra (con fotos) → presupuesto (estimate) → invoice**.
+
+- **Presupuesto** (el "Billing Statement" de los Excel): estados `draft`, `sent`, `approved`, `rejected`,
+  `invoiced`. El número es único por empresa + obra y se sugiere el siguiente (máximo + 1). Líneas con
+  fecha, APT/Bldg, descripción, # de hombres, horas, importe y código de costo; los subtítulos de sección
+  no suman. El total se calcula en el servidor.
+- **Invoice**: se genera desde un presupuesto **aprobado** con "Generar invoice". Copia las líneas (editables
+  mientras el invoice está en borrador), tiene su propio número correlativo por empresa, fecha de vencimiento
+  y estados `draft`, `issued`, `paid`, `void`. El presupuesto pasa a `invoiced`; solo puede facturarse
+  otra vez si su invoice se anula (o se borra el borrador).
+- **PDF** (sin Chrome, con pdfmake): "Estimate / Presupuesto" con el formato del Excel e "Invoice" con número,
+  vencimiento y referencia al presupuesto. Logo, colores y textos salen de la empresa.
+  Muestra: `docs/muestra-statement-31.pdf`.
+- **Fotos de obra**: JPG, PNG o WEBP de hasta 8 MB. No son públicas: se sirven con URL firmada.
+  El indicador "Portafolio público" queda listo para la futura web pública.
+
+### Importar presupuestos desde Excel
+
+Los Excel se leen **solo como datos** (no se ejecutan macros; de las fórmulas se usa el último valor guardado).
+Cada carpeta es una obra; el cliente sale de "Bill To".
+
+```powershell
+cd backend
+# Simulación: muestra los totales y no guarda nada
+node ace import:statements "..\..\invoice\cliente1" --company=bbb-quality-painting --dry-run
+# Importación real (presupuestos con estado approved)
+node ace import:statements "..\..\invoice\cliente1" --company=bbb-quality-painting --job="Sweetbriar Apartments – Interior"
+node ace import:statements "..\..\invoice\cliente2" --company=bbb-quality-painting
+```
+
+- Si el total de las líneas no coincide con el "Amount Due" de algún archivo, **no se importa nada** y se informa.
+- Es idempotente: un presupuesto con el mismo número en la misma obra se omite.
+- `--create-invoices` crearía además un invoice emitido por cada presupuesto (misma fecha y total).
+  **No se ha ejecutado**: queda a decisión de la empresa si esos presupuestos ya fueron facturados.
 
 ## Pruebas
 
@@ -125,7 +173,9 @@ npm test     # pruebas funcionales Japa (usa la base proyecto_usa_esp_test)
 Cubren: login de ambos roles, `/auth/me`, credenciales inválidas, 401 sin token, **403 de un
 company_admin en `/admin/companies`**, CRUD de empresas y admins, logout, subida de logo (válida,
 > 2 MB, tipo no permitido, SVG con scripts, 403) y textos de documentos (aislamiento entre empresas,
-validación y permisos).
+validación y permisos), y el paso 3: aislamiento entre empresas de clientes/obras/presupuestos/invoices,
+cálculo de totales, número de presupuesto repetido, generar invoice desde un presupuesto aprobado (y rechazo si
+no está aprobado o ya está facturado), simulación del importador (totales 37 725 y 35 150) y generación de PDF.
 
 ## Idiomas
 

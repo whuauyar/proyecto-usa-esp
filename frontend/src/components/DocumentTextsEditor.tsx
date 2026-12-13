@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../lib/api'
 
-export const DOCUMENT_TYPES = ['invoice', 'pre_contract', 'contract'] as const
-export const TEXT_KEYS = ['header_note', 'terms', 'payment_terms', 'warranty', 'notes', 'footer'] as const
+export const DOCUMENT_TYPES = ['estimate', 'invoice', 'pre_contract', 'contract'] as const
+export const TEXT_KEYS = ['header_note', 'terms', 'payment_terms', 'reminder', 'warranty', 'notes', 'footer'] as const
 export const CONTENT_LOCALES = ['en', 'es'] as const
 export const MAX_LENGTH = 5000
 

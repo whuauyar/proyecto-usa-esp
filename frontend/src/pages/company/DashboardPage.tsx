@@ -2,12 +2,12 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../auth/AuthContext'
 import CompanyLogo from '../../components/CompanyLogo'
-
-const CARDS = [
-  { key: 'clients', icon: '👥' },
-  { key: 'jobs', icon: '🖌️' },
-  { key: 'invoices', icon: '🧾' },
-] as const
+import { useEffect, useState } from 'react'
+import { api } from '../../lib/api'
+import type { Summary } from '../../lib/types'
+import { money } from '../../lib/format'
+import { ESTIMATE_STATUSES } from './EstimatesPage'
+import { INVOICE_STATUSES } from './InvoicesPage'
 
 export default function DashboardPage() {
   const { t } = useTranslation()
@@ -45,21 +45,7 @@ export default function DashboardPage() {
         <div className="h-1.5 bg-brand-2" />
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {CARDS.map((card) => (
-          <div key={card.key} className="card relative p-5">
-            <span className="absolute right-4 top-4 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
-              {t('common.comingSoon')}
-            </span>
-            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg bg-brand/10 text-xl">
-              {card.icon}
-            </div>
-            <h2 className="font-semibold text-slate-900">{t(`dashboard.cards.${card.key}`)}</h2>
-            <p className="mt-1 text-sm text-slate-500">{t(`dashboard.cards.${card.key}Desc`)}</p>
-            <p className="mt-4 text-3xl font-semibold text-brand">0</p>
-          </div>
-        ))}
-      </section>
+      <SummaryCards />
 
       <Link
         to="/dashboard/document-texts"
@@ -98,6 +84,92 @@ export default function DashboardPage() {
           </div>
         </dl>
       </section>
+    </div>
+  )
+}
+
+function SummaryCards() {
+  const { t } = useTranslation()
+  const [summary, setSummary] = useState<Summary | null>(null)
+  useEffect(() => {
+    api<Summary>('/company/summary').then(setSummary).catch(() => {})
+  }, [])
+
+  return (
+    <>
+      <section className="grid gap-4 sm:grid-cols-2">
+        <Link to="/customers" className="card flex items-center gap-4 p-5 transition hover:border-brand hover:shadow-md">
+          <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand/10 text-xl">👥</div>
+          <div className="flex-1">
+            <p className="text-sm text-slate-500">{t('summary.customers')}</p>
+            <p className="text-3xl font-semibold text-brand">{summary?.customers ?? '…'}</p>
+          </div>
+        </Link>
+        <Link to="/jobs" className="card flex items-center gap-4 p-5 transition hover:border-brand hover:shadow-md">
+          <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand/10 text-xl">🖌️</div>
+          <div className="flex-1">
+            <p className="text-sm text-slate-500">{t('summary.jobs')}</p>
+            <p className="text-3xl font-semibold text-brand">{summary?.jobs ?? '…'}</p>
+          </div>
+        </Link>
+      </section>
+
+      <section className="grid gap-4 lg:grid-cols-2">
+        <StatusTable
+          title={t('summary.estimates')}
+          link="/estimates"
+          kind="estimate"
+          statuses={ESTIMATE_STATUSES}
+          data={summary?.estimates}
+        />
+        <StatusTable
+          title={t('summary.invoices')}
+          link="/invoices"
+          kind="invoice"
+          statuses={INVOICE_STATUSES}
+          data={summary?.invoices}
+        />
+      </section>
+    </>
+  )
+}
+
+function StatusTable({
+  title,
+  link,
+  kind,
+  statuses,
+  data,
+}: {
+  title: string
+  link: string
+  kind: 'estimate' | 'invoice'
+  statuses: string[]
+  data?: Partial<Record<string, { count: number; total: number }>>
+}) {
+  const { t } = useTranslation()
+  const rows = statuses.filter((s) => data?.[s])
+  return (
+    <div className="card p-5">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="font-semibold text-slate-900">{title}</h2>
+        <Link to={link} className="text-sm text-brand hover:underline">
+          →
+        </Link>
+      </div>
+      {rows.length === 0 ? (
+        <p className="text-sm text-slate-500">{t('summary.empty')}</p>
+      ) : (
+        <ul className="divide-y divide-slate-100">
+          {rows.map((s) => (
+            <li key={s} className="flex items-center justify-between gap-3 py-2 text-sm">
+              <span className="w-28 font-medium text-slate-700">{t(`status.${kind}.${s}`)}</span>
+              <span className="flex-1 text-slate-500">{t('summary.count', { count: data![s]!.count })}</span>
+              <span className="font-semibold">{money(data![s]!.total)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }

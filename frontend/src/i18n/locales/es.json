@@ -104,21 +104,30 @@
     "E_VALIDATION_ERROR": "Revisa los datos del formulario",
     "E_SERVER_ERROR": "Error del servidor. Intenta de nuevo",
     "E_NETWORK": "No se pudo conectar con el servidor",
-    "unknown": "Ocurrió un error inesperado"
+    "unknown": "Ocurrió un error inesperado",
+    "E_ESTIMATE_NOT_APPROVED": "Solo se puede facturar un presupuesto aprobado",
+    "E_ESTIMATE_ALREADY_INVOICED": "Este presupuesto ya tiene un invoice (anúlalo para generar otro)",
+    "E_ESTIMATE_LOCKED": "Un presupuesto facturado no se puede modificar",
+    "E_INVOICE_LOCKED": "Solo se puede modificar un invoice en borrador",
+    "E_INVALID_STATUS_CHANGE": "Ese cambio de estado no está permitido",
+    "E_IN_USE": "No se puede eliminar: tiene obras o presupuestos asociados"
   },
   "validation": {
     "required": "Este campo es obligatorio",
     "email": "Ingresa un correo válido",
     "minLength": "Demasiado corto",
     "maxLength": "Demasiado largo",
-    "unique": "Este valor ya está en uso",
+    "unique": "Este valor ya está en uso (ej.: número repetido en la obra)",
     "regex": "Formato no válido",
     "enum": "Opción no válida",
     "default": "Valor no válido",
     "file": "Debes elegir un archivo",
     "svgUnsafe": "El SVG contiene scripts o recursos externos",
-    "file_size": "El archivo supera los 2 MB",
-    "file_extname": "Tipo de archivo no permitido (PNG, JPG, SVG o WEBP)"
+    "file_size": "El archivo es demasiado grande",
+    "file_extname": "Tipo de archivo no permitido",
+    "exists": "No existe o no pertenece a tu empresa",
+    "date": "Fecha no válida",
+    "number": "Debe ser un número"
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -149,7 +158,8 @@
     "types": {
       "invoice": "Invoice",
       "pre_contract": "Pre-contrato",
-      "contract": "Contrato"
+      "contract": "Contrato",
+      "estimate": "Presupuesto"
     },
     "keys": {
       "header_note": "Nota de encabezado",
@@ -157,7 +167,8 @@
       "payment_terms": "Condiciones de pago",
       "warranty": "Garantía",
       "notes": "Notas",
-      "footer": "Pie de página"
+      "footer": "Pie de página",
+      "reminder": "Recordatorio"
     },
     "placeholders": {
       "header_note": "Ej.: Gracias por confiar en nosotros",
@@ -165,7 +176,186 @@
       "payment_terms": "Ej.: Pago a 15 días desde la fecha del documento",
       "warranty": "Ej.: Garantía de mano de obra de 1 año",
       "notes": "Información adicional para el cliente",
-      "footer": "Ej.: Licensed & Insured in RI"
+      "footer": "Ej.: Licensed & Insured in RI",
+      "reminder": "Ej.: Incluya el número de documento en su cheque"
     }
+  },
+  "nav": {
+    "dashboard": "Panel",
+    "customers": "Clientes",
+    "jobs": "Obras",
+    "estimates": "Presupuestos",
+    "invoices": "Invoices",
+    "documentTexts": "Textos"
+  },
+  "status": {
+    "estimate": {
+      "draft": "Borrador",
+      "sent": "Enviado",
+      "approved": "Aprobado",
+      "rejected": "Rechazado",
+      "invoiced": "Facturado"
+    },
+    "invoice": {
+      "draft": "Borrador",
+      "issued": "Emitido",
+      "paid": "Pagado",
+      "void": "Anulado"
+    },
+    "job": {
+      "active": "En curso",
+      "on_hold": "En pausa",
+      "completed": "Terminada"
+    }
+  },
+  "workType": {
+    "interior": "Interior",
+    "exterior": "Exterior",
+    "other": "Otro"
+  },
+  "summary": {
+    "customers": "Clientes",
+    "jobs": "Obras",
+    "estimates": "Presupuestos por estado",
+    "invoices": "Invoices por estado",
+    "count_one": "{{count}} documento",
+    "count_other": "{{count}} documentos",
+    "empty": "Sin documentos todavía"
+  },
+  "customers": {
+    "title": "Clientes",
+    "subtitle": "Las personas o empresas a las que presupuestas y facturas",
+    "new": "Nuevo cliente",
+    "edit": "Editar cliente",
+    "empty": "Aún no tienes clientes",
+    "search": "Buscar cliente...",
+    "confirmDelete": "¿Eliminar al cliente \"{{name}}\"?",
+    "fields": {
+      "name": "Nombre",
+      "address": "Dirección",
+      "cityStateZip": "Ciudad, estado y ZIP",
+      "externalCode": "Customer ID",
+      "email": "Correo",
+      "phone": "Teléfono",
+      "notes": "Notas"
+    }
+  },
+  "jobs": {
+    "title": "Obras",
+    "subtitle": "Proyectos o trabajos por cliente, con sus fotos",
+    "new": "Nueva obra",
+    "edit": "Editar obra",
+    "empty": "Aún no tienes obras",
+    "allCustomers": "Todos los clientes",
+    "confirmDelete": "¿Eliminar la obra \"{{name}}\" y sus fotos?",
+    "open": "Ver obra",
+    "back": "Volver a obras",
+    "fields": {
+      "customer": "Cliente",
+      "name": "Nombre de la obra",
+      "address": "Dirección / sitio",
+      "workType": "Tipo de trabajo",
+      "status": "Estado",
+      "description": "Descripción"
+    },
+    "photos": {
+      "title": "Fotos",
+      "add": "Subir fotos",
+      "hint": "JPG, PNG o WEBP · máximo 8 MB cada una",
+      "empty": "Esta obra no tiene fotos",
+      "public": "Portafolio público",
+      "private": "Privada",
+      "makePublic": "Mostrar en portafolio",
+      "makePrivate": "Quitar del portafolio",
+      "confirmDelete": "¿Eliminar esta foto?",
+      "uploading": "Subiendo..."
+    },
+    "estimates": "Presupuestos de la obra"
+  },
+  "estimates": {
+    "title": "Presupuestos",
+    "subtitle": "Presupuestos (estimates) por obra. Una vez aprobados, generan el invoice",
+    "new": "Nuevo presupuesto",
+    "editTitle": "Presupuesto #{{number}}",
+    "newTitle": "Nuevo presupuesto",
+    "empty": "No hay presupuestos",
+    "allStatuses": "Todos los estados",
+    "back": "Volver a presupuestos",
+    "imported": "Importado de {{file}}",
+    "locked": "Este presupuesto ya está facturado y no se puede modificar.",
+    "generateInvoice": "Generar invoice",
+    "generateConfirm": "¿Generar el invoice de este presupuesto? Se creará en borrador para que lo revises antes de emitirlo.",
+    "confirmDelete": "¿Eliminar el presupuesto #{{number}}?",
+    "invoicesOf": "Invoices de este presupuesto",
+    "changeStatus": "Cambiar estado",
+    "fields": {
+      "job": "Obra",
+      "customer": "Cliente",
+      "number": "Número",
+      "issueDate": "Fecha",
+      "validUntil": "Válido hasta",
+      "status": "Estado",
+      "total": "Total",
+      "termsText": "Condiciones",
+      "reminderText": "Recordatorio",
+      "notes": "Notas"
+    },
+    "actions": {
+      "sent": "Marcar enviado",
+      "approved": "Aprobar",
+      "rejected": "Rechazar",
+      "draft": "Volver a borrador"
+    }
+  },
+  "invoices": {
+    "title": "Invoices",
+    "subtitle": "Se generan desde un presupuesto aprobado",
+    "empty": "Aún no hay invoices. Genéralos desde un presupuesto aprobado.",
+    "editTitle": "Invoice #{{number}}",
+    "back": "Volver a invoices",
+    "locked": "Solo se puede modificar un invoice en borrador.",
+    "fromEstimate": "Del presupuesto #{{number}}",
+    "confirmDelete": "¿Eliminar el borrador del invoice #{{number}}? El presupuesto volverá a quedar aprobado.",
+    "confirmVoid": "¿Anular el invoice #{{number}}? No se puede deshacer; el presupuesto podrá facturarse de nuevo.",
+    "fields": {
+      "number": "Número",
+      "issueDate": "Fecha",
+      "dueDate": "Vencimiento",
+      "status": "Estado",
+      "total": "Total",
+      "paidAt": "Pagado el",
+      "estimate": "Presupuesto"
+    },
+    "actions": {
+      "issued": "Emitir",
+      "paid": "Marcar pagado",
+      "void": "Anular",
+      "unpay": "Deshacer pago"
+    }
+  },
+  "lines": {
+    "title": "Líneas",
+    "add": "Añadir línea",
+    "addSection": "Añadir subtítulo",
+    "remove": "Quitar",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "date": "Fecha",
+    "unit": "APT / Bldg",
+    "description": "Descripción",
+    "men": "# hombres",
+    "hours": "Horas",
+    "amount": "Importe",
+    "costCode": "Cód. costo",
+    "section": "Subtítulo de sección",
+    "rateHint": "Si dejas el importe en 0 e ingresas horas, se calcula a {{rate}} $/hora.",
+    "total": "Total",
+    "empty": "Sin líneas. Añade la primera."
+  },
+  "doc": {
+    "pdf": "Ver PDF",
+    "save": "Guardar",
+    "saved": "Guardado",
+    "delete": "Eliminar"
   }
 }

@@ -92,3 +92,30 @@ export async function api<T = unknown>(
 
   return (data && 'data' in data ? data.data : data) as T
 }
+
+/**
+ * Abre un PDF protegido (necesita el token) en una pestaña nueva.
+ */
+export async function openPdf(path: string) {
+  const tab = window.open('', '_blank')
+  const headers: Record<string, string> = { 'X-Locale': i18n.resolvedLanguage ?? 'es' }
+  const token = tokenStore.get()
+  if (token) headers.Authorization = `Bearer ${token}`
+  const response = await fetch(`${BASE_URL}${path}`, { headers })
+  if (!response.ok) {
+    tab?.close()
+    const data = await response.json().catch(() => null)
+    throw new ApiError(response.status, data?.errors ?? [{ code: 'E_SERVER_ERROR', message: '' }])
+  }
+  const url = URL.createObjectURL(await response.blob())
+  if (tab) {
+    tab.location.href = url
+  } else {
+    // Ventanas emergentes bloqueadas: se descarga el archivo sin salir de la app
+    const link = document.createElement('a')
+    link.href = url
+    link.download = path.split('/').filter(Boolean).slice(0, 2).join('-') + '.pdf'
+    link.click()
+  }
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}

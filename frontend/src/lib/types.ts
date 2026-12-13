@@ -37,3 +37,91 @@ export interface ApiErrorItem {
   field?: string
   rule?: string
 }
+
+export interface Customer {
+  id: number
+  name: string
+  address: string | null
+  cityStateZip: string | null
+  externalCode: string | null
+  email: string | null
+  phone: string | null
+  notes: string | null
+}
+
+export type WorkType = 'interior' | 'exterior' | 'other'
+export type JobStatus = 'active' | 'on_hold' | 'completed'
+
+export interface JobPhoto {
+  id: number
+  jobId: number
+  url: string
+  caption: string | null
+  isPublic: boolean
+  position: number
+}
+
+export interface Job {
+  id: number
+  customerId: number
+  customer?: { id: number; name: string }
+  name: string
+  address: string | null
+  workType: WorkType
+  status: JobStatus
+  description: string | null
+  photos?: JobPhoto[]
+}
+
+export interface DocLine {
+  id?: number
+  lineDate: string | null
+  unitLabel: string | null
+  description: string | null
+  men: number | null
+  hours: number | null
+  amount: number
+  costCode: string | null
+  isSectionHeader: boolean
+}
+
+export type EstimateStatus = 'draft' | 'sent' | 'approved' | 'rejected' | 'invoiced'
+export type InvoiceStatus = 'draft' | 'issued' | 'paid' | 'void'
+
+interface DocBase {
+  id: number
+  number: number
+  customerId: number
+  jobId: number
+  issueDate: string
+  subtotal: number
+  total: number
+  termsText: string | null
+  reminderText: string | null
+  notes: string | null
+  customer?: Customer
+  job?: { id: number; name: string; address: string | null; workType: WorkType }
+  lines?: DocLine[]
+}
+
+export interface Estimate extends DocBase {
+  validUntil: string | null
+  status: EstimateStatus
+  sourceFile: string | null
+  invoices?: { id: number; number: number; status: InvoiceStatus }[]
+}
+
+export interface Invoice extends DocBase {
+  estimateId: number | null
+  estimate?: { id: number; number: number }
+  dueDate: string | null
+  status: InvoiceStatus
+  paidAt: string | null
+}
+
+export interface Summary {
+  customers: number
+  jobs: number
+  estimates: Partial<Record<EstimateStatus, { count: number; total: number }>>
+  invoices: Partial<Record<InvoiceStatus, { count: number; total: number }>>
+}

@@ -1,9 +1,18 @@
 import { useEffect } from 'react'
-import { Outlet, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
 import LanguageSwitcher from './LanguageSwitcher'
 import CompanyLogo from './CompanyLogo'
+
+const COMPANY_NAV = [
+  { to: '/dashboard', key: 'dashboard', end: true },
+  { to: '/customers', key: 'customers' },
+  { to: '/jobs', key: 'jobs' },
+  { to: '/estimates', key: 'estimates' },
+  { to: '/invoices', key: 'invoices' },
+  { to: '/dashboard/document-texts', key: 'documentTexts' },
+] as const
 
 const DEFAULT_PRIMARY = '#1F5C99'
 const DEFAULT_SECONDARY = '#F2A900'
@@ -58,6 +67,24 @@ export default function AppLayout() {
             </div>
           )}
         </div>
+        {user?.role === 'company_admin' && (
+          <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 pb-2">
+            {COMPANY_NAV.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={'end' in item}
+                className={({ isActive }) =>
+                  `whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                    isActive ? 'bg-brand text-white' : 'text-slate-600 hover:bg-slate-100'
+                  }`
+                }
+              >
+                {t(`nav.${item.key}`)}
+              </NavLink>
+            ))}
+          </nav>
+        )}
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
         <Outlet />
