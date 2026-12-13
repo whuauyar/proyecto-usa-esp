@@ -135,5 +135,37 @@
       "type": "Tipo de archivo no permitido (PNG, JPG, SVG o WEBP)",
       "size": "El archivo supera los 2 MB"
     }
+  },
+  "documentTexts": {
+    "title": "Textos de documentos",
+    "titleFor": "Textos de documentos de {{company}}",
+    "subtitle": "Términos, notas, pie de página, condiciones de pago y garantía que aparecerán en tus documentos",
+    "cardDesc": "Edita los términos, condiciones de pago, garantía y pie de tus invoices y contratos",
+    "back": "Volver al panel",
+    "contentLanguage": "Idioma del contenido",
+    "help": "Cada texto se guarda por tipo de documento e idioma. Deja un campo vacío para no mostrarlo.",
+    "saved": "Cambios guardados",
+    "unsaved": "Hay cambios sin guardar",
+    "types": {
+      "invoice": "Invoice",
+      "pre_contract": "Pre-contrato",
+      "contract": "Contrato"
+    },
+    "keys": {
+      "header_note": "Nota de encabezado",
+      "terms": "Términos y condiciones",
+      "payment_terms": "Condiciones de pago",
+      "warranty": "Garantía",
+      "notes": "Notas",
+      "footer": "Pie de página"
+    },
+    "placeholders": {
+      "header_note": "Ej.: Gracias por confiar en nosotros",
+      "terms": "Condiciones generales del servicio",
+      "payment_terms": "Ej.: Pago a 15 días desde la fecha del documento",
+      "warranty": "Ej.: Garantía de mano de obra de 1 año",
+      "notes": "Información adicional para el cliente",
+      "footer": "Ej.: Licensed & Insured in RI"
+    }
   }
 }

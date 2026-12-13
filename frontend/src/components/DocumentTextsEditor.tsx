@@ -1,0 +1,162 @@
+import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { api, errorMessage } from '../lib/api'
+
+export const DOCUMENT_TYPES = ['invoice', 'pre_contract', 'contract'] as const
+export const TEXT_KEYS = ['header_note', 'terms', 'payment_terms', 'warranty', 'notes', 'footer'] as const
+export const CONTENT_LOCALES = ['en', 'es'] as const
+export const MAX_LENGTH = 5000
+
+type DocType = (typeof DOCUMENT_TYPES)[number]
+type TextKey = (typeof TEXT_KEYS)[number]
+type ContentLocale = (typeof CONTENT_LOCALES)[number]
+
+interface DocumentText {
+  documentType: DocType
+  key: TextKey
+  locale: ContentLocale
+  content: string
+}
+
+const id = (type: DocType, key: TextKey, locale: ContentLocale) => `${type}|${key}|${locale}`
+
+/**
+ * Editor de los textos de documentos ("Statements") de una empresa.
+ * basePath: '/company/document-texts' (company_admin) o
+ *           '/admin/companies/:id/document-texts' (superadmin).
+ */
+export default function DocumentTextsEditor({
+  basePath,
+  defaultLocale = 'en',
+}: {
+  basePath: string
+  defaultLocale?: ContentLocale
+}) {
+  const { t } = useTranslation()
+  const [values, setValues] = useState<Record<string, string>>({})
+  const [saved, setSaved] = useState<Record<string, string>>({})
+  const [docType, setDocType] = useState<DocType>('invoice')
+  const [locale, setLocale] = useState<ContentLocale>(defaultLocale)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<unknown>(null)
+  const [notice, setNotice] = useState(false)
+
+  function apply(rows: DocumentText[]) {
+    const map: Record<string, string> = {}
+    for (const row of rows) map[id(row.documentType, row.key, row.locale)] = row.content
+    setValues(map)
+    setSaved(map)
+  }
+
+  useEffect(() => {
+    setLoading(true)
+    api<DocumentText[]>(basePath)
+      .then(apply)
+      .catch(setError)
+      .finally(() => setLoading(false))
+  }, [basePath])
+
+  const dirty = useMemo(() => {
+    const keys = new Set([...Object.keys(values), ...Object.keys(saved)])
+    return [...keys].some((k) => (values[k] ?? '').trim() !== (saved[k] ?? '').trim())
+  }, [values, saved])
+
+  async function handleSave() {
+    setSaving(true)
+    setError(null)
+    setNotice(false)
+    const texts: DocumentText[] = []
+    for (const documentType of DOCUMENT_TYPES)
+      for (const key of TEXT_KEYS)
+        for (const loc of CONTENT_LOCALES)
+          texts.push({ documentType, key, locale: loc, content: values[id(documentType, key, loc)] ?? '' })
+    try {
+      apply(await api<DocumentText[]>(basePath, { method: 'PUT', body: { texts } }))
+      setNotice(true)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (loading) return <p className="text-sm text-slate-500">{t('common.loading')}</p>
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div role="tablist" className="flex gap-1 overflow-x-auto rounded-lg bg-slate-100 p-1">
+          {DOCUMENT_TYPES.map((type) => (
+            <button
+              key={type}
+              type="button"
+              role="tab"
+              aria-selected={docType === type}
+              onClick={() => setDocType(type)}
+              className={`whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition ${
+                docType === type ? 'bg-white text-brand shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {t(`documentTexts.types.${type}`)}
+            </button>
+          ))}
+        </div>
+        <label className="flex items-center gap-2 text-sm">
+          <span className="text-slate-600">{t('documentTexts.contentLanguage')}</span>
+          <select
+            className="input w-auto py-1.5"
+            value={locale}
+            onChange={(e) => setLocale(e.target.value as ContentLocale)}
+          >
+            {CONTENT_LOCALES.map((loc) => (
+              <option key={loc} value={loc}>
+                {t(`language.${loc}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <p className="text-xs text-slate-500">{t('documentTexts.help')}</p>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        {TEXT_KEYS.map((key) => {
+          const fieldId = id(docType, key, locale)
+          const value = values[fieldId] ?? ''
+          return (
+            <label key={fieldId} className="block">
+              <span className="label">{t(`documentTexts.keys.${key}`)}</span>
+              <textarea
+                className="input min-h-28 resize-y"
+                maxLength={MAX_LENGTH}
+                value={value}
+                placeholder={t(`documentTexts.placeholders.${key}`)}
+                onChange={(e) => {
+                  setNotice(false)
+                  setValues((v) => ({ ...v, [fieldId]: e.target.value }))
+                }}
+              />
+              <span className="mt-1 block text-right text-[11px] text-slate-400">
+                {value.length} / {MAX_LENGTH}
+              </span>
+            </label>
+          )
+        })}
+      </div>
+
+      {error != null && (
+        <div role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          {errorMessage(error)}
+        </div>
+      )}
+      <div className="flex items-center justify-end gap-3 border-t border-slate-200 pt-4">
+        {notice && <span className="text-sm text-emerald-700">{t('documentTexts.saved')}</span>}
+        {dirty && !notice && <span className="text-sm text-amber-700">{t('documentTexts.unsaved')}</span>}
+        <button type="button" className="btn-primary" onClick={handleSave} disabled={saving || !dirty}>
+          {saving ? t('common.saving') : t('common.save')}
+        </button>
+      </div>
+    </div>
+  )
+}

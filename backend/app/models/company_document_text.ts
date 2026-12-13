@@ -1,0 +1,24 @@
+import { CompanyDocumentTextSchema } from '#database/schema'
+
+export const DOCUMENT_TYPES = ['invoice', 'pre_contract', 'contract'] as const
+export const DOCUMENT_TEXT_KEYS = [
+  'header_note',
+  'terms',
+  'payment_terms',
+  'warranty',
+  'notes',
+  'footer',
+] as const
+export const DOCUMENT_TEXT_MAX_LENGTH = 5000
+
+export type DocumentType = (typeof DOCUMENT_TYPES)[number]
+export type DocumentTextKey = (typeof DOCUMENT_TEXT_KEYS)[number]
+
+/**
+ * Texto de un documento (invoice, pre-contrato, contrato) de una empresa.
+ */
+export default class CompanyDocumentText extends CompanyDocumentTextSchema {
+  declare documentType: DocumentType
+  declare key: DocumentTextKey
+  declare locale: 'es' | 'en'
+}

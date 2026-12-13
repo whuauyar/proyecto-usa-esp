@@ -17,7 +17,11 @@ export default class Company extends CompanySchema {
    */
   get logoUrl(): string | null {
     if (!this.logoPath) return null
-    const version = this.logoPath.split('/').pop()?.replace(/\.\w+$/, '') ?? ''
+    const version =
+      this.logoPath
+        .split('/')
+        .pop()
+        ?.replace(/\.\w+$/, '') ?? ''
     return `${env.get('APP_URL')}/companies/${this.id}/logo?v=${version}`
   }
 }

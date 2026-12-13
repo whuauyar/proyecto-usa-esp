@@ -42,7 +42,10 @@ export default class LogosController {
     await company.save()
 
     if (previous && previous !== key) {
-      await drive.use().delete(previous).catch(() => {})
+      await drive
+        .use()
+        .delete(previous)
+        .catch(() => {})
     }
 
     return serialize(CompanyTransformer.transform(company))
@@ -54,7 +57,10 @@ export default class LogosController {
   async destroy({ params, serialize }: HttpContext) {
     const company = await Company.findOrFail(params.id)
     if (company.logoPath) {
-      await drive.use().delete(company.logoPath).catch(() => {})
+      await drive
+        .use()
+        .delete(company.logoPath)
+        .catch(() => {})
       company.logoPath = null
       await company.save()
     }

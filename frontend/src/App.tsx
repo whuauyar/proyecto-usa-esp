@@ -6,6 +6,7 @@ import RequireRole from './components/RequireRole'
 import LoginPage from './pages/LoginPage'
 import CompaniesPage from './pages/admin/CompaniesPage'
 import DashboardPage from './pages/company/DashboardPage'
+import DocumentTextsPage from './pages/company/DocumentTextsPage'
 import NotFoundPage from './pages/NotFoundPage'
 
 function HomeRedirect() {
@@ -26,6 +27,7 @@ export default function App() {
         </Route>
         <Route element={<RequireRole role="company_admin" />}>
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/dashboard/document-texts" element={<DocumentTextsPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

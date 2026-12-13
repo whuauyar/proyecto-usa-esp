@@ -6,6 +6,7 @@ import Modal from '../../components/Modal'
 import CompanyLogo from '../../components/CompanyLogo'
 import CompanyForm from './CompanyForm'
 import CompanyUsers from './CompanyUsers'
+import DocumentTextsEditor from '../../components/DocumentTextsEditor'
 
 export default function CompaniesPage() {
   const { t } = useTranslation()
@@ -14,6 +15,7 @@ export default function CompaniesPage() {
   const [error, setError] = useState<unknown>(null)
   const [formFor, setFormFor] = useState<Company | 'new' | null>(null)
   const [usersFor, setUsersFor] = useState<Company | null>(null)
+  const [textsFor, setTextsFor] = useState<Company | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -96,6 +98,9 @@ export default function CompaniesPage() {
                 <button type="button" className="btn-secondary px-3 py-1.5" onClick={() => setUsersFor(company)}>
                   {t('admin.manageAdmins')}
                 </button>
+                <button type="button" className="btn-secondary px-3 py-1.5" onClick={() => setTextsFor(company)}>
+                  {t('documentTexts.title')}
+                </button>
                 <button
                   type="button"
                   className="btn-danger ml-auto px-3 py-1.5"
@@ -133,6 +138,19 @@ export default function CompaniesPage() {
           onClose={() => setUsersFor(null)}
         >
           <CompanyUsers company={usersFor} />
+        </Modal>
+      )}
+
+      {textsFor && (
+        <Modal
+          wide
+          title={t('documentTexts.titleFor', { company: textsFor.name })}
+          onClose={() => setTextsFor(null)}
+        >
+          <DocumentTextsEditor
+            basePath={`/admin/companies/${textsFor.id}/document-texts`}
+            defaultLocale={textsFor.defaultLocale}
+          />
         </Modal>
       )}
     </div>

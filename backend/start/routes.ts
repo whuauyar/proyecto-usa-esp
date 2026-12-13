@@ -11,6 +11,9 @@ const AuthController = () => import('#controllers/auth_controller')
 const CompanyController = () => import('#controllers/company_controller')
 const CompaniesController = () => import('#controllers/admin/companies_controller')
 const LogosController = () => import('#controllers/logos_controller')
+const DocumentTextsController = () => import('#controllers/document_texts_controller')
+const AdminDocumentTextsController = () =>
+  import('#controllers/admin/company_document_texts_controller')
 const CompanyUsersController = () => import('#controllers/admin/company_users_controller')
 
 router.get('/', () => ({ name: 'proyecto-usa-esp-api', status: 'ok' }))
@@ -38,6 +41,8 @@ router
     router.resource('companies', CompaniesController).apiOnly()
     router.post('companies/:id/logo', [LogosController, 'store'])
     router.delete('companies/:id/logo', [LogosController, 'destroy'])
+    router.get('companies/:id/document-texts', [AdminDocumentTextsController, 'index'])
+    router.put('companies/:id/document-texts', [AdminDocumentTextsController, 'update'])
     router
       .resource('companies.users', CompanyUsersController)
       .apiOnly()
@@ -51,6 +56,8 @@ router
 router
   .group(() => {
     router.get('/', [CompanyController, 'show'])
+    router.get('/document-texts', [DocumentTextsController, 'index'])
+    router.put('/document-texts', [DocumentTextsController, 'update'])
   })
   .prefix('/company')
   .as('company')

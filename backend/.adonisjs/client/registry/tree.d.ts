@@ -29,10 +29,18 @@ export interface ApiDefinition {
       store: typeof routes['admin.logos.store']
       destroy: typeof routes['admin.logos.destroy']
     }
+    adminDocumentTexts: {
+      index: typeof routes['admin.admin_document_texts.index']
+      update: typeof routes['admin.admin_document_texts.update']
+    }
   }
   company: {
     company: {
       show: typeof routes['company.company.show']
+    }
+    documentTexts: {
+      index: typeof routes['company.document_texts.index']
+      update: typeof routes['company.document_texts.update']
     }
   }
 }

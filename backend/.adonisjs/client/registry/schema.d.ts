@@ -151,6 +151,32 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/logos_controller').default['destroy']>>>
     }
   }
+  'admin.admin_document_texts.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/admin/companies/:id/document-texts'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin/company_document_texts_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin/company_document_texts_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin/company_document_texts_controller').default['index']>>>
+    }
+  }
+  'admin.admin_document_texts.update': {
+    methods: ["PUT"]
+    pattern: '/admin/companies/:id/document-texts'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/document_text').updateDocumentTextsValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/document_text').updateDocumentTextsValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin/company_document_texts_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin/company_document_texts_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin/company_document_texts_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'admin.companies.users.index': {
     methods: ["GET","HEAD"]
     pattern: '/admin/companies/:companyId/users'
@@ -227,6 +253,32 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/company_controller').default['show']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/company_controller').default['show']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/company_controller').default['show']>>>
+    }
+  }
+  'company.document_texts.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/company/document-texts'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/document_texts_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/document_texts_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/document_texts_controller').default['index']>>>
+    }
+  }
+  'company.document_texts.update': {
+    methods: ["PUT"]
+    pattern: '/company/document-texts'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/document_text').updateDocumentTextsValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/document_text').updateDocumentTextsValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/document_texts_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/document_texts_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/document_texts_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
 }

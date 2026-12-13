@@ -74,6 +74,18 @@ const routes = {
     tokens: [[0,"admin"],[0,"companies"],[1,"id"],[0,"logo"]],
     types: placeholder as Registry['admin.logos.destroy']['types'],
   },
+  'admin.admin_document_texts.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/admin/companies/:id/document-texts',
+    tokens: [[0,"admin"],[0,"companies"],[1,"id"],[0,"document-texts"]],
+    types: placeholder as Registry['admin.admin_document_texts.index']['types'],
+  },
+  'admin.admin_document_texts.update': {
+    methods: ["PUT"],
+    pattern: '/admin/companies/:id/document-texts',
+    tokens: [[0,"admin"],[0,"companies"],[1,"id"],[0,"document-texts"]],
+    types: placeholder as Registry['admin.admin_document_texts.update']['types'],
+  },
   'admin.companies.users.index': {
     methods: ["GET","HEAD"],
     pattern: '/admin/companies/:companyId/users',
@@ -109,6 +121,18 @@ const routes = {
     pattern: '/company',
     tokens: [[0,"company"]],
     types: placeholder as Registry['company.company.show']['types'],
+  },
+  'company.document_texts.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/company/document-texts',
+    tokens: [[0,"company"],[0,"document-texts"]],
+    types: placeholder as Registry['company.document_texts.index']['types'],
+  },
+  'company.document_texts.update': {
+    methods: ["PUT"],
+    pattern: '/company/document-texts',
+    tokens: [[0,"company"],[0,"document-texts"]],
+    types: placeholder as Registry['company.document_texts.update']['types'],
   },
 } as const satisfies Record<string, AdonisEndpoint>
 

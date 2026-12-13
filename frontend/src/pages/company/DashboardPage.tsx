@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../auth/AuthContext'
 import CompanyLogo from '../../components/CompanyLogo'
@@ -59,6 +60,18 @@ export default function DashboardPage() {
           </div>
         ))}
       </section>
+
+      <Link
+        to="/dashboard/document-texts"
+        className="card flex items-center gap-4 p-5 transition hover:border-brand hover:shadow-md"
+      >
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-xl">📝</div>
+        <div className="min-w-0 flex-1">
+          <h2 className="font-semibold text-slate-900">{t('documentTexts.title')}</h2>
+          <p className="text-sm text-slate-500">{t('documentTexts.cardDesc')}</p>
+        </div>
+        <span className="text-brand">→</span>
+      </Link>
 
       <section className="card p-5">
         <h2 className="mb-3 font-semibold text-slate-900">{t('dashboard.contact')}</h2>

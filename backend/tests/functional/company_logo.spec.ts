@@ -49,7 +49,10 @@ test.group('Logo de empresa', (group) => {
     assert.match(res.body().data.logoUrl, new RegExp(`/companies/${company.id}/logo\\?v=logo-`))
 
     await company.refresh()
-    assert.match(company.logoPath!, new RegExp(`^companies/${company.id}/logo-[0-9a-f-]{36}\\.png$`))
+    assert.match(
+      company.logoPath!,
+      new RegExp(`^companies/${company.id}/logo-[0-9a-f-]{36}\\.png$`)
+    )
     assert.isTrue(await drive.use().exists(company.logoPath!))
 
     const served = await client.get(`/companies/${company.id}/logo`)
@@ -59,7 +62,10 @@ test.group('Logo de empresa', (group) => {
     assert.include(served.header('content-security-policy'), 'sandbox')
   })
 
-  test('reemplazar el logo borra el archivo anterior; DELETE lo quita', async ({ client, assert }) => {
+  test('reemplazar el logo borra el archivo anterior; DELETE lo quita', async ({
+    client,
+    assert,
+  }) => {
     const company = await seed()
     const token = await tokenFor(client, SUPER)
     const url = `/admin/companies/${company.id}/logo`
@@ -128,7 +134,10 @@ test.group('Logo de empresa', (group) => {
     const token = await tokenFor(client, ADMIN)
     const url = `/admin/companies/${company.id}/logo`
 
-    const up = await client.post(url).bearerToken(token).file('logo', PNG_1PX, { filename: 'a.png' })
+    const up = await client
+      .post(url)
+      .bearerToken(token)
+      .file('logo', PNG_1PX, { filename: 'a.png' })
     up.assertStatus(403)
     ;(await client.delete(url).bearerToken(token)).assertStatus(403)
   })

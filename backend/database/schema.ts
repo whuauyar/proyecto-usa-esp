@@ -73,6 +73,27 @@ export class CompanySchema extends BaseModel {
   declare whatsappNumber: string | null
 }
 
+export class CompanyDocumentTextSchema extends BaseModel {
+  static $columns = ['companyId', 'content', 'createdAt', 'documentType', 'id', 'key', 'locale', 'updatedAt'] as const
+  $columns = CompanyDocumentTextSchema.$columns
+  @column()
+  declare companyId: number
+  @column()
+  declare content: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare documentType: string
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare key: string
+  @column()
+  declare locale: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class UserSchema extends BaseModel {
   static $columns = ['companyId', 'createdAt', 'email', 'fullName', 'id', 'isActive', 'locale', 'password', 'role', 'updatedAt'] as const
   $columns = UserSchema.$columns

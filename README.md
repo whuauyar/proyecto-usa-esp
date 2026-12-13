@@ -80,7 +80,11 @@ Todas las respuestas exitosas vienen en `{ data: ... }`. Los errores siempre tie
 | GET/PUT/PATCH/DELETE | `/admin/companies/:id`   | superadmin      |
 | GET/POST | `/admin/companies/:companyId/users`  | superadmin      |
 | GET/PUT/PATCH/DELETE | `/admin/companies/:companyId/users/:id` | superadmin |
+| POST/DELETE | `/admin/companies/:id/logo`       | superadmin (multipart, campo `logo`) |
+| GET/PUT | `/admin/companies/:id/document-texts` | superadmin      |
+| GET    | `/companies/:id/logo`                  | público         |
 | GET    | `/company`                             | company_admin   |
+| GET/PUT | `/company/document-texts`             | company_admin   |
 
 ## Multiempresa
 
@@ -91,6 +95,26 @@ Todas las respuestas exitosas vienen en `{ data: ... }`. Los errores siempre tie
 - `role` middleware: `middleware.role({ roles: ['superadmin'] })`.
 - Restricción en BD: solo un `superadmin` puede tener `company_id` nulo.
 
+## Logos (archivos)
+
+- Se suben como archivo: PNG, JPG, SVG o WEBP, máximo 2 MB. Se guardan en `companies/{id}/logo-{uuid}.{ext}`
+  y al reemplazar un logo se borra el anterior.
+- Almacenamiento con `@adonisjs/drive`: `DRIVE_DISK=fs` guarda en `backend/storage` (ignorada por git);
+  `DRIVE_DISK=s3` usa un bucket compatible con S3 (Railway Buckets, AWS, R2) con las variables `S3_*`
+  de `backend/.env.example`.
+- La API sirve el logo en `GET /companies/:id/logo` con `Content-Security-Policy: sandbox` y `nosniff`.
+  Además se rechaza cualquier SVG con scripts, eventos `on*`, `javascript:` o recursos externos.
+
+## Textos de documentos ("Statements")
+
+Cada empresa edita, por tipo de documento (invoice, pre-contrato, contrato) y por idioma (es/en), estos
+textos: nota de encabezado, términos y condiciones, condiciones de pago, garantía, notas y pie de página.
+El company_admin los edita en **Panel → Textos de documentos**; el superadmin, desde la ficha de cada empresa.
+
+> ⚠️ Los textos del invoice de BBB que crea el seeder (pago a 15 días, garantía de mano de obra de 1 año,
+> "Licensed & Insured in RI") son **ejemplos**: BBB debe revisarlos y ajustarlos antes de emitir invoices
+> reales. El seeder solo los crea si no existen, así que nunca pisa lo que la empresa haya editado.
+
 ## Pruebas
 
 ```powershell
@@ -99,7 +123,9 @@ npm test     # pruebas funcionales Japa (usa la base proyecto_usa_esp_test)
 ```
 
 Cubren: login de ambos roles, `/auth/me`, credenciales inválidas, 401 sin token, **403 de un
-company_admin en `/admin/companies`**, CRUD de empresas y admins con validaciones, y logout.
+company_admin en `/admin/companies`**, CRUD de empresas y admins, logout, subida de logo (válida,
+> 2 MB, tipo no permitido, SVG con scripts, 403) y textos de documentos (aislamiento entre empresas,
+validación y permisos).
 
 ## Idiomas
 

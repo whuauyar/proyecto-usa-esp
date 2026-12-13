@@ -135,5 +135,37 @@
       "type": "File type not allowed (PNG, JPG, SVG or WEBP)",
       "size": "The file is larger than 2 MB"
     }
+  },
+  "documentTexts": {
+    "title": "Document texts",
+    "titleFor": "{{company}} document texts",
+    "subtitle": "Terms, notes, footer, payment terms and warranty shown on your documents",
+    "cardDesc": "Edit the terms, payment terms, warranty and footer of your invoices and contracts",
+    "back": "Back to dashboard",
+    "contentLanguage": "Content language",
+    "help": "Each text is saved per document type and language. Leave a field empty to hide it.",
+    "saved": "Changes saved",
+    "unsaved": "You have unsaved changes",
+    "types": {
+      "invoice": "Invoice",
+      "pre_contract": "Pre-contract",
+      "contract": "Contract"
+    },
+    "keys": {
+      "header_note": "Header note",
+      "terms": "Terms and conditions",
+      "payment_terms": "Payment terms",
+      "warranty": "Warranty",
+      "notes": "Notes",
+      "footer": "Footer"
+    },
+    "placeholders": {
+      "header_note": "E.g. Thank you for your business",
+      "terms": "General terms of service",
+      "payment_terms": "E.g. Payment due within 15 days of the document date",
+      "warranty": "E.g. 1-year labor warranty",
+      "notes": "Additional information for the client",
+      "footer": "E.g. Licensed & Insured in RI"
+    }
   }
 }

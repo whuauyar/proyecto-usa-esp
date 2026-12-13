@@ -15,30 +15,38 @@ export type ScannedRoutes = {
     'admin.companies.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.logos.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.logos.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.admin_document_texts.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.admin_document_texts.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.companies.users.index': { paramsTuple: [ParamValue]; params: {'companyId': ParamValue} }
     'admin.companies.users.store': { paramsTuple: [ParamValue]; params: {'companyId': ParamValue} }
     'admin.companies.users.show': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
     'admin.companies.users.update': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
     'admin.companies.users.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
     'company.company.show': { paramsTuple?: []; params?: {} }
+    'company.document_texts.index': { paramsTuple?: []; params?: {} }
+    'company.document_texts.update': { paramsTuple?: []; params?: {} }
   }
   GET: {
     'logos.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'auth.me': { paramsTuple?: []; params?: {} }
     'admin.companies.index': { paramsTuple?: []; params?: {} }
     'admin.companies.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.admin_document_texts.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.companies.users.index': { paramsTuple: [ParamValue]; params: {'companyId': ParamValue} }
     'admin.companies.users.show': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
     'company.company.show': { paramsTuple?: []; params?: {} }
+    'company.document_texts.index': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
     'logos.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'auth.me': { paramsTuple?: []; params?: {} }
     'admin.companies.index': { paramsTuple?: []; params?: {} }
     'admin.companies.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.admin_document_texts.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.companies.users.index': { paramsTuple: [ParamValue]; params: {'companyId': ParamValue} }
     'admin.companies.users.show': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
     'company.company.show': { paramsTuple?: []; params?: {} }
+    'company.document_texts.index': { paramsTuple?: []; params?: {} }
   }
   POST: {
     'auth.login': { paramsTuple?: []; params?: {} }
@@ -49,7 +57,9 @@ export type ScannedRoutes = {
   }
   PUT: {
     'admin.companies.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.admin_document_texts.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.companies.users.update': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
+    'company.document_texts.update': { paramsTuple?: []; params?: {} }
   }
   PATCH: {
     'admin.companies.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

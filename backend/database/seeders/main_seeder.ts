@@ -2,6 +2,36 @@ import { BaseSeeder } from '@adonisjs/lucid/seeders'
 import env from '#start/env'
 import Company from '#models/company'
 import User from '#models/user'
+import CompanyDocumentText from '#models/company_document_text'
+
+/**
+ * Textos de ejemplo del invoice de BBB. BBB debe revisarlos antes de usarlos.
+ * Solo se crean si no existen: el seeder no pisa lo que la empresa edite.
+ */
+const BBB_INVOICE_TEXTS = {
+  en: {
+    header_note: 'Thank you for choosing BBB Quality Painting LLC.',
+    payment_terms:
+      'Payment is due within 15 days of the invoice date. Please make checks payable to BBB Quality Painting LLC.',
+    warranty:
+      'All labor is warranted for 1 year from the completion date against peeling, blistering and flaking caused by workmanship. Material defects are covered by the manufacturer warranty.',
+    terms:
+      'Any change to the agreed scope of work must be approved in writing and may change the final price.',
+    notes: 'If you have any questions about this invoice, contact us at 401-632-1879.',
+    footer: 'Licensed & Insured in RI · 401-632-1879',
+  },
+  es: {
+    header_note: 'Gracias por elegir a BBB Quality Painting LLC.',
+    payment_terms:
+      'El pago vence a los 15 días de la fecha del invoice. Los cheques deben emitirse a nombre de BBB Quality Painting LLC.',
+    warranty:
+      'La mano de obra tiene garantía de 1 año desde la fecha de terminación contra descascarado, ampollas y desprendimientos causados por la ejecución. Los defectos del material los cubre la garantía del fabricante.',
+    terms:
+      'Cualquier cambio en el alcance acordado debe aprobarse por escrito y puede modificar el precio final.',
+    notes: 'Si tiene dudas sobre este invoice, llámenos al 401-632-1879.',
+    footer: 'Con licencia y seguro en RI (Licensed & Insured in RI) · 401-632-1879',
+  },
+} as const
 
 /**
  * Datos iniciales (idempotente: se puede correr varias veces).
@@ -52,5 +82,14 @@ export default class extends BaseSeeder {
         isActive: true,
       }
     )
+
+    for (const [locale, texts] of Object.entries(BBB_INVOICE_TEXTS)) {
+      for (const [key, content] of Object.entries(texts)) {
+        await CompanyDocumentText.firstOrCreate(
+          { companyId: bbb.id, documentType: 'invoice', key: key as any, locale: locale as any },
+          { content }
+        )
+      }
+    }
   }
 }
