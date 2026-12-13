@@ -1,0 +1,29 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno (nunca subir secretos)
+.env
+.env.local
+.env.*.local
+!.env.example
+!.env.test
+
+# Builds
+build/
+dist/
+dist-ssr/
+
+# Temporales
+tmp/*
+!tmp/.gitkeep
+*.log
+
+# PostgreSQL embebido de desarrollo (npm run db:dev)
+.pgdata/
+
+# Editores / SO
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db

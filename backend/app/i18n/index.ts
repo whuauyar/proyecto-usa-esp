@@ -1,0 +1,95 @@
+/**
+ * Mensajes de la API en español e inglés.
+ *
+ * Toda respuesta de error lleva un `code` estable (para que el frontend lo
+ * traduzca con sus propios archivos) y un `message` ya traducido según el
+ * idioma pedido (cabecera X-Locale o Accept-Language; español por defecto).
+ */
+import type { HttpContext } from '@adonisjs/core/http'
+
+export type Locale = 'es' | 'en'
+export const SUPPORTED_LOCALES: Locale[] = ['es', 'en']
+export const DEFAULT_LOCALE: Locale = 'es'
+
+const messages: Record<Locale, Record<string, string>> = {
+  es: {
+    'E_INVALID_CREDENTIALS': 'Correo o contraseña incorrectos',
+    'E_UNAUTHORIZED_ACCESS': 'Debes iniciar sesión',
+    'E_FORBIDDEN': 'No tienes permiso para realizar esta acción',
+    'E_ACCOUNT_INACTIVE': 'La cuenta o la empresa está desactivada',
+    'E_NO_COMPANY': 'El usuario no está asociado a ninguna empresa',
+    'E_ROW_NOT_FOUND': 'Recurso no encontrado',
+    'E_ROUTE_NOT_FOUND': 'Ruta no encontrada',
+    'E_VALIDATION_ERROR': 'Los datos enviados no son válidos',
+    'E_SERVER_ERROR': 'Error interno del servidor',
+    'LOGGED_OUT': 'Sesión cerrada',
+    'DELETED': 'Eliminado correctamente',
+    'validation.required': 'El campo {field} es obligatorio',
+    'validation.string': 'El campo {field} debe ser texto',
+    'validation.email': 'El campo {field} debe ser un correo válido',
+    'validation.minLength': 'El campo {field} debe tener al menos {min} caracteres',
+    'validation.maxLength': 'El campo {field} no puede superar {max} caracteres',
+    'validation.unique': 'El valor de {field} ya está en uso',
+    'validation.regex': 'El formato de {field} no es válido',
+    'validation.hexColor': 'El campo {field} debe ser un color hexadecimal (#RRGGBB)',
+    'validation.enum': 'El valor de {field} no es una opción válida',
+    'validation.in': 'El valor de {field} no es una opción válida',
+    'validation.boolean': 'El campo {field} debe ser verdadero o falso',
+    'validation.url': 'El campo {field} debe ser una URL válida',
+    'validation.default': 'El campo {field} no es válido',
+  },
+  en: {
+    'E_INVALID_CREDENTIALS': 'Invalid email or password',
+    'E_UNAUTHORIZED_ACCESS': 'You must sign in',
+    'E_FORBIDDEN': 'You are not allowed to perform this action',
+    'E_ACCOUNT_INACTIVE': 'The account or the company is disabled',
+    'E_NO_COMPANY': 'The user is not linked to any company',
+    'E_ROW_NOT_FOUND': 'Resource not found',
+    'E_ROUTE_NOT_FOUND': 'Route not found',
+    'E_VALIDATION_ERROR': 'The submitted data is not valid',
+    'E_SERVER_ERROR': 'Internal server error',
+    'LOGGED_OUT': 'Signed out',
+    'DELETED': 'Deleted successfully',
+    'validation.required': 'The {field} field is required',
+    'validation.string': 'The {field} field must be text',
+    'validation.email': 'The {field} field must be a valid email',
+    'validation.minLength': 'The {field} field must have at least {min} characters',
+    'validation.maxLength': 'The {field} field must not exceed {max} characters',
+    'validation.unique': 'The {field} value is already taken',
+    'validation.regex': 'The {field} format is not valid',
+    'validation.hexColor': 'The {field} field must be a hex color (#RRGGBB)',
+    'validation.enum': 'The {field} value is not a valid option',
+    'validation.in': 'The {field} value is not a valid option',
+    'validation.boolean': 'The {field} field must be true or false',
+    'validation.url': 'The {field} field must be a valid URL',
+    'validation.default': 'The {field} field is not valid',
+  },
+}
+
+export function t(locale: Locale, key: string, params: Record<string, unknown> = {}): string {
+  const template = messages[locale][key] ?? messages[DEFAULT_LOCALE][key] ?? key
+  return template.replace(/\{(\w+)\}/g, (_, name) => String(params[name] ?? `{${name}}`))
+}
+
+export function hasMessage(key: string) {
+  return key in messages[DEFAULT_LOCALE]
+}
+
+function normalize(value?: string | null): Locale | null {
+  if (!value) return null
+  const short = value.toLowerCase().slice(0, 2)
+  return (SUPPORTED_LOCALES as string[]).includes(short) ? (short as Locale) : null
+}
+
+/**
+ * Idioma de la petición: X-Locale > Accept-Language > idioma del usuario > es
+ */
+export function requestLocale(ctx: HttpContext): Locale {
+  const header = normalize(ctx.request.header('x-locale'))
+  if (header) return header
+  const accept = ctx.request.header('accept-language')?.split(',')[0]
+  const fromAccept = normalize(accept)
+  if (fromAccept) return fromAccept
+  const user = (ctx as any).auth?.user as { locale?: string } | undefined
+  return normalize(user?.locale) ?? DEFAULT_LOCALE
+}

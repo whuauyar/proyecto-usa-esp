@@ -1,0 +1,20 @@
+# Alternativa a "npm run db:dev" si instalas Docker Desktop:
+#   docker compose up -d
+# Usa las mismas credenciales que backend/.env.example.
+services:
+  postgres:
+    image: postgres:16
+    container_name: proyecto_usa_esp_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: proyecto_usa_esp
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+
+volumes:
+  pgdata:

@@ -1,0 +1,124 @@
+{
+  "app": {
+    "name": "Panel de gestión",
+    "tagline": "Invoices, contratos y clientes en un solo lugar"
+  },
+  "language": {
+    "label": "Idioma",
+    "es": "Español",
+    "en": "English"
+  },
+  "common": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "create": "Crear",
+    "close": "Cerrar",
+    "loading": "Cargando...",
+    "saving": "Guardando...",
+    "yes": "Sí",
+    "no": "No",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "actions": "Acciones",
+    "logout": "Cerrar sesión",
+    "comingSoon": "Próximamente",
+    "optional": "opcional"
+  },
+  "auth": {
+    "title": "Iniciar sesión",
+    "subtitle": "Ingresa con tu correo y contraseña",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "submit": "Entrar",
+    "submitting": "Entrando..."
+  },
+  "roles": {
+    "superadmin": "Superadministrador",
+    "company_admin": "Administrador de empresa"
+  },
+  "admin": {
+    "title": "Empresas",
+    "subtitle": "Crea y configura las empresas que usan la plataforma",
+    "newCompany": "Nueva empresa",
+    "editCompany": "Editar empresa",
+    "empty": "Aún no hay empresas",
+    "manageAdmins": "Administradores",
+    "confirmDeleteCompany": "¿Eliminar la empresa \"{{name}}\" y todos sus usuarios? Esta acción no se puede deshacer.",
+    "companySaved": "Empresa guardada",
+    "fields": {
+      "name": "Nombre comercial",
+      "slug": "Slug (URL pública)",
+      "slugHelp": "Solo minúsculas, números y guiones. Ej.: bbb-quality-painting",
+      "legalName": "Razón social",
+      "logoUrl": "URL del logo",
+      "primaryColor": "Color principal",
+      "secondaryColor": "Color secundario",
+      "whatsappNumber": "Número de WhatsApp",
+      "email": "Correo",
+      "phone": "Teléfono",
+      "address": "Dirección",
+      "licenseInfo": "Licencia",
+      "insuranceInfo": "Seguro",
+      "industry": "Rubro",
+      "defaultLocale": "Idioma por defecto",
+      "isActive": "Empresa activa"
+    },
+    "users": {
+      "title": "Administradores de {{company}}",
+      "new": "Nuevo administrador",
+      "empty": "Esta empresa no tiene administradores",
+      "fullName": "Nombre completo",
+      "email": "Correo",
+      "password": "Contraseña",
+      "passwordHelpEdit": "Déjala vacía para no cambiarla",
+      "locale": "Idioma",
+      "isActive": "Activo",
+      "confirmDelete": "¿Eliminar al administrador \"{{name}}\"?"
+    }
+  },
+  "dashboard": {
+    "welcome": "Hola, {{name}}",
+    "subtitle": "Este es el panel de {{company}}",
+    "cards": {
+      "clients": "Clientes",
+      "clientsDesc": "Tu cartera de clientes y sus datos de contacto",
+      "jobs": "Trabajos",
+      "jobsDesc": "Proyectos, presupuestos y avance de obra",
+      "invoices": "Invoices",
+      "invoicesDesc": "Emite y controla tus facturas"
+    },
+    "contact": "Contacto",
+    "whatsapp": "WhatsApp",
+    "phone": "Teléfono",
+    "license": "Licencia"
+  },
+  "errors": {
+    "E_INVALID_CREDENTIALS": "Correo o contraseña incorrectos",
+    "E_UNAUTHORIZED_ACCESS": "Tu sesión expiró. Vuelve a iniciar sesión",
+    "E_FORBIDDEN": "No tienes permiso para realizar esta acción",
+    "E_ACCOUNT_INACTIVE": "La cuenta o la empresa está desactivada",
+    "E_NO_COMPANY": "Tu usuario no está asociado a ninguna empresa",
+    "E_ROW_NOT_FOUND": "No se encontró el recurso",
+    "E_ROUTE_NOT_FOUND": "Ruta no encontrada",
+    "E_VALIDATION_ERROR": "Revisa los datos del formulario",
+    "E_SERVER_ERROR": "Error del servidor. Intenta de nuevo",
+    "E_NETWORK": "No se pudo conectar con el servidor",
+    "unknown": "Ocurrió un error inesperado"
+  },
+  "validation": {
+    "required": "Este campo es obligatorio",
+    "email": "Ingresa un correo válido",
+    "minLength": "Demasiado corto",
+    "maxLength": "Demasiado largo",
+    "unique": "Este valor ya está en uso",
+    "regex": "Formato no válido",
+    "enum": "Opción no válida",
+    "default": "Valor no válido"
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "back": "Volver al inicio"
+  }
+}

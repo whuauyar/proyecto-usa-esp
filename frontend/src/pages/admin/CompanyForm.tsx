@@ -1,0 +1,207 @@
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { ApiError, api, errorMessage } from '../../lib/api'
+import type { Company } from '../../lib/types'
+import Field from '../../components/Field'
+
+type FormState = {
+  name: string
+  slug: string
+  legalName: string
+  logoUrl: string
+  primaryColor: string
+  secondaryColor: string
+  whatsappNumber: string
+  email: string
+  phone: string
+  address: string
+  licenseInfo: string
+  insuranceInfo: string
+  industry: string
+  defaultLocale: 'es' | 'en'
+  isActive: boolean
+}
+
+const TEXT_FIELDS = [
+  'legalName',
+  'industry',
+  'phone',
+  'whatsappNumber',
+  'email',
+  'address',
+  'licenseInfo',
+  'insuranceInfo',
+  'logoUrl',
+] as const
+
+function toForm(c?: Company): FormState {
+  return {
+    name: c?.name ?? '',
+    slug: c?.slug ?? '',
+    legalName: c?.legalName ?? '',
+    logoUrl: c?.logoUrl ?? '',
+    primaryColor: c?.primaryColor ?? '#1F5C99',
+    secondaryColor: c?.secondaryColor ?? '#F2A900',
+    whatsappNumber: c?.whatsappNumber ?? '',
+    email: c?.email ?? '',
+    phone: c?.phone ?? '',
+    address: c?.address ?? '',
+    licenseInfo: c?.licenseInfo ?? '',
+    insuranceInfo: c?.insuranceInfo ?? '',
+    industry: c?.industry ?? '',
+    defaultLocale: c?.defaultLocale ?? 'es',
+    isActive: c?.isActive ?? true,
+  }
+}
+
+function slugify(value: string) {
+  return value
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+export default function CompanyForm({
+  company,
+  onSaved,
+  onCancel,
+}: {
+  company?: Company
+  onSaved: (company: Company) => void
+  onCancel: () => void
+}) {
+  const { t } = useTranslation()
+  const [form, setForm] = useState<FormState>(() => toForm(company))
+  const [slugTouched, setSlugTouched] = useState(Boolean(company))
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<unknown>(null)
+
+  const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
+    setForm((f) => ({ ...f, [key]: value }))
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    setSaving(true)
+    setError(null)
+    const body: Record<string, unknown> = { ...form }
+    for (const key of [...TEXT_FIELDS, 'secondaryColor'] as const) {
+      body[key] = form[key].trim() === '' ? null : form[key].trim()
+    }
+    try {
+      const saved = company
+        ? await api<Company>(`/admin/companies/${company.id}`, { method: 'PATCH', body })
+        : await api<Company>('/admin/companies', { method: 'POST', body })
+      onSaved(saved)
+    } catch (err) {
+      setError(err)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const fe = error instanceof ApiError ? error.fieldErrors : {}
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+      {error != null && (
+        <div role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          {errorMessage(error)}
+        </div>
+      )}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label={t('admin.fields.name')} error={fe.name}>
+          <input
+            className="input"
+            value={form.name}
+            onChange={(e) => {
+              set('name', e.target.value)
+              if (!slugTouched) set('slug', slugify(e.target.value))
+            }}
+            required
+          />
+        </Field>
+        <Field label={t('admin.fields.slug')} error={fe.slug} help={t('admin.fields.slugHelp')}>
+          <input
+            className="input font-mono"
+            value={form.slug}
+            onChange={(e) => {
+              setSlugTouched(true)
+              set('slug', e.target.value)
+            }}
+            required
+          />
+        </Field>
+        <Field label={t('admin.fields.primaryColor')} error={fe.primaryColor}>
+          <div className="flex gap-2">
+            <input
+              type="color"
+              className="h-10 w-12 cursor-pointer rounded border border-slate-300"
+              value={form.primaryColor}
+              onChange={(e) => set('primaryColor', e.target.value.toUpperCase())}
+            />
+            <input
+              className="input font-mono"
+              value={form.primaryColor}
+              onChange={(e) => set('primaryColor', e.target.value)}
+            />
+          </div>
+        </Field>
+        <Field label={t('admin.fields.secondaryColor')} error={fe.secondaryColor}>
+          <div className="flex gap-2">
+            <input
+              type="color"
+              className="h-10 w-12 cursor-pointer rounded border border-slate-300"
+              value={form.secondaryColor || '#F2A900'}
+              onChange={(e) => set('secondaryColor', e.target.value.toUpperCase())}
+            />
+            <input
+              className="input font-mono"
+              value={form.secondaryColor}
+              onChange={(e) => set('secondaryColor', e.target.value)}
+            />
+          </div>
+        </Field>
+        {TEXT_FIELDS.map((key) => (
+          <Field key={key} label={t(`admin.fields.${key}`)} error={fe[key]}>
+            <input
+              className="input"
+              type={key === 'email' ? 'email' : key === 'logoUrl' ? 'url' : 'text'}
+              value={form[key]}
+              onChange={(e) => set(key, e.target.value)}
+            />
+          </Field>
+        ))}
+        <Field label={t('admin.fields.defaultLocale')} error={fe.defaultLocale}>
+          <select
+            className="input"
+            value={form.defaultLocale}
+            onChange={(e) => set('defaultLocale', e.target.value as 'es' | 'en')}
+          >
+            <option value="es">{t('language.es')}</option>
+            <option value="en">{t('language.en')}</option>
+          </select>
+        </Field>
+        <label className="flex items-center gap-2 self-end pb-2 text-sm">
+          <input
+            type="checkbox"
+            className="h-4 w-4 accent-brand"
+            checked={form.isActive}
+            onChange={(e) => set('isActive', e.target.checked)}
+          />
+          {t('admin.fields.isActive')}
+        </label>
+      </div>
+      <div className="flex flex-col-reverse gap-2 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end">
+        <button type="button" className="btn-secondary" onClick={onCancel}>
+          {t('common.cancel')}
+        </button>
+        <button type="submit" className="btn-primary" disabled={saving}>
+          {saving ? t('common.saving') : t('common.save')}
+        </button>
+      </div>
+    </form>
+  )
+}

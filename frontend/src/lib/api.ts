@@ -1,0 +1,89 @@
+import i18n from '../i18n'
+import type { ApiErrorItem } from './types'
+
+const BASE_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? '/api'
+const TOKEN_KEY = 'auth_token'
+
+export const tokenStore = {
+  get: () => localStorage.getItem(TOKEN_KEY),
+  set: (token: string) => localStorage.setItem(TOKEN_KEY, token),
+  clear: () => localStorage.removeItem(TOKEN_KEY),
+}
+
+/**
+ * Error de la API. `code` se traduce con los archivos de idioma del frontend
+ * (errors.<code>); los errores de validación vienen por campo.
+ */
+export class ApiError extends Error {
+  status: number
+  code: string
+  items: ApiErrorItem[]
+
+  constructor(status: number, items: ApiErrorItem[]) {
+    super(items[0]?.message ?? 'API error')
+    this.status = status
+    this.code = items[0]?.code ?? 'unknown'
+    this.items = items
+  }
+
+  /** Errores por campo, traducidos por regla: { email: 'Ingresa un correo válido' } */
+  get fieldErrors(): Record<string, string> {
+    const out: Record<string, string> = {}
+    for (const item of this.items) {
+      if (!item.field || out[item.field]) continue
+      const key = `validation.${item.rule}`
+      out[item.field] = i18n.exists(key) ? i18n.t(key) : i18n.t('validation.default')
+    }
+    return out
+  }
+}
+
+/** Mensaje general traducido de un error cualquiera */
+export function errorMessage(error: unknown): string {
+  if (error instanceof ApiError) {
+    const key = `errors.${error.code}`
+    return i18n.exists(key) ? i18n.t(key) : error.message
+  }
+  return i18n.t('errors.unknown')
+}
+
+let onUnauthorized: (() => void) | null = null
+export function setUnauthorizedHandler(handler: () => void) {
+  onUnauthorized = handler
+}
+
+export async function api<T = unknown>(
+  path: string,
+  options: { method?: string; body?: unknown } = {}
+): Promise<T> {
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    'X-Locale': i18n.resolvedLanguage ?? 'es',
+  }
+  const token = tokenStore.get()
+  if (token) headers.Authorization = `Bearer ${token}`
+  if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+
+  let response: Response
+  try {
+    response = await fetch(`${BASE_URL}${path}`, {
+      method: options.method ?? 'GET',
+      headers,
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    })
+  } catch {
+    throw new ApiError(0, [{ code: 'E_NETWORK', message: i18n.t('errors.E_NETWORK') }])
+  }
+
+  const data = response.status === 204 ? null : await response.json().catch(() => null)
+
+  if (!response.ok) {
+    const items: ApiErrorItem[] = data?.errors ?? [
+      { code: 'E_SERVER_ERROR', message: response.statusText },
+    ]
+    if (response.status === 401 && token) onUnauthorized?.()
+    throw new ApiError(response.status, items)
+  }
+
+  return (data && 'data' in data ? data.data : data) as T
+}
