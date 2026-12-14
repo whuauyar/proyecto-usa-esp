@@ -28,6 +28,12 @@ const TRANSITIONS: Record<EstimateStatus, EstimateStatus[]> = {
   invoiced: [],
 }
 
+function jobWithoutCustomer() {
+  return new vineErrors.E_VALIDATION_ERROR([
+    { field: 'jobId', rule: 'jobCustomer', message: 'Job without customer' },
+  ])
+}
+
 function duplicateNumber() {
   return new vineErrors.E_VALIDATION_ERROR([
     { field: 'number', rule: 'unique', message: 'Duplicate number' },
@@ -88,11 +94,13 @@ export default class EstimatesController {
       meta: { companyId },
     })
     const job = await findForTenant(Job, ctx, payload.jobId)
+    if (!job.customerId) throw jobWithoutCustomer()
+    const customerId = job.customerId
     if (await this.numberTaken(companyId, job.id, payload.number)) throw duplicateNumber()
 
     const estimate = await db.transaction(async (trx) => {
       const created = await Estimate.create(
-        { ...payload, companyId, customerId: job.customerId, status: payload.status ?? 'draft' },
+        { ...payload, companyId, customerId, status: payload.status ?? 'draft' },
         { client: trx }
       )
       const totals = await replaceLines('estimate', created.id, lines, trx)
@@ -118,6 +126,7 @@ export default class EstimatesController {
       meta: { companyId, id: estimate.id },
     })
     const job = payload.jobId ? await findForTenant(Job, ctx, payload.jobId) : null
+    if (job && !job.customerId) throw jobWithoutCustomer()
     const jobId = job?.id ?? estimate.jobId
     const number = payload.number ?? estimate.number
     if (await this.numberTaken(companyId, jobId, number, estimate.id)) throw duplicateNumber()
@@ -125,7 +134,7 @@ export default class EstimatesController {
     await db.transaction(async (trx) => {
       estimate.useTransaction(trx)
       estimate.merge(payload)
-      if (job) estimate.customerId = job.customerId
+      if (job?.customerId) estimate.customerId = job.customerId
       if (lines) estimate.merge(await replaceLines('estimate', estimate.id, lines, trx))
       await estimate.save()
     })

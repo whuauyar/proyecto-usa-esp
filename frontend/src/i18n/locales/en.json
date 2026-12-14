@@ -62,7 +62,8 @@
       "insuranceInfo": "Insurance",
       "industry": "Industry",
       "defaultLocale": "Default language",
-      "isActive": "Active company"
+      "isActive": "Active company",
+      "notificationEmail": "Email for contact notifications"
     },
     "users": {
       "title": "{{company}} administrators",
@@ -110,7 +111,8 @@
     "E_ESTIMATE_LOCKED": "An invoiced estimate cannot be modified",
     "E_INVOICE_LOCKED": "Only a draft invoice can be modified",
     "E_INVALID_STATUS_CHANGE": "That status change is not allowed",
-    "E_IN_USE": "Cannot delete: it has related jobs or estimates"
+    "E_IN_USE": "Cannot delete: it has related jobs or estimates",
+    "E_TOO_MANY_REQUESTS": "Too many submissions. Please try again later"
   },
   "validation": {
     "required": "This field is required",
@@ -127,7 +129,8 @@
     "file_extname": "File type not allowed",
     "exists": "Does not exist or is not yours",
     "date": "Invalid date",
-    "number": "Must be a number"
+    "number": "Must be a number",
+    "jobCustomer": "The job has no customer: assign one before creating an estimate"
   },
   "notFound": {
     "title": "Page not found",
@@ -186,7 +189,8 @@
     "jobs": "Jobs",
     "estimates": "Estimates",
     "invoices": "Invoices",
-    "documentTexts": "Texts"
+    "documentTexts": "Texts",
+    "contacts": "Contacts"
   },
   "status": {
     "estimate": {
@@ -220,7 +224,8 @@
     "invoices": "Invoices by status",
     "count_one": "{{count}} document",
     "count_other": "{{count}} documents",
-    "empty": "No documents yet"
+    "empty": "No documents yet",
+    "newContacts": "New contacts"
   },
   "customers": {
     "title": "Customers",
@@ -268,9 +273,12 @@
       "makePublic": "Show in portfolio",
       "makePrivate": "Remove from portfolio",
       "confirmDelete": "Delete this photo?",
-      "uploading": "Uploading..."
+      "uploading": "Uploading...",
+      "moveTo": "Move to…",
+      "moved": "Photo moved"
     },
-    "estimates": "Job estimates"
+    "estimates": "Job estimates",
+    "noCustomer": "No customer (internal job / portfolio)"
   },
   "estimates": {
     "title": "Estimates",
@@ -357,5 +365,72 @@
     "save": "Save",
     "saved": "Saved",
     "delete": "Delete"
+  },
+  "publicLink": {
+    "title": "Your public page",
+    "desc": "Share this link: anyone can see your work and reach you by email or WhatsApp.",
+    "copy": "Copy link",
+    "copied": "Copied!",
+    "open": "Open",
+    "qr": "Download QR",
+    "qrHint": "For business cards and flyers",
+    "photos": "Only photos marked as \"Public portfolio\" are shown."
+  },
+  "contacts": {
+    "title": "Contacts",
+    "subtitle": "Messages received from your public page",
+    "empty": "No contacts yet",
+    "all": "All",
+    "status": {
+      "new": "New",
+      "contacted": "Contacted",
+      "closed": "Closed"
+    },
+    "whatsapp": "WhatsApp",
+    "reply": "Reply",
+    "interest": "Interest",
+    "notifyTitle": "Email notifications",
+    "notifyHelp": "Every new contact is sent to this email. If empty, the company email is used.",
+    "notifyNone": "No email configured: contacts are only shown here.",
+    "greeting": "Hi {{name}}, this is {{company}} following up on your request."
+  },
+  "public": {
+    "quote": "Get a quote",
+    "contactUs": "Contact us",
+    "work": "Our work",
+    "workDesc": "Some of the projects we have completed",
+    "noPhotos": "We will publish photos of our work soon.",
+    "showMore": "Show more photos ({{count}})",
+    "photo": "Photo {{n}} of {{total}}",
+    "prev": "Previous",
+    "next": "Next",
+    "licensed": "License",
+    "insured": "Insurance",
+    "form": {
+      "title": "Request your quote",
+      "desc": "Tell us what you need and we will get back to you soon.",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "interest": "Service of interest",
+      "interestNone": "Choose an option (optional)",
+      "message": "Message",
+      "messagePlaceholder": "Describe the job: type, size, approximate address, dates…",
+      "send": "Send",
+      "sending": "Sending…",
+      "sent": "Thank you! We received your message and will contact you soon.",
+      "another": "Send another message"
+    },
+    "services": {
+      "interior": "Interior painting",
+      "exterior": "Exterior painting",
+      "other": "Other work"
+    },
+    "whatsappText": "Hi, I saw your work on your page and would like a quote.",
+    "whatsappButton": "Message us on WhatsApp",
+    "call": "Call",
+    "footer": "All rights reserved.",
+    "notFound": "This page does not exist or is not available.",
+    "metaDescription": "{{name}}: {{industry}}. See our work and request a quote by WhatsApp or email."
   }
 }

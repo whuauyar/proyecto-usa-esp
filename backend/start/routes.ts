@@ -20,6 +20,8 @@ const JobsController = () => import('#controllers/jobs_controller')
 const EstimatesController = () => import('#controllers/estimates_controller')
 const InvoicesController = () => import('#controllers/invoices_controller')
 const SummaryController = () => import('#controllers/summary_controller')
+const PublicController = () => import('#controllers/public_controller')
+const ContactsController = () => import('#controllers/contacts_controller')
 
 router.get('/', () => ({ name: 'proyecto-usa-esp-api', status: 'ok' }))
 router.get('/health', () => ({ status: 'ok' }))
@@ -32,6 +34,17 @@ router
   .get('/job-photos/:id/file', [JobsController, 'photoFile'])
   .where('id', router.matchers.number())
   .as('job_photos.file')
+
+// Página pública de cada empresa (sin login)
+router
+  .group(() => {
+    router.get('companies/:slug', [PublicController, 'company'])
+    router.get('companies/:slug/photos', [PublicController, 'photos'])
+    router.post('companies/:slug/contact', [PublicController, 'contact'])
+    router.get('photos/:id', [PublicController, 'photoFile']).where('id', router.matchers.number())
+  })
+  .prefix('/public')
+  .as('public')
 
 // Autenticación
 router
@@ -70,6 +83,7 @@ router
     router.get('/document-texts', [DocumentTextsController, 'index'])
     router.put('/document-texts', [DocumentTextsController, 'update'])
     router.get('/summary', [SummaryController, 'show'])
+    router.patch('/settings', [CompanyController, 'updateSettings'])
   })
   .prefix('/company')
   .as('company')
@@ -94,6 +108,9 @@ router
     router.resource('invoices', InvoicesController).except(['store']).apiOnly()
     router.post('invoices/:id/status', [InvoicesController, 'status'])
     router.get('invoices/:id/pdf', [InvoicesController, 'pdf'])
+
+    router.get('contacts', [ContactsController, 'index'])
+    router.post('contacts/:id/status', [ContactsController, 'status'])
   })
   .where('id', router.matchers.number())
   .use([middleware.auth(), middleware.role({ roles: ['company_admin'] }), middleware.tenant()])

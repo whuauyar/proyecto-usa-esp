@@ -19,6 +19,7 @@ export default class CompanyTransformer extends BaseTransformer<Company> {
       'insuranceInfo',
       'industry',
       'defaultLocale',
+      'notificationEmail',
       'isActive',
       'createdAt',
       'updatedAt',

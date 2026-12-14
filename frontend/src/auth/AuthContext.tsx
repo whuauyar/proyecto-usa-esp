@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { api, setUnauthorizedHandler, tokenStore } from '../lib/api'
+import { api, ApiError, setUnauthorizedHandler, tokenStore } from '../lib/api'
 import type { Company, User } from '../lib/types'
 
 interface Session {
@@ -14,6 +14,8 @@ interface AuthContextValue {
   loading: boolean
   login: (email: string, password: string) => Promise<Session>
   logout: () => Promise<void>
+  /** Vuelve a leer usuario y empresa (tras cambiar ajustes) */
+  refresh: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -35,7 +37,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     api<Session>('/auth/me')
       .then(setSession)
-      .catch(clear)
+      // Solo se cierra la sesión si el token ya no vale (401), no por un corte de red
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 401) clear()
+      })
       .finally(() => setLoading(false))
   }, [clear])
 
@@ -58,6 +63,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [clear])
 
+  const refresh = useCallback(async () => {
+    setSession(await api<Session>('/auth/me'))
+  }, [])
+
   const value = useMemo(
     () => ({
       user: session?.user ?? null,
@@ -65,8 +74,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       login,
       logout,
+      refresh,
     }),
-    [session, loading, login, logout]
+    [session, loading, login, logout, refresh]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

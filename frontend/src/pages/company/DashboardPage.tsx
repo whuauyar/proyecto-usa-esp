@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react'
 import { api } from '../../lib/api'
 import type { Summary } from '../../lib/types'
 import { money } from '../../lib/format'
+import { waLink } from '../../lib/whatsapp'
+import PublicLinkCard from '../../components/PublicLinkCard'
 import { ESTIMATE_STATUSES } from './EstimatesPage'
 import { INVOICE_STATUSES } from './InvoicesPage'
 
@@ -14,9 +16,7 @@ export default function DashboardPage() {
   const { user, company } = useAuth()
   if (!user || !company) return null
 
-  const whatsappLink = company.whatsappNumber
-    ? `https://wa.me/1${company.whatsappNumber.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '')}`
-    : null
+  const whatsappLink = company.whatsappNumber ? waLink(company.whatsappNumber) : null
 
   return (
     <div className="space-y-6">
@@ -44,6 +44,8 @@ export default function DashboardPage() {
         </div>
         <div className="h-1.5 bg-brand-2" />
       </section>
+
+      <PublicLinkCard company={company} />
 
       <SummaryCards />
 
@@ -97,7 +99,14 @@ function SummaryCards() {
 
   return (
     <>
-      <section className="grid gap-4 sm:grid-cols-2">
+      <section className="grid gap-4 sm:grid-cols-3">
+        <Link to="/contacts" className="card flex items-center gap-4 p-5 transition hover:border-brand hover:shadow-md">
+          <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-amber-100 text-xl">📨</div>
+          <div className="flex-1">
+            <p className="text-sm text-slate-500">{t('summary.newContacts')}</p>
+            <p className="text-3xl font-semibold text-brand">{summary?.newContacts ?? '…'}</p>
+          </div>
+        </Link>
         <Link to="/customers" className="card flex items-center gap-4 p-5 transition hover:border-brand hover:shadow-md">
           <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand/10 text-xl">👥</div>
           <div className="flex-1">

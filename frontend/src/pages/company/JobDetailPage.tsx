@@ -14,6 +14,7 @@ export default function JobDetailPage() {
   const [job, setJob] = useState<Job | null>(null)
   const [estimates, setEstimates] = useState<Estimate[]>([])
   const [customers, setCustomers] = useState<Customer[]>([])
+  const [allJobs, setAllJobs] = useState<Job[]>([])
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
@@ -32,6 +33,7 @@ export default function JobDetailPage() {
   useEffect(() => {
     load()
     api<Customer[]>('/customers').then(setCustomers).catch(() => {})
+    api<Job[]>('/jobs').then(setAllJobs).catch(() => {})
   }, [load])
 
   async function handleUpload(files: FileList | null) {
@@ -53,6 +55,15 @@ export default function JobDetailPage() {
     setUploading(false)
     if (failed.length) setError(failed.join('\n'))
     await load()
+  }
+
+  async function movePhoto(photo: JobPhoto, jobId: number) {
+    try {
+      await api(`/jobs/${id}/photos/${photo.id}`, { method: 'PATCH', body: { jobId } })
+      await load()
+    } catch (err) {
+      setError(errorMessage(err))
+    }
   }
 
   async function togglePublic(photo: JobPhoto) {
@@ -107,7 +118,7 @@ export default function JobDetailPage() {
               <h1 className="text-xl font-semibold text-slate-900">{job.name}</h1>
               <StatusBadge kind="job" status={job.status} />
             </div>
-            <p className="mt-1 text-sm text-slate-600">{job.customer?.name}</p>
+            <p className="mt-1 text-sm text-slate-600">{job.customer?.name ?? t('jobs.noCustomer')}</p>
             <p className="mt-1 text-sm text-slate-500">
               {t(`workType.${job.workType}`)}
               {job.address ? ` · ${job.address}` : ''}
@@ -174,6 +185,23 @@ export default function JobDetailPage() {
                     ✕
                   </button>
                 </figcaption>
+                {allJobs.length > 1 && (
+                  <select
+                    className="w-full border-t border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-600"
+                    value=""
+                    aria-label={t('jobs.photos.moveTo')}
+                    onChange={(e) => e.target.value && movePhoto(photo, Number(e.target.value))}
+                  >
+                    <option value="">{t('jobs.photos.moveTo')}</option>
+                    {allJobs
+                      .filter((j) => j.id !== job.id)
+                      .map((j) => (
+                        <option key={j.id} value={j.id}>
+                          {j.name}
+                        </option>
+                      ))}
+                  </select>
+                )}
               </figure>
             ))}
           </div>

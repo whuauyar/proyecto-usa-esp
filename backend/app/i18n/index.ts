@@ -40,6 +40,9 @@ const messages: Record<Locale, Record<string, string>> = {
     'validation.file.size': 'El archivo supera el tamaño máximo permitido',
     'validation.file.extname': 'Tipo de archivo no permitido',
     'validation.svgUnsafe': 'El SVG contiene scripts o recursos externos y no se acepta',
+    'E_TOO_MANY_REQUESTS': 'Demasiados envíos. Inténtalo de nuevo más tarde',
+    'CONTACT_RECEIVED': 'Gracias. Recibimos tu mensaje y te contactaremos pronto',
+    'validation.jobCustomer': 'La obra no tiene cliente: asígnale uno antes de presupuestar',
     'validation.default': 'El campo {field} no es válido',
   },
   en: {
@@ -70,6 +73,9 @@ const messages: Record<Locale, Record<string, string>> = {
     'validation.file.size': 'The file exceeds the maximum allowed size',
     'validation.file.extname': 'File type not allowed',
     'validation.svgUnsafe': 'The SVG contains scripts or external resources and is not accepted',
+    'E_TOO_MANY_REQUESTS': 'Too many submissions. Please try again later',
+    'CONTACT_RECEIVED': 'Thank you. We received your message and will contact you soon',
+    'validation.jobCustomer': 'The job has no customer: assign one before creating an estimate',
     'validation.default': 'The {field} field is not valid',
   },
 }

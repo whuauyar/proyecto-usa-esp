@@ -1,0 +1,13 @@
+/*
+|--------------------------------------------------------------------------
+| Límites de peticiones
+|--------------------------------------------------------------------------
+*/
+import limiter from '@adonisjs/limiter/services/main'
+
+/**
+ * Formulario de contacto público: 5 envíos por hora por IP y empresa.
+ * Se consume después de validar, para que un error de tipeo no gaste intentos.
+ * consume() lanza E_TOO_MANY_REQUESTS (429) al superar el límite.
+ */
+export const contactLimiter = () => limiter.use({ requests: 5, duration: '1 hour' })

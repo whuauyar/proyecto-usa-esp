@@ -8,6 +8,14 @@ export interface ApiDefinition {
   jobPhotos: {
     file: typeof routes['job_photos.file']
   }
+  public: {
+    public: {
+      company: typeof routes['public.public.company']
+      photos: typeof routes['public.public.photos']
+      contact: typeof routes['public.public.contact']
+      photoFile: typeof routes['public.public.photo_file']
+    }
+  }
   auth: {
     login: typeof routes['auth.login']
     logout: typeof routes['auth.logout']
@@ -40,6 +48,7 @@ export interface ApiDefinition {
   company: {
     company: {
       show: typeof routes['company.company.show']
+      updateSettings: typeof routes['company.company.update_settings']
     }
     documentTexts: {
       index: typeof routes['company.document_texts.index']
@@ -84,5 +93,9 @@ export interface ApiDefinition {
     destroy: typeof routes['invoices.destroy']
     status: typeof routes['invoices.status']
     pdf: typeof routes['invoices.pdf']
+  }
+  contacts: {
+    index: typeof routes['contacts.index']
+    status: typeof routes['contacts.status']
   }
 }

@@ -83,6 +83,10 @@ Todas las respuestas exitosas vienen en `{ data: ... }`. Los errores siempre tie
 | POST/DELETE | `/admin/companies/:id/logo`       | superadmin (multipart, campo `logo`) |
 | GET/PUT | `/admin/companies/:id/document-texts` | superadmin      |
 | GET    | `/companies/:id/logo`                  | público         |
+| GET    | `/public/companies/:slug`              | público (solo datos de presentación) |
+| GET    | `/public/companies/:slug/photos`       | público (fotos marcadas como públicas) |
+| GET    | `/public/photos/:id`                   | público (404 si la foto no es pública) |
+| POST   | `/public/companies/:slug/contact`      | público (5 por hora por IP, honeypot) |
 | GET    | `/company`                             | company_admin   |
 | GET/PUT | `/company/document-texts`             | company_admin   |
 | GET    | `/company/summary`                     | company_admin (totales por estado) |
@@ -96,6 +100,8 @@ Todas las respuestas exitosas vienen en `{ data: ... }`. Los errores siempre tie
 | GET    | `/estimates/:id/pdf`, `/invoices/:id/pdf` | company_admin |
 | GET/PUT/DELETE | `/invoices[/:id]`               | company_admin (editar/borrar solo en borrador) |
 | POST   | `/invoices/:id/status`                 | company_admin   |
+| GET    | `/contacts`, POST `/contacts/:id/status` | company_admin |
+| PATCH  | `/company/settings`                    | company_admin (correo de avisos) |
 
 ## Multiempresa
 
@@ -163,6 +169,42 @@ node ace import:statements "..\..\invoice\cliente2" --company=bbb-quality-painti
 - `--create-invoices` crearía además un invoice emitido por cada presupuesto (misma fecha y total).
   **No se ha ejecutado**: queda a decisión de la empresa si esos presupuestos ya fueron facturados.
 
+## Página pública de cada empresa
+
+`http://localhost:5173/c/<slug>` (por ejemplo `/c/bbb-quality-painting`), sin login:
+logo, colores e idioma de la empresa (selector ES/EN), galería de trabajos con visor, botón flotante de
+WhatsApp con un mensaje ya escrito, formulario de contacto y pie con teléfono y correo.
+
+- Solo se publican las fotos marcadas como **Portafolio público** de obras de esa empresa. Nunca se
+  exponen clientes, importes, direcciones de obras ni notas internas. Una empresa inactiva da 404.
+- El formulario guarda el contacto en `contact_requests` (aparece en **Panel → Contactos**) y avisa por
+  correo a `notification_email` (o, si está vacío, al correo de la empresa). El aviso trae un botón de
+  WhatsApp directo al teléfono del visitante. El correo se envía en segundo plano: si falla, el contacto
+  ya quedó guardado y el error queda en el log.
+- Correo: `MAIL_MAILER=file` (desarrollo) guarda cada correo en `backend/tmp/mails` (.html para verlo);
+  `MAIL_MAILER=resend` lo envía con la API HTTP de Resend (`RESEND_API_KEY`; el dominio del remitente
+  `MAIL_FROM_ADDRESS` debe estar verificado en Resend). No se usa SMTP porque Railway puede bloquearlo.
+- Protección: límite de 5 envíos por hora por IP y empresa (`LIMITER_STORE=database`), campo trampa
+  para bots y validación con VineJS. La IP se guarda solo como hash.
+- En el panel: tarjeta con el link público (copiar, abrir y **QR descargable** para tarjetas y volantes)
+  y contador de contactos nuevos.
+- Las vistas previas al compartir el link (WhatsApp, Facebook) leen el HTML sin ejecutar JavaScript, así que
+  todavía no muestran la foto ni el nombre de la empresa: para eso hará falta renderizar esas etiquetas en el
+  servidor (pendiente).
+
+### Importar fotos de trabajos
+
+```powershell
+cd backend
+node ace import:photos "..\..\img" --company=bbb-quality-painting --dry-run
+node ace import:photos "..\..\img" --company=bbb-quality-painting           # obra "Portafolio general"
+node ace import:photos "..\..\img" --company=bbb-quality-painting --job=3   # a una obra concreta
+```
+
+Las importa como públicas. Es idempotente (omite las que ya tienen el mismo nombre de archivo) y solo
+lee la carpeta. Desde la ficha de la obra cada foto se puede **mover a otra obra** u ocultar del portafolio.
+Las obras pueden no tener cliente (obras internas como el portafolio); para presupuestar hace falta cliente.
+
 ## Pruebas
 
 ```powershell
@@ -175,7 +217,9 @@ company_admin en `/admin/companies`**, CRUD de empresas y admins, logout, subida
 > 2 MB, tipo no permitido, SVG con scripts, 403) y textos de documentos (aislamiento entre empresas,
 validación y permisos), y el paso 3: aislamiento entre empresas de clientes/obras/presupuestos/invoices,
 cálculo de totales, número de presupuesto repetido, generar invoice desde un presupuesto aprobado (y rechazo si
-no está aprobado o ya está facturado), simulación del importador (totales 37 725 y 35 150) y generación de PDF.
+no está aprobado o ya está facturado), simulación del importador (totales 37 725 y 35 150) y generación de PDF; y la página pública: no expone
+datos privados, empresa inactiva = 404, las fotos no públicas no aparecen, el contacto válido guarda el lead
+y encola el correo, honeypot, límite de envíos, aislamiento de contactos y mover fotos entre obras.
 
 ## Idiomas
 

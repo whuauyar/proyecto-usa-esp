@@ -29,6 +29,7 @@ export interface Company {
   industry: string | null
   defaultLocale: Locale
   isActive: boolean
+  notificationEmail?: string | null
 }
 
 export interface ApiErrorItem {
@@ -63,8 +64,8 @@ export interface JobPhoto {
 
 export interface Job {
   id: number
-  customerId: number
-  customer?: { id: number; name: string }
+  customerId: number | null
+  customer?: { id: number; name: string } | null
   name: string
   address: string | null
   workType: WorkType
@@ -120,8 +121,46 @@ export interface Invoice extends DocBase {
 }
 
 export interface Summary {
+  newContacts: number
   customers: number
   jobs: number
   estimates: Partial<Record<EstimateStatus, { count: number; total: number }>>
   invoices: Partial<Record<InvoiceStatus, { count: number; total: number }>>
+}
+
+export type ContactStatus = 'new' | 'contacted' | 'closed'
+
+export interface ContactRequest {
+  id: number
+  name: string
+  email: string
+  phone: string | null
+  message: string
+  interest: string | null
+  locale: string
+  status: ContactStatus
+  createdAt: string
+}
+
+export interface PublicCompany {
+  name: string
+  slug: string
+  logoUrl: string | null
+  primaryColor: string
+  secondaryColor: string | null
+  industry: string | null
+  licenseInfo: string | null
+  insuranceInfo: string | null
+  phone: string | null
+  email: string | null
+  whatsappNumber: string | null
+  address: string | null
+  defaultLocale: Locale
+}
+
+export interface PublicJobGallery {
+  id: number
+  name: string
+  workType: WorkType
+  photos: { id: number; url: string; caption: string | null }[]
 }

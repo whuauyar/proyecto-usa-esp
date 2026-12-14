@@ -48,12 +48,12 @@ const jobFields = {
   description: text(5000),
 }
 export const createJobValidator = vine.withMetaData<Meta>().create({
-  customerId: ownedBy('customers'),
+  customerId: ownedBy('customers').nullable(),
   name: vine.string().trim().minLength(2).maxLength(200),
   ...jobFields,
 })
 export const updateJobValidator = vine.withMetaData<Meta>().create({
-  customerId: ownedBy('customers').optional(),
+  customerId: ownedBy('customers').nullable().optional(),
   name: vine.string().trim().minLength(2).maxLength(200).optional(),
   ...jobFields,
 })
@@ -62,7 +62,8 @@ export const jobPhotoValidator = vine.create({
   caption: text(300),
   isPublic: vine.boolean().optional(),
 })
-export const updateJobPhotoValidator = vine.create({
+export const updateJobPhotoValidator = vine.withMetaData<Meta>().create({
+  jobId: ownedBy('jobs').optional(),
   caption: text(300),
   isPublic: vine.boolean().optional(),
   position: vine.number().withoutDecimals().min(0).optional(),

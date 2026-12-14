@@ -46,7 +46,7 @@ export default function JobsPage() {
         title={t('jobs.title')}
         subtitle={t('jobs.subtitle')}
         actions={
-          <button type="button" className="btn-primary" onClick={() => setCreating(true)} disabled={customers.length === 0}>
+          <button type="button" className="btn-primary" onClick={() => setCreating(true)}>
             + {t('jobs.new')}
           </button>
         }
@@ -75,7 +75,7 @@ export default function JobsPage() {
                 <p className="font-semibold text-slate-900">{job.name}</p>
                 <StatusBadge kind="job" status={job.status} />
               </div>
-              <p className="mt-1 text-sm text-slate-600">{job.customer?.name}</p>
+              <p className="mt-1 text-sm text-slate-600">{job.customer?.name ?? t('jobs.noCustomer')}</p>
               <p className="mt-1 text-xs text-slate-500">
                 {t(`workType.${job.workType}`)}
                 {job.address ? ` · ${job.address}` : ''}
@@ -116,7 +116,7 @@ export function JobModal({
 }) {
   const { t } = useTranslation()
   const [form, setForm] = useState({
-    customerId: job?.customerId ?? defaultCustomerId ?? 0,
+    customerId: job ? job.customerId : (defaultCustomerId ?? null),
     name: job?.name ?? '',
     address: job?.address ?? '',
     workType: job?.workType ?? ('interior' as WorkType),
@@ -152,9 +152,10 @@ export function JobModal({
         <Field label={t('jobs.fields.customer')} error={fieldErrors.customerId}>
           <select
             className="input"
-            value={form.customerId}
-            onChange={(e) => setForm({ ...form, customerId: Number(e.target.value) })}
+            value={form.customerId ?? ''}
+            onChange={(e) => setForm({ ...form, customerId: e.target.value ? Number(e.target.value) : null })}
           >
+            <option value="">{t('jobs.noCustomer')}</option>
             {customers.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}

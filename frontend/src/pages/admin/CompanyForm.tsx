@@ -14,6 +14,7 @@ type FormState = {
   secondaryColor: string
   whatsappNumber: string
   email: string
+  notificationEmail: string
   phone: string
   address: string
   licenseInfo: string
@@ -29,6 +30,7 @@ const TEXT_FIELDS = [
   'phone',
   'whatsappNumber',
   'email',
+  'notificationEmail',
   'address',
   'licenseInfo',
   'insuranceInfo',
@@ -43,6 +45,7 @@ function toForm(c?: Company): FormState {
     secondaryColor: c?.secondaryColor ?? '#F2A900',
     whatsappNumber: c?.whatsappNumber ?? '',
     email: c?.email ?? '',
+    notificationEmail: c?.notificationEmail ?? '',
     phone: c?.phone ?? '',
     address: c?.address ?? '',
     licenseInfo: c?.licenseInfo ?? '',
@@ -180,7 +183,7 @@ export default function CompanyForm({
           <Field key={key} label={t(`admin.fields.${key}`)} error={fe[key]}>
             <input
               className="input"
-              type={key === 'email' ? 'email' : 'text'}
+              type={key === 'email' || key === 'notificationEmail' ? 'email' : 'text'}
               value={form[key]}
               onChange={(e) => set(key, e.target.value)}
             />

@@ -49,4 +49,17 @@ export default await Env.create(new URL('../', import.meta.url), {
   S3_ACCESS_KEY_ID: Env.schema.string.optional(),
   S3_SECRET_ACCESS_KEY: Env.schema.string.optional(),
   S3_FORCE_PATH_STYLE: Env.schema.boolean.optional(),
+
+  // Límite de peticiones (formulario de contacto público): memory | database
+  LIMITER_STORE: Env.schema.enum(['database', 'memory'] as const),
+
+  // Correo. MAIL_MAILER=file guarda los correos en tmp/mails (desarrollo);
+  // MAIL_MAILER=resend los envía por la API HTTP de Resend (producción).
+  MAIL_MAILER: Env.schema.enum(['file', 'resend'] as const),
+  MAIL_FROM_NAME: Env.schema.string(),
+  MAIL_FROM_ADDRESS: Env.schema.string(),
+  RESEND_API_KEY: Env.schema.string.optional(),
+
+  // URL pública del frontend (para el link de la página pública en los correos)
+  FRONTEND_URL: Env.schema.string.optional({ format: 'url', tld: false }),
 })

@@ -62,7 +62,8 @@
       "insuranceInfo": "Seguro",
       "industry": "Rubro",
       "defaultLocale": "Idioma por defecto",
-      "isActive": "Empresa activa"
+      "isActive": "Empresa activa",
+      "notificationEmail": "Correo para avisos de contactos"
     },
     "users": {
       "title": "Administradores de {{company}}",
@@ -110,7 +111,8 @@
     "E_ESTIMATE_LOCKED": "Un presupuesto facturado no se puede modificar",
     "E_INVOICE_LOCKED": "Solo se puede modificar un invoice en borrador",
     "E_INVALID_STATUS_CHANGE": "Ese cambio de estado no está permitido",
-    "E_IN_USE": "No se puede eliminar: tiene obras o presupuestos asociados"
+    "E_IN_USE": "No se puede eliminar: tiene obras o presupuestos asociados",
+    "E_TOO_MANY_REQUESTS": "Demasiados envíos. Inténtalo de nuevo más tarde"
   },
   "validation": {
     "required": "Este campo es obligatorio",
@@ -127,7 +129,8 @@
     "file_extname": "Tipo de archivo no permitido",
     "exists": "No existe o no pertenece a tu empresa",
     "date": "Fecha no válida",
-    "number": "Debe ser un número"
+    "number": "Debe ser un número",
+    "jobCustomer": "La obra no tiene cliente: asígnale uno antes de presupuestar"
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -186,7 +189,8 @@
     "jobs": "Obras",
     "estimates": "Presupuestos",
     "invoices": "Invoices",
-    "documentTexts": "Textos"
+    "documentTexts": "Textos",
+    "contacts": "Contactos"
   },
   "status": {
     "estimate": {
@@ -220,7 +224,8 @@
     "invoices": "Invoices por estado",
     "count_one": "{{count}} documento",
     "count_other": "{{count}} documentos",
-    "empty": "Sin documentos todavía"
+    "empty": "Sin documentos todavía",
+    "newContacts": "Contactos nuevos"
   },
   "customers": {
     "title": "Clientes",
@@ -268,9 +273,12 @@
       "makePublic": "Mostrar en portafolio",
       "makePrivate": "Quitar del portafolio",
       "confirmDelete": "¿Eliminar esta foto?",
-      "uploading": "Subiendo..."
+      "uploading": "Subiendo...",
+      "moveTo": "Mover a…",
+      "moved": "Foto movida"
     },
-    "estimates": "Presupuestos de la obra"
+    "estimates": "Presupuestos de la obra",
+    "noCustomer": "Sin cliente (obra interna / portafolio)"
   },
   "estimates": {
     "title": "Presupuestos",
@@ -357,5 +365,72 @@
     "save": "Guardar",
     "saved": "Guardado",
     "delete": "Eliminar"
+  },
+  "publicLink": {
+    "title": "Tu página pública",
+    "desc": "Comparte este link: cualquiera puede ver tus trabajos y escribirte por correo o WhatsApp.",
+    "copy": "Copiar link",
+    "copied": "¡Copiado!",
+    "open": "Abrir",
+    "qr": "Descargar QR",
+    "qrHint": "Para tarjetas y volantes",
+    "photos": "Solo se muestran las fotos marcadas como \"Portafolio público\"."
+  },
+  "contacts": {
+    "title": "Contactos",
+    "subtitle": "Mensajes recibidos desde tu página pública",
+    "empty": "Aún no hay contactos",
+    "all": "Todos",
+    "status": {
+      "new": "Nuevo",
+      "contacted": "Contactado",
+      "closed": "Cerrado"
+    },
+    "whatsapp": "WhatsApp",
+    "reply": "Responder",
+    "interest": "Interés",
+    "notifyTitle": "Avisos por correo",
+    "notifyHelp": "Cada contacto nuevo se envía a este correo. Si lo dejas vacío se usa el correo de la empresa.",
+    "notifyNone": "Sin correo configurado: los contactos solo se ven aquí.",
+    "greeting": "Hola {{name}}, le escribimos de {{company}} por su consulta."
+  },
+  "public": {
+    "quote": "Pedir cotización",
+    "contactUs": "Escríbenos",
+    "work": "Nuestros trabajos",
+    "workDesc": "Algunos de los proyectos que hemos realizado",
+    "noPhotos": "Pronto publicaremos fotos de nuestros trabajos.",
+    "showMore": "Ver más fotos ({{count}})",
+    "photo": "Foto {{n}} de {{total}}",
+    "prev": "Anterior",
+    "next": "Siguiente",
+    "licensed": "Licencia",
+    "insured": "Seguro",
+    "form": {
+      "title": "Pide tu cotización",
+      "desc": "Cuéntanos qué necesitas y te responderemos pronto.",
+      "name": "Nombre",
+      "email": "Correo",
+      "phone": "Teléfono",
+      "interest": "Servicio de interés",
+      "interestNone": "Elige una opción (opcional)",
+      "message": "Mensaje",
+      "messagePlaceholder": "Describe el trabajo: tipo, tamaño, dirección aproximada, fechas…",
+      "send": "Enviar",
+      "sending": "Enviando…",
+      "sent": "¡Gracias! Recibimos tu mensaje y te contactaremos pronto.",
+      "another": "Enviar otro mensaje"
+    },
+    "services": {
+      "interior": "Pintura interior",
+      "exterior": "Pintura exterior",
+      "other": "Otro trabajo"
+    },
+    "whatsappText": "Hola, vi sus trabajos en su página y quiero una cotización.",
+    "whatsappButton": "Escríbenos por WhatsApp",
+    "call": "Llamar",
+    "footer": "Todos los derechos reservados.",
+    "notFound": "Esta página no existe o no está disponible.",
+    "metaDescription": "{{name}}: {{industry}}. Mira nuestros trabajos y pide tu cotización por WhatsApp o correo."
   }
 }

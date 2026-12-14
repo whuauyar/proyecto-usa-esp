@@ -20,6 +20,30 @@ const routes = {
     tokens: [[0,"job-photos"],[1,"id"],[0,"file"]],
     types: placeholder as Registry['job_photos.file']['types'],
   },
+  'public.public.company': {
+    methods: ["GET","HEAD"],
+    pattern: '/public/companies/:slug',
+    tokens: [[0,"public"],[0,"companies"],[1,"slug"]],
+    types: placeholder as Registry['public.public.company']['types'],
+  },
+  'public.public.photos': {
+    methods: ["GET","HEAD"],
+    pattern: '/public/companies/:slug/photos',
+    tokens: [[0,"public"],[0,"companies"],[1,"slug"],[0,"photos"]],
+    types: placeholder as Registry['public.public.photos']['types'],
+  },
+  'public.public.contact': {
+    methods: ["POST"],
+    pattern: '/public/companies/:slug/contact',
+    tokens: [[0,"public"],[0,"companies"],[1,"slug"],[0,"contact"]],
+    types: placeholder as Registry['public.public.contact']['types'],
+  },
+  'public.public.photo_file': {
+    methods: ["GET","HEAD"],
+    pattern: '/public/photos/:id',
+    tokens: [[0,"public"],[0,"photos"],[1,"id"]],
+    types: placeholder as Registry['public.public.photo_file']['types'],
+  },
   'auth.login': {
     methods: ["POST"],
     pattern: '/auth/login',
@@ -145,6 +169,12 @@ const routes = {
     pattern: '/company/summary',
     tokens: [[0,"company"],[0,"summary"]],
     types: placeholder as Registry['company.summary.show']['types'],
+  },
+  'company.company.update_settings': {
+    methods: ["PATCH"],
+    pattern: '/company/settings',
+    tokens: [[0,"company"],[0,"settings"]],
+    types: placeholder as Registry['company.company.update_settings']['types'],
   },
   'customers.index': {
     methods: ["GET","HEAD"],
@@ -313,6 +343,18 @@ const routes = {
     pattern: '/invoices/:id/pdf',
     tokens: [[0,"invoices"],[1,"id"],[0,"pdf"]],
     types: placeholder as Registry['invoices.pdf']['types'],
+  },
+  'contacts.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/contacts',
+    tokens: [[0,"contacts"]],
+    types: placeholder as Registry['contacts.index']['types'],
+  },
+  'contacts.status': {
+    methods: ["POST"],
+    pattern: '/contacts/:id/status',
+    tokens: [[0,"contacts"],[1,"id"],[0,"status"]],
+    types: placeholder as Registry['contacts.status']['types'],
   },
 } as const satisfies Record<string, AdonisEndpoint>
 

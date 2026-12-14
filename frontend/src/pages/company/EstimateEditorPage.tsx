@@ -61,7 +61,8 @@ export default function EstimateEditorPage() {
     let cancelled = false
     async function init() {
       try {
-        const jobList = await api<Job[]>('/jobs')
+        // Solo obras con cliente se pueden presupuestar
+        const jobList = (await api<Job[]>('/jobs')).filter((j) => j.customerId)
         if (cancelled) return
         setJobs(jobList)
         if (isNew) {

@@ -15,6 +15,8 @@ import EstimatesPage from './pages/company/EstimatesPage'
 import EstimateEditorPage from './pages/company/EstimateEditorPage'
 import InvoicesPage from './pages/company/InvoicesPage'
 import InvoiceEditorPage from './pages/company/InvoiceEditorPage'
+import ContactsPage from './pages/company/ContactsPage'
+import PublicCompanyPage from './pages/public/PublicCompanyPage'
 
 function HomeRedirect() {
   const { t } = useTranslation()
@@ -28,6 +30,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<HomeRedirect />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/c/:slug" element={<PublicCompanyPage />} />
       <Route element={<AppLayout />}>
         <Route element={<RequireRole role="superadmin" />}>
           <Route path="/admin/companies" element={<CompaniesPage />} />
@@ -43,6 +46,7 @@ export default function App() {
           <Route path="/estimates/:id" element={<EstimateEditorPage />} />
           <Route path="/invoices" element={<InvoicesPage />} />
           <Route path="/invoices/:id" element={<InvoiceEditorPage />} />
+          <Route path="/contacts" element={<ContactsPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

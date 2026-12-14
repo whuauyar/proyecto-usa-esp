@@ -33,7 +33,7 @@ export class AuthAccessTokenSchema extends BaseModel {
 }
 
 export class CompanySchema extends BaseModel {
-  static $columns = ['address', 'createdAt', 'defaultLocale', 'email', 'id', 'industry', 'insuranceInfo', 'isActive', 'legalName', 'licenseInfo', 'logoPath', 'name', 'phone', 'primaryColor', 'secondaryColor', 'slug', 'updatedAt', 'whatsappNumber'] as const
+  static $columns = ['address', 'createdAt', 'defaultLocale', 'email', 'id', 'industry', 'insuranceInfo', 'isActive', 'legalName', 'licenseInfo', 'logoPath', 'name', 'notificationEmail', 'phone', 'primaryColor', 'secondaryColor', 'slug', 'updatedAt', 'whatsappNumber'] as const
   $columns = CompanySchema.$columns
   @column()
   declare address: string | null
@@ -59,6 +59,8 @@ export class CompanySchema extends BaseModel {
   declare logoPath: string | null
   @column()
   declare name: string
+  @column()
+  declare notificationEmail: string | null
   @column()
   declare phone: string | null
   @column()
@@ -90,6 +92,35 @@ export class CompanyDocumentTextSchema extends BaseModel {
   declare key: string
   @column()
   declare locale: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class ContactRequestSchema extends BaseModel {
+  static $columns = ['companyId', 'createdAt', 'email', 'id', 'interest', 'ipHash', 'locale', 'message', 'name', 'phone', 'status', 'updatedAt'] as const
+  $columns = ContactRequestSchema.$columns
+  @column()
+  declare companyId: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare email: string
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare interest: string | null
+  @column()
+  declare ipHash: string | null
+  @column()
+  declare locale: string
+  @column()
+  declare message: string
+  @column()
+  declare name: string
+  @column()
+  declare phone: string | null
+  @column()
+  declare status: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }
@@ -252,7 +283,7 @@ export class InvoiceSchema extends BaseModel {
 }
 
 export class JobPhotoSchema extends BaseModel {
-  static $columns = ['caption', 'companyId', 'createdAt', 'id', 'isPublic', 'jobId', 'path', 'position', 'updatedAt'] as const
+  static $columns = ['caption', 'companyId', 'createdAt', 'id', 'isPublic', 'jobId', 'path', 'position', 'sourceName', 'updatedAt'] as const
   $columns = JobPhotoSchema.$columns
   @column()
   declare caption: string | null
@@ -270,6 +301,8 @@ export class JobPhotoSchema extends BaseModel {
   declare path: string
   @column()
   declare position: number
+  @column()
+  declare sourceName: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }
@@ -284,7 +317,7 @@ export class JobSchema extends BaseModel {
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column()
-  declare customerId: number
+  declare customerId: number | null
   @column()
   declare description: string | null
   @column({ isPrimary: true })
@@ -297,6 +330,17 @@ export class JobSchema extends BaseModel {
   declare updatedAt: DateTime | null
   @column()
   declare workType: string
+}
+
+export class RateLimitSchema extends BaseModel {
+  static $columns = ['expire', 'key', 'points'] as const
+  $columns = RateLimitSchema.$columns
+  @column()
+  declare expire: bigint | number | null
+  @column({ isPrimary: true })
+  declare key: string
+  @column()
+  declare points: number
 }
 
 export class UserSchema extends BaseModel {

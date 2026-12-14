@@ -18,6 +18,7 @@ const optionalFields = {
   secondaryColor: hexColor().nullable().optional(),
   whatsappNumber: vine.string().trim().maxLength(30).nullable().optional(),
   email: vine.string().trim().email().maxLength(254).nullable().optional(),
+  notificationEmail: vine.string().trim().email().maxLength(254).nullable().optional(),
   phone: vine.string().trim().maxLength(30).nullable().optional(),
   address: vine.string().trim().maxLength(300).nullable().optional(),
   licenseInfo: vine.string().trim().maxLength(300).nullable().optional(),

@@ -27,6 +27,16 @@ export default class SummaryController {
       data: {
         customers: await count('customers'),
         jobs: await count('jobs'),
+        newContacts: Number(
+          (
+            await db
+              .from('contact_requests')
+              .where('company_id', companyId)
+              .where('status', 'new')
+              .count('* as c')
+              .first()
+          )?.c ?? 0
+        ),
         estimates: await byStatus('estimates'),
         invoices: await byStatus('invoices'),
       },

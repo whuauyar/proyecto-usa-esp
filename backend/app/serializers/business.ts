@@ -41,7 +41,11 @@ export function jobJson(j: Job) {
   return {
     id: j.id,
     customerId: j.customerId,
-    customer: j.$preloaded.customer ? { id: j.customer.id, name: j.customer.name } : undefined,
+    customer: j.$preloaded.customer
+      ? j.customer
+        ? { id: j.customer.id, name: j.customer.name }
+        : null
+      : undefined,
     name: j.name,
     address: j.address,
     workType: j.workType,

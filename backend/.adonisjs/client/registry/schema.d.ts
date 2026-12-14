@@ -34,6 +34,58 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/jobs_controller').default['photoFile']>>>
     }
   }
+  'public.public.company': {
+    methods: ["GET","HEAD"]
+    pattern: '/public/companies/:slug'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { slug: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/public_controller').default['company']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/public_controller').default['company']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/public_controller').default['company']>>>
+    }
+  }
+  'public.public.photos': {
+    methods: ["GET","HEAD"]
+    pattern: '/public/companies/:slug/photos'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { slug: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/public_controller').default['photos']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/public_controller').default['photos']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/public_controller').default['photos']>>>
+    }
+  }
+  'public.public.contact': {
+    methods: ["POST"]
+    pattern: '/public/companies/:slug/contact'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/public').publicContactValidator)>>
+      paramsTuple: [ParamValue]
+      params: { slug: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/public').publicContactValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/public_controller').default['contact']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/public_controller').default['contact']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/public_controller').default['contact']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'public.public.photo_file': {
+    methods: ["GET","HEAD"]
+    pattern: '/public/photos/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/public_controller').default['photoFile']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/public_controller').default['photoFile']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/public_controller').default['photoFile']>>>
+    }
+  }
   'auth.login': {
     methods: ["POST"]
     pattern: '/auth/login'
@@ -305,6 +357,19 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/summary_controller').default['show']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/summary_controller').default['show']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/summary_controller').default['show']>>>
+    }
+  }
+  'company.company.update_settings': {
+    methods: ["PATCH"]
+    pattern: '/company/settings'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/public').companySettingsValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/public').companySettingsValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/company_controller').default['updateSettings']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/company_controller').default['updateSettings']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/company_controller').default['updateSettings']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'customers.index': {
@@ -669,6 +734,32 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/invoices_controller').default['pdf']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/invoices_controller').default['pdf']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/invoices_controller').default['pdf']>>>
+    }
+  }
+  'contacts.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/contacts'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/contacts_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/contacts_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contacts_controller').default['index']>>>
+    }
+  }
+  'contacts.status': {
+    methods: ["POST"]
+    pattern: '/contacts/:id/status'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/public').contactStatusValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/public').contactStatusValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/contacts_controller').default['status']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/contacts_controller').default['status']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contacts_controller').default['status']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
 }

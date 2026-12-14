@@ -93,7 +93,16 @@ export default class JobsController {
       .where('job_id', ctx.params.id)
       .where('id', ctx.params.photoId)
       .firstOrFail()
-    photo.merge(await ctx.request.validateUsing(updateJobPhotoValidator))
+    const { jobId, ...changes } = await ctx.request.validateUsing(updateJobPhotoValidator, {
+      meta: { companyId: ctx.tenant.companyId },
+    })
+    photo.merge(changes)
+    if (jobId && jobId !== photo.jobId) {
+      // Mover a otra obra de la misma empresa: va al final de la galería
+      const last = await JobPhoto.query().where('job_id', jobId).max('position as max').first()
+      photo.jobId = jobId
+      photo.position = Number(last?.$extras.max ?? 0) + 1
+    }
     await photo.save()
     return { data: photoJson(photo) }
   }
