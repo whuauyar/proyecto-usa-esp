@@ -63,7 +63,8 @@
       "industry": "Industry",
       "defaultLocale": "Default language",
       "isActive": "Active company",
-      "notificationEmail": "Email for contact notifications"
+      "notificationEmail": "Email for contact notifications",
+      "registrationNumber": "RI Contractor registration #"
     },
     "users": {
       "title": "{{company}} administrators",
@@ -180,7 +181,14 @@
       "warranty": "Warranty",
       "notes": "Notes",
       "footer": "Footer",
-      "reminder": "Reminder"
+      "reminder": "Reminder",
+      "scope_intro": "1. Scope: introduction",
+      "timeline_note": "3. Timeline: closing note",
+      "responsibilities_client": "4. Client responsibilities",
+      "responsibilities_contractor": "4. Contractor responsibilities",
+      "termination": "5. Termination ({days} = notice days)",
+      "legal_notices": "Legal notices",
+      "signature_note": "6. Signature note"
     },
     "placeholders": {
       "header_note": "E.g. Thank you for your business",
@@ -189,7 +197,14 @@
       "warranty": "E.g. 1-year labor warranty",
       "notes": "Additional information for the client",
       "footer": "E.g. Licensed & Insured in RI",
-      "reminder": "E.g. Please include the statement number on your check"
+      "reminder": "E.g. Please include the statement number on your check",
+      "scope_intro": "",
+      "timeline_note": "",
+      "responsibilities_client": "",
+      "responsibilities_contractor": "",
+      "termination": "",
+      "legal_notices": "E.g. notices required by your state law",
+      "signature_note": ""
     }
   },
   "nav": {
@@ -202,7 +217,8 @@
     "contacts": "Contacts",
     "portfolio": "Portfolio",
     "ratings": "Ratings",
-    "publicPage": "Public page"
+    "publicPage": "Public page",
+    "contracts": "Contracts"
   },
   "status": {
     "estimate": {
@@ -223,6 +239,12 @@
       "active": "Active",
       "on_hold": "On hold",
       "completed": "Completed"
+    },
+    "contract": {
+      "draft": "Draft",
+      "sent": "Sent",
+      "signed": "Signed",
+      "void": "Void"
     }
   },
   "workType": {
@@ -667,5 +689,97 @@
     "thanks": "Thank you, {{name}}! We received your message and will contact you as soon as possible.",
     "alsoWhatsapp": "You can also write to us on WhatsApp",
     "another": "Send another message"
+  },
+  "contracts": {
+    "title": "Contracts",
+    "subtitle": "Pre-contracts and construction contracts for your clients",
+    "tabs": {
+      "pre_contract": "Pre-contracts",
+      "contract": "Contracts"
+    },
+    "kinds": {
+      "pre_contract": "Pre-contract",
+      "contract": "Contract"
+    },
+    "new": {
+      "pre_contract": "New pre-contract",
+      "contract": "New contract"
+    },
+    "generate": {
+      "pre_contract": "Generate pre-contract",
+      "contract": "Generate contract"
+    },
+    "empty": {
+      "pre_contract": "No pre-contracts yet",
+      "contract": "No contracts yet"
+    },
+    "emptyHint": "Generate them from an approved estimate or create one from scratch.",
+    "back": "Back to contracts",
+    "tempHint": "Draft with a temporary number: it gets its final number (PC-0001 / C-0001) when sent or signed.",
+    "clausesLocked": "Clauses were copied when the document was issued: changes in Document texts no longer affect it.",
+    "fromEstimateShort": "Est.",
+    "fromEstimate": "Generated from estimate #{{number}}",
+    "fromPreContract": "Converted from pre-contract {{label}}",
+    "signedOn": "signed on {{date}}",
+    "client": "Client / Owner",
+    "contractor": "Contractor",
+    "scope": "Scope of work",
+    "price": "Contract price and payment",
+    "timeline": "Timeline",
+    "termination": "Termination",
+    "blankHint": "Anything left empty prints as a blank line to fill in by hand.",
+    "localeHelp": "Language the document is printed in.",
+    "clausesHelp": "Clause texts (responsibilities, termination, notices…) are edited in",
+    "convertConfirm": "Create a contract from pre-contract {{label}}?",
+    "confirmDelete": "Delete draft {{label}}? This cannot be undone.",
+    "voidTitle": "Void {{label}}",
+    "voidHelp": "The document is voided and keeps its number. Enter the reason.",
+    "signTitle": "Mark {{label}} as signed",
+    "signHelp": "Enter the date both parties signed. It can no longer be edited afterwards.",
+    "fields": {
+      "number": "Number",
+      "contractDate": "Contract date",
+      "client": "Client",
+      "origin": "Origin",
+      "totalPrice": "Total price",
+      "locale": "Document language",
+      "fullName": "Full name",
+      "phone": "Phone number",
+      "address": "Full address",
+      "registration": "Registration # (RI)",
+      "scopeDescription": "Project description",
+      "startDate": "Start",
+      "endDate": "Estimated finish",
+      "terminationNoticeDays": "Termination notice (days)",
+      "signedAt": "Signature date"
+    },
+    "actions": {
+      "sign": "Mark as signed",
+      "convert": "Convert to contract",
+      "sent": "Mark sent",
+      "draft": "Back to draft"
+    },
+    "payments": {
+      "kind": "Type",
+      "amount": "Amount",
+      "milestone": "Milestone",
+      "dueCondition": "Payment condition",
+      "remove": "Remove payment",
+      "milestonePh": "E.g. 50% of the work",
+      "kinds": {
+        "deposit": "Deposit",
+        "progress": "Progress payment",
+        "final": "Final payment"
+      },
+      "due": {
+        "deposit": "due upon signing",
+        "progress": "upon reaching the milestone",
+        "final": "upon completion and approval"
+      },
+      "fillRemainder": "Set the last payment to the difference",
+      "none": "No payments: the PDF shows the blank lines of the template.",
+      "sum": "Payments: {{paid}} of {{total}}",
+      "diff": "{{diff}} missing"
+    }
   }
 }

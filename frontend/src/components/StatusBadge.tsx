@@ -9,6 +9,7 @@ const COLORS: Record<string, string> = {
   issued: 'bg-amber-100 text-amber-800',
   paid: 'bg-emerald-100 text-emerald-800',
   void: 'bg-slate-200 text-slate-500 line-through',
+  signed: 'bg-emerald-100 text-emerald-800',
   active: 'bg-emerald-100 text-emerald-800',
   on_hold: 'bg-amber-100 text-amber-800',
   completed: 'bg-slate-100 text-slate-700',
@@ -18,7 +19,7 @@ export default function StatusBadge({
   kind,
   status,
 }: {
-  kind: 'estimate' | 'invoice' | 'job'
+  kind: 'estimate' | 'invoice' | 'job' | 'contract'
   status: string
 }) {
   const { t } = useTranslation()

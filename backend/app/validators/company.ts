@@ -24,6 +24,7 @@ const optionalFields = {
   phone: vine.string().trim().maxLength(30).nullable().optional(),
   address: vine.string().trim().maxLength(300).nullable().optional(),
   licenseInfo: vine.string().trim().maxLength(300).nullable().optional(),
+  registrationNumber: vine.string().trim().maxLength(50).nullable().optional(),
   insuranceInfo: vine.string().trim().maxLength(300).nullable().optional(),
   industry: vine.string().trim().maxLength(100).nullable().optional(),
   defaultLocale: vine.enum(['es', 'en']).optional(),

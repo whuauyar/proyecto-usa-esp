@@ -4,11 +4,25 @@ import { api, errorMessage } from '../lib/api'
 
 export const DOCUMENT_TYPES = ['estimate', 'invoice', 'pre_contract', 'contract'] as const
 export const TEXT_KEYS = ['header_note', 'terms', 'payment_terms', 'reminder', 'warranty', 'notes', 'footer'] as const
+/** Cláusulas de pre-contratos y contratos (vacío = texto por defecto del modelo) */
+export const CLAUSE_KEYS = [
+  'scope_intro',
+  'payment_terms',
+  'timeline_note',
+  'responsibilities_client',
+  'responsibilities_contractor',
+  'termination',
+  'legal_notices',
+  'signature_note',
+  'footer',
+] as const
+const keysFor = (type: string) => (type === 'pre_contract' || type === 'contract' ? CLAUSE_KEYS : TEXT_KEYS)
 export const CONTENT_LOCALES = ['en', 'es'] as const
 export const MAX_LENGTH = 5000
 
 type DocType = (typeof DOCUMENT_TYPES)[number]
-type TextKey = (typeof TEXT_KEYS)[number]
+type TextKey = (typeof TEXT_KEYS)[number] | (typeof CLAUSE_KEYS)[number]
+type ClauseDefaults = Record<'pre_contract' | 'contract', Record<ContentLocale, Record<string, string>>>
 type ContentLocale = (typeof CONTENT_LOCALES)[number]
 
 interface DocumentText {
@@ -41,6 +55,13 @@ export default function DocumentTextsEditor({
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const [notice, setNotice] = useState(false)
+  const [defaults, setDefaults] = useState<ClauseDefaults | null>(null)
+
+  useEffect(() => {
+    api<ClauseDefaults>('/contracts/clauses-defaults')
+      .then(setDefaults)
+      .catch(() => setDefaults(null))
+  }, [])
 
   function apply(rows: DocumentText[]) {
     const map: Record<string, string> = {}
@@ -68,7 +89,7 @@ export default function DocumentTextsEditor({
     setNotice(false)
     const texts: DocumentText[] = []
     for (const documentType of DOCUMENT_TYPES)
-      for (const key of TEXT_KEYS)
+      for (const key of keysFor(documentType))
         for (const loc of CONTENT_LOCALES)
           texts.push({ documentType, key, locale: loc, content: values[id(documentType, key, loc)] ?? '' })
     try {
@@ -121,7 +142,7 @@ export default function DocumentTextsEditor({
       <p className="text-xs text-slate-500">{t('documentTexts.help')}</p>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        {TEXT_KEYS.map((key) => {
+        {keysFor(docType).map((key) => {
           const fieldId = id(docType, key, locale)
           const value = values[fieldId] ?? ''
           return (
@@ -131,7 +152,11 @@ export default function DocumentTextsEditor({
                 className="input min-h-28 resize-y"
                 maxLength={MAX_LENGTH}
                 value={value}
-                placeholder={t(`documentTexts.placeholders.${key}`)}
+                placeholder={
+                  docType === 'pre_contract' || docType === 'contract'
+                    ? defaults?.[docType]?.[locale]?.[key] || t(`documentTexts.placeholders.${key}`)
+                    : t(`documentTexts.placeholders.${key}`)
+                }
                 onChange={(e) => {
                   setNotice(false)
                   setValues((v) => ({ ...v, [fieldId]: e.target.value }))

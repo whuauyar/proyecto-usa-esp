@@ -21,6 +21,7 @@ type FormState = {
   address: string
   licenseInfo: string
   insuranceInfo: string
+  registrationNumber: string
   industry: string
   defaultLocale: 'es' | 'en'
   isActive: boolean
@@ -36,6 +37,7 @@ const TEXT_FIELDS = [
   'address',
   'licenseInfo',
   'insuranceInfo',
+  'registrationNumber',
 ] as const
 
 function toForm(c?: Company): FormState {
@@ -53,6 +55,7 @@ function toForm(c?: Company): FormState {
     address: c?.address ?? '',
     licenseInfo: c?.licenseInfo ?? '',
     insuranceInfo: c?.insuranceInfo ?? '',
+    registrationNumber: c?.registrationNumber ?? '',
     industry: c?.industry ?? '',
     defaultLocale: c?.defaultLocale ?? 'es',
     isActive: c?.isActive ?? true,

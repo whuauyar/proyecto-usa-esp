@@ -866,6 +866,175 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['void']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'contracts.from_estimate': {
+    methods: ["POST"]
+    pattern: '/estimates/:id/contract'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/contract').fromEstimateValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/contract').fromEstimateValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['fromEstimate']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['fromEstimate']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['fromEstimate']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'contracts.clause_defaults': {
+    methods: ["GET","HEAD"]
+    pattern: '/contracts/clauses-defaults'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['clauseDefaults']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['clauseDefaults']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['clauseDefaults']>>>
+    }
+  }
+  'contracts.export_many': {
+    methods: ["POST"]
+    pattern: '/contracts/export'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/contract').exportContractsValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/contract').exportContractsValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['exportMany']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['exportMany']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['exportMany']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'contracts.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/contracts'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['index']>>>
+    }
+  }
+  'contracts.store': {
+    methods: ["POST"]
+    pattern: '/contracts'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/contract').createContractValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/contract').createContractValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'contracts.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/contracts/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['show']>>>
+    }
+  }
+  'contracts.update': {
+    methods: ["PUT","PATCH"]
+    pattern: '/contracts/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/contract').updateContractValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/contract').updateContractValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'contracts.destroy': {
+    methods: ["DELETE"]
+    pattern: '/contracts/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['destroy']>>>
+    }
+  }
+  'contracts.status': {
+    methods: ["POST"]
+    pattern: '/contracts/:id/status'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/contract').contractStatusValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/contract').contractStatusValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['status']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['status']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['status']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'contracts.void': {
+    methods: ["POST"]
+    pattern: '/contracts/:id/void'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/contract').voidContractValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/contract').voidContractValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['void']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['void']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['void']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'contracts.copy': {
+    methods: ["POST"]
+    pattern: '/contracts/:id/copy'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/contract').copyContractValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/contract').copyContractValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['copy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['copy']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['copy']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'contracts.convert': {
+    methods: ["POST"]
+    pattern: '/contracts/:id/convert'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/contract').convertContractValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/contract').convertContractValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['convert']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['convert']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['convert']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'contracts.pdf': {
+    methods: ["GET","HEAD"]
+    pattern: '/contracts/:id/pdf'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['pdf']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['pdf']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['pdf']>>>
+    }
+  }
   'estimate_template.show': {
     methods: ["GET","HEAD"]
     pattern: '/templates/estimate'

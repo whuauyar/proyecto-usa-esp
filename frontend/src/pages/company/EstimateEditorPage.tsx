@@ -171,6 +171,19 @@ export default function EstimateEditorPage() {
     }
   }
 
+  async function generateContract(kind: 'pre_contract' | 'contract') {
+    if (!estimate) return
+    setBusy(true)
+    setError(null)
+    try {
+      const created = await api<{ id: number }>(`/estimates/${estimate.id}/contract`, { method: 'POST', body: { kind, contractDate: today() } })
+      navigate(`/contracts/${created.id}`)
+    } catch (err) {
+      setError(errorMessage(err))
+      setBusy(false)
+    }
+  }
+
   async function generateInvoice() {
     if (!estimate || !confirm(t('estimates.generateConfirm'))) return
     setBusy(true)
@@ -229,6 +242,16 @@ export default function EstimateEditorPage() {
               </button>
             )}
             <ActionsMenu items={itemsFor(estimate, { inDetail: true })} />
+            {(estimate.status === 'approved' || estimate.status === 'invoiced') && (
+              <>
+                <button type="button" className="btn-secondary" onClick={() => generateContract('pre_contract')} disabled={busy}>
+                  📄 {t('contracts.generate.pre_contract')}
+                </button>
+                <button type="button" className="btn-secondary" onClick={() => generateContract('contract')} disabled={busy}>
+                  📜 {t('contracts.generate.contract')}
+                </button>
+              </>
+            )}
             {estimate.status === 'approved' && (
               <button type="button" className="btn-primary" onClick={generateInvoice} disabled={busy}>
                 {t('estimates.generateInvoice')}

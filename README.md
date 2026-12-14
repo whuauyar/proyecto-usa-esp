@@ -336,6 +336,16 @@ Las importa como públicas. Es idempotente (omite las que ya tienen el mismo nom
 lee la carpeta. Desde la ficha de la obra cada foto se puede **mover a otra obra** u ocultar del portafolio.
 Las obras pueden no tener cliente (obras internas como el portafolio); para presupuestar hace falta cliente.
 
+## Pre-contratos y contratos
+
+Menú **Contratos** con dos pestañas, **Pre-contratos** y **Contratos**. El diseño sigue el modelo `..\pre-contratos\modelo-pre-contrato.png` ("CONSTRUCTION CONTRACT"): fecha, Cliente/Propietario y Contratista, y las secciones 1 Alcance, 2 Precio y pagos, 3 Plazos, 4 Responsabilidades, 5 Terminación y 6 Firmas. Pre-contrato y contrato comparten la estructura; solo cambian el título y la nota de firmas.
+
+- **Cómo se crean:** con "Generar pre-contrato" o "Generar contrato" en un presupuesto aprobado o facturado (se rellenan el cliente, la obra, el alcance con las partidas, el total y los pagos 30/40/30); con "Convertir en contrato" desde un pre-contrato enviado o firmado (solo una vez); o desde cero con "+ Nuevo".
+- **Estados:** Borrador → Enviado → Firmado (con la fecha de firma). Enviado y Firmado se pueden anular con un motivo. Los borradores llevan un número temporal (`PC-BORR-0001` / `C-BORR-0001`) y reciben el definitivo (`PC-0001` / `C-0001`) al enviarlos o firmarlos. Solo se editan Borrador y Enviado; solo se elimina un Borrador.
+- **Pagos:** depósito, pagos de avance (con hito) y pago final, por importe o por %. La suma tiene que ser igual al precio total: el editor la muestra en vivo, avisa si no cuadra y el backend la rechaza (422).
+- **Cláusulas:** se editan por empresa e idioma en *Textos de documentos* (tipo Pre-contrato o Contrato). Un campo vacío usa el texto del modelo, y `{days}` se reemplaza por los días de aviso. Al enviar o firmar, las cláusulas se copian al documento, así que los cambios posteriores no lo afectan. "Avisos legales" viene vacío: conviene añadir los avisos que exija la ley del estado.
+- **PDF:** logo y datos de la empresa (incluido el **N.º de registro de contratista**, que se configura en la ficha de la empresa), las líneas en blanco para lo que esté vacío y el pie "Página X de Y" con el número. Se descarga como `MM-DD-YYYY-PreContrato-PC-0001.pdf` / `MM-DD-YYYY-Contrato-C-0001.pdf`, o en un zip si se seleccionan varios. Hay muestras en `docs/muestra-contrato.pdf` y `docs/muestra-pre-contrato.pdf`.
+
 ## Pruebas
 
 ```powershell

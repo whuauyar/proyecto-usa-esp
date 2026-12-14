@@ -11,6 +11,7 @@ const COMPANY_NAV = [
   { to: '/jobs', key: 'jobs' },
   { to: '/estimates', key: 'estimates' },
   { to: '/invoices', key: 'invoices' },
+  { to: '/contracts', key: 'contracts' },
   { to: '/contacts', key: 'contacts' },
   { to: '/portfolio', key: 'portfolio' },
   { to: '/ratings', key: 'ratings' },

@@ -33,7 +33,7 @@ export class AuthAccessTokenSchema extends BaseModel {
 }
 
 export class CompanySchema extends BaseModel {
-  static $columns = ['address', 'autoApproveRatings', 'chatGreetingEn', 'chatGreetingEs', 'createdAt', 'defaultLocale', 'email', 'estimateTemplatePath', 'heroBgImagePath', 'heroBgPhotoId', 'heroBgType', 'heroBgVideoPath', 'heroMediaEmbedUrl', 'heroMediaImagePath', 'heroMediaPhotoId', 'heroMediaType', 'heroMediaVideoPath', 'heroOverlay', 'id', 'industry', 'insuranceInfo', 'isActive', 'legalName', 'licenseInfo', 'logoBackground', 'logoPath', 'name', 'notificationEmail', 'phone', 'primaryColor', 'secondaryColor', 'slug', 'timezone', 'updatedAt', 'whatsappNumber'] as const
+  static $columns = ['address', 'autoApproveRatings', 'chatGreetingEn', 'chatGreetingEs', 'createdAt', 'defaultLocale', 'email', 'estimateTemplatePath', 'heroBgImagePath', 'heroBgPhotoId', 'heroBgType', 'heroBgVideoPath', 'heroMediaEmbedUrl', 'heroMediaImagePath', 'heroMediaPhotoId', 'heroMediaType', 'heroMediaVideoPath', 'heroOverlay', 'id', 'industry', 'insuranceInfo', 'isActive', 'legalName', 'licenseInfo', 'logoBackground', 'logoPath', 'name', 'notificationEmail', 'phone', 'primaryColor', 'registrationNumber', 'secondaryColor', 'slug', 'timezone', 'updatedAt', 'whatsappNumber'] as const
   $columns = CompanySchema.$columns
   @column()
   declare address: string | null
@@ -95,6 +95,8 @@ export class CompanySchema extends BaseModel {
   declare phone: string | null
   @column()
   declare primaryColor: string
+  @column()
+  declare registrationNumber: string | null
   @column()
   declare secondaryColor: string | null
   @column()
@@ -163,6 +165,96 @@ export class ContactRequestSchema extends BaseModel {
   declare subject: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
+}
+
+export class ContractPaymentSchema extends BaseModel {
+  static $columns = ['amount', 'contractId', 'dueCondition', 'id', 'kind', 'milestone', 'percent', 'position'] as const
+  $columns = ContractPaymentSchema.$columns
+  @column()
+  declare amount: number
+  @column()
+  declare contractId: number
+  @column()
+  declare dueCondition: string | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare kind: string
+  @column()
+  declare milestone: string | null
+  @column()
+  declare percent: number | null
+  @column()
+  declare position: number
+}
+
+export class ContractSchema extends BaseModel {
+  static $columns = ['clauses', 'clientAddress', 'clientName', 'clientPhone', 'companyId', 'contractDate', 'contractorAddress', 'contractorName', 'contractorPhone', 'contractorRegistration', 'copiedFromId', 'createdAt', 'customerId', 'endDate', 'estimateId', 'fromContractId', 'id', 'jobId', 'kind', 'locale', 'notes', 'number', 'scopeDescription', 'signedAt', 'startDate', 'status', 'tempNumber', 'terminationNoticeDays', 'totalPrice', 'updatedAt', 'voidReason', 'voidedAt'] as const
+  $columns = ContractSchema.$columns
+  @column()
+  declare clauses: any | null
+  @column()
+  declare clientAddress: string | null
+  @column()
+  declare clientName: string | null
+  @column()
+  declare clientPhone: string | null
+  @column()
+  declare companyId: number
+  @column.date()
+  declare contractDate: DateTime
+  @column()
+  declare contractorAddress: string | null
+  @column()
+  declare contractorName: string | null
+  @column()
+  declare contractorPhone: string | null
+  @column()
+  declare contractorRegistration: string | null
+  @column()
+  declare copiedFromId: number | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime | null
+  @column()
+  declare customerId: number | null
+  @column.date()
+  declare endDate: DateTime | null
+  @column()
+  declare estimateId: number | null
+  @column()
+  declare fromContractId: number | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare jobId: number | null
+  @column()
+  declare kind: string
+  @column()
+  declare locale: string
+  @column()
+  declare notes: string | null
+  @column()
+  declare number: number | null
+  @column()
+  declare scopeDescription: string | null
+  @column.date()
+  declare signedAt: DateTime | null
+  @column.date()
+  declare startDate: DateTime | null
+  @column()
+  declare status: string
+  @column()
+  declare tempNumber: number | null
+  @column()
+  declare terminationNoticeDays: number | null
+  @column()
+  declare totalPrice: number | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare voidReason: string | null
+  @column.dateTime()
+  declare voidedAt: DateTime | null
 }
 
 export class CustomerSchema extends BaseModel {

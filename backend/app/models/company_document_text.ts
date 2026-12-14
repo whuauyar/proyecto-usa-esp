@@ -9,6 +9,14 @@ export const DOCUMENT_TEXT_KEYS = [
   'notes',
   'footer',
   'reminder',
+  // Cláusulas de pre-contratos y contratos
+  'scope_intro',
+  'responsibilities_client',
+  'responsibilities_contractor',
+  'termination',
+  'timeline_note',
+  'legal_notices',
+  'signature_note',
 ] as const
 export const DOCUMENT_TEXT_MAX_LENGTH = 5000
 

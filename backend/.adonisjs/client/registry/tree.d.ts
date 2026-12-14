@@ -108,6 +108,21 @@ export interface ApiDefinition {
     copy: typeof routes['estimates.copy']
     void: typeof routes['estimates.void']
   }
+  contracts: {
+    fromEstimate: typeof routes['contracts.from_estimate']
+    clauseDefaults: typeof routes['contracts.clause_defaults']
+    exportMany: typeof routes['contracts.export_many']
+    index: typeof routes['contracts.index']
+    store: typeof routes['contracts.store']
+    show: typeof routes['contracts.show']
+    update: typeof routes['contracts.update']
+    destroy: typeof routes['contracts.destroy']
+    status: typeof routes['contracts.status']
+    void: typeof routes['contracts.void']
+    copy: typeof routes['contracts.copy']
+    convert: typeof routes['contracts.convert']
+    pdf: typeof routes['contracts.pdf']
+  }
   estimateTemplate: {
     show: typeof routes['estimate_template.show']
     upload: typeof routes['estimate_template.upload']

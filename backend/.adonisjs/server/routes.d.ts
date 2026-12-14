@@ -70,6 +70,19 @@ export type ScannedRoutes = {
     'estimates.xlsx': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimates.copy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimates.void': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'contracts.from_estimate': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'contracts.clause_defaults': { paramsTuple?: []; params?: {} }
+    'contracts.export_many': { paramsTuple?: []; params?: {} }
+    'contracts.index': { paramsTuple?: []; params?: {} }
+    'contracts.store': { paramsTuple?: []; params?: {} }
+    'contracts.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'contracts.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'contracts.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'contracts.status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'contracts.void': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'contracts.copy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'contracts.convert': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'contracts.pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimate_template.show': { paramsTuple?: []; params?: {} }
     'estimate_template.upload': { paramsTuple?: []; params?: {} }
     'estimate_template.destroy': { paramsTuple?: []; params?: {} }
@@ -125,6 +138,10 @@ export type ScannedRoutes = {
     'estimates.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimates.pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimates.xlsx': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'contracts.clause_defaults': { paramsTuple?: []; params?: {} }
+    'contracts.index': { paramsTuple?: []; params?: {} }
+    'contracts.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'contracts.pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimate_template.show': { paramsTuple?: []; params?: {} }
     'estimate_template.download': { paramsTuple?: []; params?: {} }
     'invoices.index': { paramsTuple?: []; params?: {} }
@@ -166,6 +183,10 @@ export type ScannedRoutes = {
     'estimates.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimates.pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimates.xlsx': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'contracts.clause_defaults': { paramsTuple?: []; params?: {} }
+    'contracts.index': { paramsTuple?: []; params?: {} }
+    'contracts.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'contracts.pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimate_template.show': { paramsTuple?: []; params?: {} }
     'estimate_template.download': { paramsTuple?: []; params?: {} }
     'invoices.index': { paramsTuple?: []; params?: {} }
@@ -197,6 +218,13 @@ export type ScannedRoutes = {
     'estimates.generate_invoice': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimates.copy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimates.void': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'contracts.from_estimate': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'contracts.export_many': { paramsTuple?: []; params?: {} }
+    'contracts.store': { paramsTuple?: []; params?: {} }
+    'contracts.status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'contracts.void': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'contracts.copy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'contracts.convert': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimate_template.upload': { paramsTuple?: []; params?: {} }
     'invoices.status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'contacts.status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -214,6 +242,7 @@ export type ScannedRoutes = {
     'customers.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'jobs.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimates.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'contracts.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'invoices.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   PATCH: {
@@ -226,6 +255,7 @@ export type ScannedRoutes = {
     'jobs.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'jobs.update_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'estimates.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'contracts.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'invoices.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'portfolio.update_category': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
@@ -239,6 +269,7 @@ export type ScannedRoutes = {
     'jobs.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'jobs.destroy_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'estimates.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'contracts.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimate_template.destroy': { paramsTuple?: []; params?: {} }
     'invoices.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'portfolio.destroy_category': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

@@ -16,6 +16,8 @@ import EstimatesPage from './pages/company/EstimatesPage'
 import EstimateEditorPage from './pages/company/EstimateEditorPage'
 import InvoicesPage from './pages/company/InvoicesPage'
 import InvoiceEditorPage from './pages/company/InvoiceEditorPage'
+import ContractsPage from './pages/company/ContractsPage'
+import ContractEditorPage from './pages/company/ContractEditorPage'
 import ContactsPage from './pages/company/ContactsPage'
 import PortfolioPage from './pages/company/PortfolioPage'
 import RatingsPage from './pages/company/RatingsPage'
@@ -57,6 +59,9 @@ export default function App() {
           <Route path="/estimates/:id" element={<EstimateEditorPage />} />
           <Route path="/invoices" element={<InvoicesPage />} />
           <Route path="/invoices/:id" element={<InvoiceEditorPage />} />
+          <Route path="/contracts" element={<ContractsPage />} />
+          <Route path="/contracts/new" element={<ContractEditorPage key="new" />} />
+          <Route path="/contracts/:id" element={<ContractEditorPage />} />
           <Route path="/contacts" element={<ContactsPage />} />
           <Route path="/portfolio" element={<PortfolioPage />} />
           <Route path="/ratings" element={<RatingsPage />} />

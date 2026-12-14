@@ -63,7 +63,8 @@
       "industry": "Rubro",
       "defaultLocale": "Idioma por defecto",
       "isActive": "Empresa activa",
-      "notificationEmail": "Correo para avisos de contactos"
+      "notificationEmail": "Correo para avisos de contactos",
+      "registrationNumber": "N.º de registro de contratista (RI)"
     },
     "users": {
       "title": "Administradores de {{company}}",
@@ -180,7 +181,14 @@
       "warranty": "Garantía",
       "notes": "Notas",
       "footer": "Pie de página",
-      "reminder": "Recordatorio"
+      "reminder": "Recordatorio",
+      "scope_intro": "1. Alcance: texto de introducción",
+      "timeline_note": "3. Plazos: nota final",
+      "responsibilities_client": "4. Responsabilidades del cliente",
+      "responsibilities_contractor": "4. Responsabilidades del contratista",
+      "termination": "5. Terminación ({days} = días de aviso)",
+      "legal_notices": "Avisos legales",
+      "signature_note": "6. Nota sobre las firmas"
     },
     "placeholders": {
       "header_note": "Ej.: Gracias por confiar en nosotros",
@@ -189,7 +197,14 @@
       "warranty": "Ej.: Garantía de mano de obra de 1 año",
       "notes": "Información adicional para el cliente",
       "footer": "Ej.: Licensed & Insured in RI",
-      "reminder": "Ej.: Incluya el número de documento en su cheque"
+      "reminder": "Ej.: Incluya el número de documento en su cheque",
+      "scope_intro": "",
+      "timeline_note": "",
+      "responsibilities_client": "",
+      "responsibilities_contractor": "",
+      "termination": "",
+      "legal_notices": "Ej.: avisos que exige la ley de tu estado",
+      "signature_note": ""
     }
   },
   "nav": {
@@ -202,7 +217,8 @@
     "contacts": "Contactos",
     "portfolio": "Portafolio",
     "ratings": "Calificaciones",
-    "publicPage": "Página pública"
+    "publicPage": "Página pública",
+    "contracts": "Contratos"
   },
   "status": {
     "estimate": {
@@ -223,6 +239,12 @@
       "active": "En curso",
       "on_hold": "En pausa",
       "completed": "Terminada"
+    },
+    "contract": {
+      "draft": "Borrador",
+      "sent": "Enviado",
+      "signed": "Firmado",
+      "void": "Anulado"
     }
   },
   "workType": {
@@ -667,5 +689,97 @@
     "thanks": "¡Gracias, {{name}}! Recibimos tu mensaje y te contactaremos lo antes posible.",
     "alsoWhatsapp": "Escríbenos también por WhatsApp",
     "another": "Enviar otro mensaje"
+  },
+  "contracts": {
+    "title": "Contratos",
+    "subtitle": "Pre-contratos y contratos de obra de tus clientes",
+    "tabs": {
+      "pre_contract": "Pre-contratos",
+      "contract": "Contratos"
+    },
+    "kinds": {
+      "pre_contract": "Pre-contrato",
+      "contract": "Contrato"
+    },
+    "new": {
+      "pre_contract": "Nuevo pre-contrato",
+      "contract": "Nuevo contrato"
+    },
+    "generate": {
+      "pre_contract": "Generar pre-contrato",
+      "contract": "Generar contrato"
+    },
+    "empty": {
+      "pre_contract": "Aún no hay pre-contratos",
+      "contract": "Aún no hay contratos"
+    },
+    "emptyHint": "Puedes generarlos desde un presupuesto aprobado o crearlos desde cero.",
+    "back": "Volver a contratos",
+    "tempHint": "Borrador con numeración temporal: recibe su número definitivo (PC-0001 / C-0001) al enviarlo o firmarlo.",
+    "clausesLocked": "Las cláusulas se copiaron al emitir el documento: los cambios en Textos de documentos ya no lo afectan.",
+    "fromEstimateShort": "Presp.",
+    "fromEstimate": "Generado desde el presupuesto #{{number}}",
+    "fromPreContract": "Convertido desde el pre-contrato {{label}}",
+    "signedOn": "firmado el {{date}}",
+    "client": "Cliente / Propietario",
+    "contractor": "Contratista",
+    "scope": "Alcance del trabajo",
+    "price": "Precio del contrato y pagos",
+    "timeline": "Plazos",
+    "termination": "Terminación",
+    "blankHint": "Lo que dejes vacío se imprime como una línea en blanco para llenarla a mano.",
+    "localeHelp": "Idioma en el que se imprime el documento.",
+    "clausesHelp": "Los textos de las cláusulas (responsabilidades, terminación, avisos…) se editan en",
+    "convertConfirm": "¿Crear un contrato a partir del pre-contrato {{label}}?",
+    "confirmDelete": "¿Eliminar el borrador {{label}}? No se puede deshacer.",
+    "voidTitle": "Anular {{label}}",
+    "voidHelp": "El documento queda anulado y conserva su número. Indica el motivo.",
+    "signTitle": "Marcar {{label}} como firmado",
+    "signHelp": "Indica la fecha en que ambas partes firmaron. Después ya no se podrá editar.",
+    "fields": {
+      "number": "Número",
+      "contractDate": "Fecha del contrato",
+      "client": "Cliente",
+      "origin": "Origen",
+      "totalPrice": "Precio total",
+      "locale": "Idioma del documento",
+      "fullName": "Nombre completo",
+      "phone": "Teléfono",
+      "address": "Dirección completa",
+      "registration": "N.º registro (RI)",
+      "scopeDescription": "Descripción del proyecto",
+      "startDate": "Inicio",
+      "endDate": "Fin estimado",
+      "terminationNoticeDays": "Días de aviso para terminar",
+      "signedAt": "Fecha de firma"
+    },
+    "actions": {
+      "sign": "Marcar como firmado",
+      "convert": "Convertir en contrato",
+      "sent": "Marcar enviado",
+      "draft": "Volver a borrador"
+    },
+    "payments": {
+      "kind": "Tipo",
+      "amount": "Importe",
+      "milestone": "Hito",
+      "dueCondition": "Condición de pago",
+      "remove": "Quitar pago",
+      "milestonePh": "Ej.: 50 % del trabajo",
+      "kinds": {
+        "deposit": "Depósito",
+        "progress": "Pago de avance",
+        "final": "Pago final"
+      },
+      "due": {
+        "deposit": "al firmar",
+        "progress": "al alcanzar el hito",
+        "final": "al terminar y aprobar"
+      },
+      "fillRemainder": "Ajustar el último pago a la diferencia",
+      "none": "Sin pagos: en el PDF salen las líneas en blanco del modelo.",
+      "sum": "Pagos: {{paid}} de {{total}}",
+      "diff": "faltan {{diff}}"
+    }
   }
 }

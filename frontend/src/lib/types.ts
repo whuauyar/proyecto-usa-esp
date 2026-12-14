@@ -31,6 +31,7 @@ export interface Company {
   isActive: boolean
   notificationEmail?: string | null
   timezone?: string
+  registrationNumber?: string | null
   autoApproveRatings?: boolean
 }
 
@@ -257,4 +258,56 @@ export interface Rating {
   status: RatingStatus
   moderationReason: string | null
   createdAt: string
+}
+
+// ---------- Pre-contratos y contratos ----------
+export type ContractKind = 'pre_contract' | 'contract'
+export type ContractStatus = 'draft' | 'sent' | 'signed' | 'void'
+export type PaymentKind = 'deposit' | 'progress' | 'final'
+
+export interface ContractPayment {
+  id?: number
+  kind: PaymentKind
+  amount: number | null
+  percent: number | null
+  milestone: string | null
+  dueCondition: string | null
+}
+
+export interface Contract {
+  id: number
+  kind: ContractKind
+  label: string
+  number: number | null
+  tempNumber: number | null
+  status: ContractStatus
+  locale: 'es' | 'en'
+  customerId: number | null
+  jobId: number | null
+  estimateId: number | null
+  fromContractId: number | null
+  copiedFromId: number | null
+  contractDate: string
+  clientName: string | null
+  clientPhone: string | null
+  clientAddress: string | null
+  contractorName: string | null
+  contractorPhone: string | null
+  contractorAddress: string | null
+  contractorRegistration: string | null
+  scopeDescription: string | null
+  totalPrice: number | null
+  startDate: string | null
+  endDate: string | null
+  terminationNoticeDays: number | null
+  clausesLocked: boolean
+  signedAt: string | null
+  voidReason: string | null
+  voidedAt: string | null
+  notes: string | null
+  customer?: { id: number; name: string } | null
+  job?: { id: number; name: string; address: string | null } | null
+  estimate?: { id: number; number: number | null; tempNumber: number | null } | null
+  fromContract?: { id: number; label: string } | null
+  payments?: ContractPayment[]
 }

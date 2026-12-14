@@ -73,7 +73,7 @@ const usDate = (d: { toFormat: (f: string) => string } | null | undefined) =>
 const num = (v: number | null | undefined) => (v === null || v === undefined ? '' : String(v))
 const compact = <T>(items: (T | null | undefined | false | '')[]) => items.filter(Boolean) as T[]
 
-async function logoNode(company: Company) {
+export async function logoNode(company: Company) {
   if (!company.logoPath) return null
   const ext = company.logoPath.split('.').pop()!.toLowerCase()
   try {
