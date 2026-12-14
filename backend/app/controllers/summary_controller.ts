@@ -37,6 +37,16 @@ export default class SummaryController {
               .first()
           )?.c ?? 0
         ),
+        pendingRatings: Number(
+          (
+            await db
+              .from('ratings')
+              .where('company_id', companyId)
+              .where('status', 'pending')
+              .count('* as c')
+              .first()
+          )?.c ?? 0
+        ),
         estimates: await byStatus('estimates'),
         invoices: await byStatus('invoices'),
       },

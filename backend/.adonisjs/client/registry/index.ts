@@ -38,6 +38,12 @@ const routes = {
     tokens: [[0,"public"],[0,"companies"],[1,"slug"],[0,"contact"]],
     types: placeholder as Registry['public.public.contact']['types'],
   },
+  'public.public.rate': {
+    methods: ["POST"],
+    pattern: '/public/companies/:slug/jobs/:jobId/ratings',
+    tokens: [[0,"public"],[0,"companies"],[1,"slug"],[0,"jobs"],[1,"jobId"],[0,"ratings"]],
+    types: placeholder as Registry['public.public.rate']['types'],
+  },
   'public.public.photo_file': {
     methods: ["GET","HEAD"],
     pattern: '/public/photos/:id',
@@ -355,6 +361,72 @@ const routes = {
     pattern: '/contacts/:id/status',
     tokens: [[0,"contacts"],[1,"id"],[0,"status"]],
     types: placeholder as Registry['contacts.status']['types'],
+  },
+  'portfolio.categories': {
+    methods: ["GET","HEAD"],
+    pattern: '/portfolio/categories',
+    tokens: [[0,"portfolio"],[0,"categories"]],
+    types: placeholder as Registry['portfolio.categories']['types'],
+  },
+  'portfolio.store_category': {
+    methods: ["POST"],
+    pattern: '/portfolio/categories',
+    tokens: [[0,"portfolio"],[0,"categories"]],
+    types: placeholder as Registry['portfolio.store_category']['types'],
+  },
+  'portfolio.reorder': {
+    methods: ["POST"],
+    pattern: '/portfolio/categories/reorder',
+    tokens: [[0,"portfolio"],[0,"categories"],[0,"reorder"]],
+    types: placeholder as Registry['portfolio.reorder']['types'],
+  },
+  'portfolio.update_category': {
+    methods: ["PATCH"],
+    pattern: '/portfolio/categories/:id',
+    tokens: [[0,"portfolio"],[0,"categories"],[1,"id"]],
+    types: placeholder as Registry['portfolio.update_category']['types'],
+  },
+  'portfolio.destroy_category': {
+    methods: ["DELETE"],
+    pattern: '/portfolio/categories/:id',
+    tokens: [[0,"portfolio"],[0,"categories"],[1,"id"]],
+    types: placeholder as Registry['portfolio.destroy_category']['types'],
+  },
+  'portfolio.photos': {
+    methods: ["GET","HEAD"],
+    pattern: '/portfolio/photos',
+    tokens: [[0,"portfolio"],[0,"photos"]],
+    types: placeholder as Registry['portfolio.photos']['types'],
+  },
+  'portfolio.bulk': {
+    methods: ["POST"],
+    pattern: '/portfolio/photos/bulk',
+    tokens: [[0,"portfolio"],[0,"photos"],[0,"bulk"]],
+    types: placeholder as Registry['portfolio.bulk']['types'],
+  },
+  'ratings.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/ratings',
+    tokens: [[0,"ratings"]],
+    types: placeholder as Registry['ratings.index']['types'],
+  },
+  'ratings.approve': {
+    methods: ["POST"],
+    pattern: '/ratings/:id/approve',
+    tokens: [[0,"ratings"],[1,"id"],[0,"approve"]],
+    types: placeholder as Registry['ratings.approve']['types'],
+  },
+  'ratings.hide': {
+    methods: ["POST"],
+    pattern: '/ratings/:id/hide',
+    tokens: [[0,"ratings"],[1,"id"],[0,"hide"]],
+    types: placeholder as Registry['ratings.hide']['types'],
+  },
+  'ratings.destroy': {
+    methods: ["DELETE"],
+    pattern: '/ratings/:id',
+    tokens: [[0,"ratings"],[1,"id"]],
+    types: placeholder as Registry['ratings.destroy']['types'],
   },
 } as const satisfies Record<string, AdonisEndpoint>
 

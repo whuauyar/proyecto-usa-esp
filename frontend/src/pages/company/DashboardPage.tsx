@@ -99,7 +99,14 @@ function SummaryCards() {
 
   return (
     <>
-      <section className="grid gap-4 sm:grid-cols-3">
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Link to="/ratings" className="card flex items-center gap-4 p-5 transition hover:border-brand hover:shadow-md">
+          <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-yellow-100 text-xl">⭐</div>
+          <div className="flex-1">
+            <p className="text-sm text-slate-500">{t('summary.pendingRatings')}</p>
+            <p className="text-3xl font-semibold text-brand">{summary?.pendingRatings ?? '…'}</p>
+          </div>
+        </Link>
         <Link to="/contacts" className="card flex items-center gap-4 p-5 transition hover:border-brand hover:shadow-md">
           <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-amber-100 text-xl">📨</div>
           <div className="flex-1">

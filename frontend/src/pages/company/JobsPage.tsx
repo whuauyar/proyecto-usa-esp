@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError, errorMessage } from '../../lib/api'
-import type { Customer, Job, JobStatus, WorkType } from '../../lib/types'
+import type { Customer, Job, JobStatus, PortfolioCategory, WorkType } from '../../lib/types'
 import Field from '../../components/Field'
 import Modal from '../../components/Modal'
 import PageHeader from '../../components/PageHeader'
@@ -120,9 +120,14 @@ export function JobModal({
     name: job?.name ?? '',
     address: job?.address ?? '',
     workType: job?.workType ?? ('interior' as WorkType),
+    categoryId: job?.categoryId ?? null,
     status: job?.status ?? ('active' as JobStatus),
     description: job?.description ?? '',
   })
+  const [categories, setCategories] = useState<PortfolioCategory[]>([])
+  useEffect(() => {
+    api<PortfolioCategory[]>('/portfolio/categories').then(setCategories).catch(() => {})
+  }, [])
   const [saving, setSaving] = useState(false)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
@@ -189,6 +194,20 @@ export function JobModal({
             </select>
           </Field>
         </div>
+        <Field label={t('jobs.fields.category')} error={fieldErrors.categoryId}>
+          <select
+            className="input"
+            value={form.categoryId ?? ''}
+            onChange={(e) => setForm({ ...form, categoryId: e.target.value ? Number(e.target.value) : null })}
+          >
+            <option value="">{t('portfolio.uncategorized')}</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.nameEs}
+              </option>
+            ))}
+          </select>
+        </Field>
         <Field label={t('jobs.fields.description')} error={fieldErrors.description}>
           <textarea className="input" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
         </Field>

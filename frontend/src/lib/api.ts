@@ -54,7 +54,7 @@ export function setUnauthorizedHandler(handler: () => void) {
 
 export async function api<T = unknown>(
   path: string,
-  options: { method?: string; body?: unknown } = {}
+  options: { method?: string; body?: unknown; raw?: boolean } = {}
 ): Promise<T> {
   const headers: Record<string, string> = {
     Accept: 'application/json',
@@ -90,6 +90,7 @@ export async function api<T = unknown>(
     throw new ApiError(response.status, items)
   }
 
+  if (options.raw) return data as T
   return (data && 'data' in data ? data.data : data) as T
 }
 

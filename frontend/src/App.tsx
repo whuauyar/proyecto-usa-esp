@@ -16,6 +16,8 @@ import EstimateEditorPage from './pages/company/EstimateEditorPage'
 import InvoicesPage from './pages/company/InvoicesPage'
 import InvoiceEditorPage from './pages/company/InvoiceEditorPage'
 import ContactsPage from './pages/company/ContactsPage'
+import PortfolioPage from './pages/company/PortfolioPage'
+import RatingsPage from './pages/company/RatingsPage'
 import PublicCompanyPage from './pages/public/PublicCompanyPage'
 
 function HomeRedirect() {
@@ -47,6 +49,8 @@ export default function App() {
           <Route path="/invoices" element={<InvoicesPage />} />
           <Route path="/invoices/:id" element={<InvoiceEditorPage />} />
           <Route path="/contacts" element={<ContactsPage />} />
+          <Route path="/portfolio" element={<PortfolioPage />} />
+          <Route path="/ratings" element={<RatingsPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

@@ -22,6 +22,8 @@ const InvoicesController = () => import('#controllers/invoices_controller')
 const SummaryController = () => import('#controllers/summary_controller')
 const PublicController = () => import('#controllers/public_controller')
 const ContactsController = () => import('#controllers/contacts_controller')
+const PortfolioController = () => import('#controllers/portfolio_controller')
+const RatingsController = () => import('#controllers/ratings_controller')
 
 router.get('/', () => ({ name: 'proyecto-usa-esp-api', status: 'ok' }))
 router.get('/health', () => ({ status: 'ok' }))
@@ -41,6 +43,9 @@ router
     router.get('companies/:slug', [PublicController, 'company'])
     router.get('companies/:slug/photos', [PublicController, 'photos'])
     router.post('companies/:slug/contact', [PublicController, 'contact'])
+    router
+      .post('companies/:slug/jobs/:jobId/ratings', [PublicController, 'rate'])
+      .where('jobId', router.matchers.number())
     router.get('photos/:id', [PublicController, 'photoFile']).where('id', router.matchers.number())
   })
   .prefix('/public')
@@ -111,6 +116,20 @@ router
 
     router.get('contacts', [ContactsController, 'index'])
     router.post('contacts/:id/status', [ContactsController, 'status'])
+
+    router.get('portfolio/categories', [PortfolioController, 'categories'])
+    router.post('portfolio/categories', [PortfolioController, 'storeCategory'])
+    router.post('portfolio/categories/reorder', [PortfolioController, 'reorder'])
+    router.patch('portfolio/categories/:id', [PortfolioController, 'updateCategory'])
+    router.delete('portfolio/categories/:id', [PortfolioController, 'destroyCategory'])
+    router.get('portfolio/photos', [PortfolioController, 'photos'])
+    router.post('portfolio/photos/bulk', [PortfolioController, 'bulk'])
+
+    // Moderación: no hay ruta para editar estrellas ni comentarios
+    router.get('ratings', [RatingsController, 'index'])
+    router.post('ratings/:id/approve', [RatingsController, 'approve'])
+    router.post('ratings/:id/hide', [RatingsController, 'hide'])
+    router.delete('ratings/:id', [RatingsController, 'destroy'])
   })
   .where('id', router.matchers.number())
   .use([middleware.auth(), middleware.role({ roles: ['company_admin'] }), middleware.tenant()])

@@ -87,6 +87,7 @@ Todas las respuestas exitosas vienen en `{ data: ... }`. Los errores siempre tie
 | GET    | `/public/companies/:slug/photos`       | público (fotos marcadas como públicas) |
 | GET    | `/public/photos/:id`                   | público (404 si la foto no es pública) |
 | POST   | `/public/companies/:slug/contact`      | público (5 por hora por IP, honeypot) |
+| POST   | `/public/companies/:slug/jobs/:jobId/ratings` | público (3 por día por IP, una por obra, honeypot) |
 | GET    | `/company`                             | company_admin   |
 | GET/PUT | `/company/document-texts`             | company_admin   |
 | GET    | `/company/summary`                     | company_admin (totales por estado) |
@@ -101,7 +102,10 @@ Todas las respuestas exitosas vienen en `{ data: ... }`. Los errores siempre tie
 | GET/PUT/DELETE | `/invoices[/:id]`               | company_admin (editar/borrar solo en borrador) |
 | POST   | `/invoices/:id/status`                 | company_admin   |
 | GET    | `/contacts`, POST `/contacts/:id/status` | company_admin |
-| PATCH  | `/company/settings`                    | company_admin (correo de avisos) |
+| PATCH  | `/company/settings`                    | company_admin (correo de avisos, aprobación automática de calificaciones) |
+| CRUD   | `/portfolio/categories` (+ POST `reorder`) | company_admin |
+| GET/POST | `/portfolio/photos`, `/portfolio/photos/bulk` | company_admin (asignación masiva) |
+| GET    | `/ratings`; POST `/ratings/:id/approve`, `/ratings/:id/hide`; DELETE `/ratings/:id` | company_admin (solo moderar) |
 
 ## Multiempresa
 
@@ -192,6 +196,24 @@ WhatsApp con un mensaje ya escrito, formulario de contacto y pie con teléfono y
   todavía no muestran la foto ni el nombre de la empresa: para eso hará falta renderizar esas etiquetas en el
   servidor (pendiente).
 
+### Cuaderno de trabajos, categorías y calificaciones
+
+- **Categorías** (Panel → Portafolio): cada una es un capítulo del cuaderno, con nombre en español e
+  inglés, orden y visibilidad. Se asignan a la obra y, si hace falta, a cada foto (la de la foto manda).
+  La pantalla de **asignación masiva** permite seleccionar varias fotos (Mayús + clic para un rango) y
+  ponerlas en una categoría, moverlas a otra obra u ocultarlas. BBB tiene sembradas Interior, Exterior,
+  Reparaciones y Puertas y molduras. Las fotos sin categoría salen en el capítulo "Otros trabajos".
+- **Cuaderno**: la galería pública se ve como un libro con animación de pasar página (CSS 3D propio, sin
+  librerías): portada, índice de capítulos, una foto por página con el nombre de la obra y sus estrellas.
+  Dos páginas en escritorio y una en móvil (se pasa deslizando, con las flechas o el teclado). Con
+  "reducir movimiento" del sistema empieza en cuadrícula y las páginas cambian con un fundido. Botones
+  Cuaderno / Cuadrícula y filtros por categoría. Las fotos se cargan de forma diferida.
+- **Calificaciones**: se califica la obra (1 a 5 estrellas, comentario y nombre opcionales). Una por
+  obra y visitante (hash de la IP), 3 por día por IP, campo trampa para bots. Quedan **pendientes** y solo
+  las aprobadas cuentan en el promedio público, salvo que la empresa active "publicar sin revisar"
+  (`auto_approve_ratings`). En Panel → Calificaciones el admin aprueba, oculta (con motivo obligatorio)
+  o elimina; no existe forma de editar las estrellas ni el texto del visitante.
+
 ### Importar fotos de trabajos
 
 ```powershell
@@ -219,7 +241,10 @@ validación y permisos), y el paso 3: aislamiento entre empresas de clientes/obr
 cálculo de totales, número de presupuesto repetido, generar invoice desde un presupuesto aprobado (y rechazo si
 no está aprobado o ya está facturado), simulación del importador (totales 37 725 y 35 150) y generación de PDF; y la página pública: no expone
 datos privados, empresa inactiva = 404, las fotos no públicas no aparecen, el contacto válido guarda el lead
-y encola el correo, honeypot, límite de envíos, aislamiento de contactos y mover fotos entre obras.
+y encola el correo, honeypot, límite de envíos, aislamiento de contactos y mover fotos entre obras; y el
+portafolio: categorías y aislamiento, asignación masiva, calificaciones (validación, duplicado por IP,
+límite diario, las pendientes no cuentan), moderación con permisos sin edición de estrellas y borrado de
+obras con sus archivos.
 
 ## Idiomas
 

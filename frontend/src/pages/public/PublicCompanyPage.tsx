@@ -1,16 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError, errorMessage } from '../../lib/api'
-import type { PublicCompany, PublicJobGallery } from '../../lib/types'
+import type { PublicCategory, PublicCompany, PublicGalleryResponse, PublicJobGallery } from '../../lib/types'
+import PortfolioSection from './PortfolioSection'
 import { waLink } from '../../lib/whatsapp'
 import LanguageSwitcher from '../../components/LanguageSwitcher'
 import CompanyLogo from '../../components/CompanyLogo'
-
-const INITIAL_PHOTOS = 12
-
-type Photo = PublicJobGallery['photos'][number] & { jobName: string }
 
 /**
  * Página pública de una empresa (sin login): trabajos realizados, contacto
@@ -21,20 +18,20 @@ export default function PublicCompanyPage() {
   const { t, i18n } = useTranslation()
   const [company, setCompany] = useState<PublicCompany | null>(null)
   const [gallery, setGallery] = useState<PublicJobGallery[]>([])
+  const [categories, setCategories] = useState<PublicCategory[]>([])
   const [notFound, setNotFound] = useState(false)
-  const [showAll, setShowAll] = useState(false)
-  const [lightbox, setLightbox] = useState<number | null>(null)
 
   useEffect(() => {
     let cancelled = false
     Promise.all([
       api<PublicCompany>(`/public/companies/${encodeURIComponent(slug)}`),
-      api<PublicJobGallery[]>(`/public/companies/${encodeURIComponent(slug)}/photos`),
+      api<PublicGalleryResponse>(`/public/companies/${encodeURIComponent(slug)}/photos`, { raw: true }),
     ])
       .then(([c, g]) => {
         if (cancelled) return
         setCompany(c)
-        setGallery(g)
+        setGallery(g.data)
+        setCategories(g.categories)
         // Idioma de la empresa, salvo que el visitante ya haya elegido uno
         if (!localStorage.getItem('lang') && i18n.resolvedLanguage !== c.defaultLocale) {
           i18n.changeLanguage(c.defaultLocale)
@@ -54,10 +51,6 @@ export default function PublicCompanyPage() {
     root.style.setProperty('--brand-secondary', company.secondaryColor ?? company.primaryColor)
   }, [company])
 
-  const photos: Photo[] = useMemo(
-    () => gallery.flatMap((job) => job.photos.map((p) => ({ ...p, jobName: job.name }))),
-    [gallery]
-  )
 
   if (notFound) {
     return (
@@ -77,10 +70,8 @@ export default function PublicCompanyPage() {
     name: company.name,
     industry: company.industry ?? t('public.work'),
   })
-  const ogImage = photos[0]?.url ?? company.logoUrl ?? undefined
+  const ogImage = gallery[0]?.photos[0]?.url ?? company.logoUrl ?? undefined
   const pageUrl = window.location.href.split('?')[0]
-  const visiblePhotos = showAll ? photos : photos.slice(0, INITIAL_PHOTOS)
-  const multipleJobs = gallery.length > 1
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -170,35 +161,7 @@ export default function PublicCompanyPage() {
         <h2 className="text-2xl font-semibold text-slate-900">{t('public.work')}</h2>
         <p className="mt-1 text-slate-500">{t('public.workDesc')}</p>
 
-        {photos.length === 0 ? (
-          <p className="card mt-6 p-8 text-center text-slate-500">{t('public.noPhotos')}</p>
-        ) : multipleJobs ? (
-          <div className="mt-6 space-y-8">
-            {gallery.map((job) => (
-              <section key={job.id}>
-                <h3 className="mb-3 font-semibold text-slate-800">
-                  {job.name}
-                  <span className="ml-2 text-sm font-normal text-slate-500">{t(`public.services.${job.workType}`)}</span>
-                </h3>
-                <PhotoGrid
-                  photos={job.photos.map((p) => ({ ...p, jobName: job.name }))}
-                  onOpen={(id) => setLightbox(photos.findIndex((p) => p.id === id))}
-                />
-              </section>
-            ))}
-          </div>
-        ) : (
-          <div className="mt-6">
-            <PhotoGrid photos={visiblePhotos} onOpen={(id) => setLightbox(photos.findIndex((p) => p.id === id))} />
-            {!showAll && photos.length > INITIAL_PHOTOS && (
-              <div className="mt-6 text-center">
-                <button type="button" className="btn-secondary" onClick={() => setShowAll(true)}>
-                  {t('public.showMore', { count: photos.length - INITIAL_PHOTOS })}
-                </button>
-              </div>
-            )}
-          </div>
-        )}
+        <PortfolioSection slug={slug} companyName={company.name} gallery={gallery} categories={categories} />
 
         {/* Contacto */}
         <ContactSection company={company} whatsapp={whatsapp} />
@@ -248,106 +211,6 @@ export default function PublicCompanyPage() {
         </a>
       )}
 
-      {lightbox !== null && photos[lightbox] && (
-        <Lightbox photos={photos} index={lightbox} onChange={setLightbox} onClose={() => setLightbox(null)} />
-      )}
-    </div>
-  )
-}
-
-function PhotoGrid({ photos, onOpen }: { photos: Photo[]; onOpen: (id: number) => void }) {
-  const { t } = useTranslation()
-  return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
-      {photos.map((p, i) => (
-        <button
-          key={p.id}
-          type="button"
-          aria-label={p.caption ?? t('public.photo', { n: i + 1, total: photos.length })}
-          onClick={() => onOpen(p.id)}
-          className="group overflow-hidden rounded-lg bg-slate-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/40"
-        >
-          <img
-            src={p.url}
-            alt={p.caption ?? p.jobName}
-            loading="lazy"
-            className="aspect-square w-full object-cover transition duration-300 group-hover:scale-105"
-          />
-        </button>
-      ))}
-    </div>
-  )
-}
-
-function Lightbox({
-  photos,
-  index,
-  onChange,
-  onClose,
-}: {
-  photos: Photo[]
-  index: number
-  onChange: (i: number) => void
-  onClose: () => void
-}) {
-  const { t } = useTranslation()
-  const total = photos.length
-  const go = useCallback((delta: number) => onChange((index + delta + total) % total), [index, total, onChange])
-  const [touchX, setTouchX] = useState<number | null>(null)
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-      if (e.key === 'ArrowRight') go(1)
-      if (e.key === 'ArrowLeft') go(-1)
-    }
-    window.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-    }
-  }, [go, onClose])
-
-  const photo = photos[index]
-  const btn = 'absolute top-1/2 -translate-y-1/2 rounded-full bg-white/15 p-3 text-2xl text-white hover:bg-white/30'
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={t('public.photo', { n: index + 1, total })}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
-      onClick={onClose}
-      onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
-      onTouchEnd={(e) => {
-        if (touchX === null) return
-        const dx = e.changedTouches[0].clientX - touchX
-        if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1)
-        setTouchX(null)
-      }}
-    >
-      <img
-        src={photo.url}
-        alt={photo.caption ?? photo.jobName}
-        className="max-h-[88vh] max-w-[94vw] rounded object-contain"
-        onClick={(e) => e.stopPropagation()}
-      />
-      <button type="button" aria-label={t('common.close')} onClick={onClose} className="absolute right-4 top-4 rounded-full bg-white/15 px-3 py-1.5 text-xl text-white hover:bg-white/30">
-        ✕
-      </button>
-      {total > 1 && (
-        <>
-          <button type="button" aria-label={t('public.prev')} className={`${btn} left-3`} onClick={(e) => (e.stopPropagation(), go(-1))}>
-            ‹
-          </button>
-          <button type="button" aria-label={t('public.next')} className={`${btn} right-3`} onClick={(e) => (e.stopPropagation(), go(1))}>
-            ›
-          </button>
-        </>
-      )}
-      <p className="absolute bottom-4 left-1/2 -translate-x-1/2 text-sm text-white/80">
-        {t('public.photo', { n: index + 1, total })}
-      </p>
     </div>
   )
 }

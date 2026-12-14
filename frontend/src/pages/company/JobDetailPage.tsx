@@ -86,7 +86,7 @@ export default function JobDetailPage() {
   }
 
   async function deleteJob() {
-    if (!job || !confirm(t('jobs.confirmDelete', { name: job.name }))) return
+    if (!job || !confirm(t('jobs.confirmDeleteWithPhotos', { name: job.name, count: job.photos?.length ?? 0 }))) return
     try {
       await api(`/jobs/${job.id}`, { method: 'DELETE' })
       navigate('/jobs')

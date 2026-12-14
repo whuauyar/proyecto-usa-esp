@@ -42,6 +42,7 @@ export const updateCustomerValidator = vine.withMetaData<Meta>().create({
 
 // ---------- Obras ----------
 const jobFields = {
+  categoryId: ownedBy('portfolio_categories').nullable().optional(),
   address: text(300),
   workType: vine.enum(WORK_TYPES).optional(),
   status: vine.enum(JOB_STATUSES).optional(),
@@ -64,6 +65,7 @@ export const jobPhotoValidator = vine.create({
 })
 export const updateJobPhotoValidator = vine.withMetaData<Meta>().create({
   jobId: ownedBy('jobs').optional(),
+  categoryId: ownedBy('portfolio_categories').nullable().optional(),
   caption: text(300),
   isPublic: vine.boolean().optional(),
   position: vine.number().withoutDecimals().min(0).optional(),

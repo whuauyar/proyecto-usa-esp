@@ -20,6 +20,7 @@ export default class CompanyTransformer extends BaseTransformer<Company> {
       'industry',
       'defaultLocale',
       'notificationEmail',
+      'autoApproveRatings',
       'isActive',
       'createdAt',
       'updatedAt',

@@ -33,10 +33,12 @@ export class AuthAccessTokenSchema extends BaseModel {
 }
 
 export class CompanySchema extends BaseModel {
-  static $columns = ['address', 'createdAt', 'defaultLocale', 'email', 'id', 'industry', 'insuranceInfo', 'isActive', 'legalName', 'licenseInfo', 'logoPath', 'name', 'notificationEmail', 'phone', 'primaryColor', 'secondaryColor', 'slug', 'updatedAt', 'whatsappNumber'] as const
+  static $columns = ['address', 'autoApproveRatings', 'createdAt', 'defaultLocale', 'email', 'id', 'industry', 'insuranceInfo', 'isActive', 'legalName', 'licenseInfo', 'logoPath', 'name', 'notificationEmail', 'phone', 'primaryColor', 'secondaryColor', 'slug', 'updatedAt', 'whatsappNumber'] as const
   $columns = CompanySchema.$columns
   @column()
   declare address: string | null
+  @column()
+  declare autoApproveRatings: boolean
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column()
@@ -283,10 +285,12 @@ export class InvoiceSchema extends BaseModel {
 }
 
 export class JobPhotoSchema extends BaseModel {
-  static $columns = ['caption', 'companyId', 'createdAt', 'id', 'isPublic', 'jobId', 'path', 'position', 'sourceName', 'updatedAt'] as const
+  static $columns = ['caption', 'categoryId', 'companyId', 'createdAt', 'id', 'isPublic', 'jobId', 'path', 'position', 'sourceName', 'updatedAt'] as const
   $columns = JobPhotoSchema.$columns
   @column()
   declare caption: string | null
+  @column()
+  declare categoryId: number | null
   @column()
   declare companyId: number
   @column.dateTime({ autoCreate: true })
@@ -308,10 +312,12 @@ export class JobPhotoSchema extends BaseModel {
 }
 
 export class JobSchema extends BaseModel {
-  static $columns = ['address', 'companyId', 'createdAt', 'customerId', 'description', 'id', 'name', 'status', 'updatedAt', 'workType'] as const
+  static $columns = ['address', 'categoryId', 'companyId', 'createdAt', 'customerId', 'description', 'id', 'name', 'status', 'updatedAt', 'workType'] as const
   $columns = JobSchema.$columns
   @column()
   declare address: string | null
+  @column()
+  declare categoryId: number | null
   @column()
   declare companyId: number
   @column.dateTime({ autoCreate: true })
@@ -332,6 +338,29 @@ export class JobSchema extends BaseModel {
   declare workType: string
 }
 
+export class PortfolioCategorySchema extends BaseModel {
+  static $columns = ['companyId', 'createdAt', 'id', 'isActive', 'nameEn', 'nameEs', 'position', 'slug', 'updatedAt'] as const
+  $columns = PortfolioCategorySchema.$columns
+  @column()
+  declare companyId: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare isActive: boolean
+  @column()
+  declare nameEn: string
+  @column()
+  declare nameEs: string
+  @column()
+  declare position: number
+  @column()
+  declare slug: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class RateLimitSchema extends BaseModel {
   static $columns = ['expire', 'key', 'points'] as const
   $columns = RateLimitSchema.$columns
@@ -341,6 +370,35 @@ export class RateLimitSchema extends BaseModel {
   declare key: string
   @column()
   declare points: number
+}
+
+export class RatingSchema extends BaseModel {
+  static $columns = ['authorName', 'comment', 'companyId', 'createdAt', 'id', 'ipHash', 'jobId', 'moderationReason', 'stars', 'status', 'updatedAt', 'userAgentHash'] as const
+  $columns = RatingSchema.$columns
+  @column()
+  declare authorName: string | null
+  @column()
+  declare comment: string | null
+  @column()
+  declare companyId: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare ipHash: string
+  @column()
+  declare jobId: number
+  @column()
+  declare moderationReason: string | null
+  @column()
+  declare stars: number
+  @column()
+  declare status: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare userAgentHash: string | null
 }
 
 export class UserSchema extends BaseModel {

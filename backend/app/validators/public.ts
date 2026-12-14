@@ -26,5 +26,6 @@ export const contactStatusValidator = vine.create({
 })
 
 export const companySettingsValidator = vine.create({
-  notificationEmail: vine.string().trim().email().maxLength(254).nullable(),
+  notificationEmail: vine.string().trim().email().maxLength(254).nullable().optional(),
+  autoApproveRatings: vine.boolean().optional(),
 })

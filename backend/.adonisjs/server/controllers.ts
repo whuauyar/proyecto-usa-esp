@@ -18,6 +18,8 @@ export const controllers = {
   Invoices: () => import('#controllers/invoices_controller'),
   Jobs: () => import('#controllers/jobs_controller'),
   Logos: () => import('#controllers/logos_controller'),
+  Portfolio: () => import('#controllers/portfolio_controller'),
   Public: () => import('#controllers/public_controller'),
+  Ratings: () => import('#controllers/ratings_controller'),
   Summary: () => import('#controllers/summary_controller'),
 }

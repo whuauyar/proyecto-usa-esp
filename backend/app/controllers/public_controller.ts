@@ -8,9 +8,14 @@ import Company from '#models/company'
 import Job from '#models/job'
 import JobPhoto from '#models/job_photo'
 import ContactRequest from '#models/contact_request'
+import PortfolioCategory from '#models/portfolio_category'
+import Rating from '#models/rating'
+import db from '@adonisjs/lucid/services/db'
+import AppError from '#exceptions/app_error'
 import NewContactNotification from '#mails/new_contact_notification'
 import { publicContactValidator } from '#validators/public'
-import { contactLimiter } from '#start/limiter'
+import { publicRatingValidator } from '#validators/portfolio'
+import { contactLimiter, ratingLimiter } from '#start/limiter'
 import { requestLocale, t } from '#i18n/index'
 
 /**
@@ -39,31 +44,133 @@ export function publicCompanyJson(c: Company) {
   }
 }
 
+/** Hash con la APP_KEY: no se guarda la IP ni el navegador en claro */
+function hashValue(value: string) {
+  return createHash('sha256').update(`${env.get('APP_KEY').release()}:${value}`).digest('hex')
+}
+
+/** Promedio y número de calificaciones APROBADAS por obra */
+async function ratingSummaries(companyId: number, jobIds: number[]) {
+  const map = new Map<number, { average: number; count: number }>()
+  if (jobIds.length === 0) return map
+  const rows = await db
+    .from('ratings')
+    .where('company_id', companyId)
+    .where('status', 'approved')
+    .whereIn('job_id', jobIds)
+    .groupBy('job_id')
+    .select('job_id')
+    .avg('stars as average')
+    .count('* as count')
+  for (const r of rows) {
+    map.set(Number(r.job_id), {
+      average: Math.round(Number(r.average) * 10) / 10,
+      count: Number(r.count),
+    })
+  }
+  return map
+}
+
 export default class PublicController {
   /** GET /public/companies/:slug */
   async company({ params }: HttpContext) {
     return { data: publicCompanyJson(await activeCompany(params.slug)) }
   }
 
-  /** GET /public/companies/:slug/photos → fotos públicas agrupadas por obra */
+  /**
+   * GET /public/companies/:slug/photos → fotos públicas agrupadas por obra,
+   * con la categoría efectiva de cada foto, las categorías activas y las
+   * calificaciones aprobadas de cada obra.
+   */
   async photos({ params }: HttpContext) {
     const company = await activeCompany(params.slug)
-    const jobs = await Job.query()
-      .where('company_id', company.id)
-      .whereHas('photos', (q) => q.where('is_public', true))
-      .preload('photos', (q) => q.where('is_public', true))
-      .orderBy('updated_at', 'desc')
+    const [jobs, categories] = await Promise.all([
+      Job.query()
+        .where('company_id', company.id)
+        .whereHas('photos', (q) => q.where('is_public', true))
+        .preload('photos', (q) => q.where('is_public', true).orderBy('position').orderBy('id'))
+        .orderBy('updated_at', 'desc'),
+      PortfolioCategory.query()
+        .where('company_id', company.id)
+        .where('is_active', true)
+        .orderBy('position')
+        .orderBy('id'),
+    ])
+    const active = new Set(categories.map((c) => c.id))
+    const ratings = await ratingSummaries(
+      company.id,
+      jobs.map((j) => j.id)
+    )
     return {
       data: jobs.map((job) => ({
         id: job.id,
         name: job.name,
         workType: job.workType,
-        photos: job.photos.map((p) => ({ id: p.id, url: p.publicUrl, caption: p.caption })),
+        categoryId: job.categoryId && active.has(job.categoryId) ? job.categoryId : null,
+        rating: ratings.get(job.id) ?? { average: 0, count: 0 },
+        photos: job.photos.map((p) => {
+          const categoryId = p.categoryId ?? job.categoryId
+          return {
+            id: p.id,
+            url: p.publicUrl,
+            caption: p.caption,
+            categoryId: categoryId && active.has(categoryId) ? categoryId : null,
+          }
+        }),
       })),
+      categories: categories.map((c) => ({ id: c.id, slug: c.slug, nameEs: c.nameEs, nameEn: c.nameEn })),
     }
   }
 
-  /** GET /public/photos/:id → archivo, solo si la foto es pública y la empresa está activa */
+  /**
+   * POST /public/companies/:slug/jobs/:jobId/ratings
+   * Una calificación por obra y visitante; queda pendiente de moderación salvo
+   * que la empresa tenga activada la aprobación automática.
+   */
+  async rate(ctx: HttpContext) {
+    const { request, response, params } = ctx
+    const company = await activeCompany(params.slug)
+    // Solo se pueden calificar obras visibles en la página pública
+    const job = await Job.query()
+      .where('company_id', company.id)
+      .where('id', params.jobId)
+      .whereHas('photos', (q) => q.where('is_public', true))
+      .firstOrFail()
+    const { website, ...data } = await request.validateUsing(publicRatingValidator)
+    const locale = requestLocale(ctx)
+
+    await ratingLimiter().consume(`rating:${request.ip()}`)
+
+    const status = company.autoApproveRatings ? 'approved' : 'pending'
+    const message = t(locale, status === 'approved' ? 'RATING_PUBLISHED' : 'RATING_RECEIVED')
+    if (website && website.trim() !== '') {
+      return response.status(201).send({ message, status })
+    }
+
+    const ipHash = hashValue(request.ip())
+    if (await Rating.query().where('job_id', job.id).where('ip_hash', ipHash).first()) {
+      throw new AppError('E_ALREADY_RATED', 409)
+    }
+    try {
+      await Rating.create({
+        companyId: company.id,
+        jobId: job.id,
+        stars: data.stars,
+        comment: data.comment || null,
+        authorName: data.authorName || null,
+        ipHash,
+        userAgentHash: request.header('user-agent') ? hashValue(request.header('user-agent')!) : null,
+        status,
+      })
+    } catch (error: any) {
+      // Carrera entre dos envíos simultáneos: lo frena el índice único
+      if (error?.code === '23505') throw new AppError('E_ALREADY_RATED', 409)
+      throw error
+    }
+    return response.status(201).send({ message, status })
+  }
+
+  /** GET /public/photos//:id → archivo, solo si la foto es pública y la empresa está activa */
   async photoFile({ params, response }: HttpContext) {
     const photo = await JobPhoto.query()
       .where('id', params.id)
@@ -103,9 +210,7 @@ export default class PublicController {
       message: data.message,
       interest: data.interest ?? null,
       locale,
-      ipHash: createHash('sha256')
-        .update(`${env.get('APP_KEY').release()}:${request.ip()}`)
-        .digest('hex'),
+      ipHash: hashValue(request.ip()),
       status: 'new',
     })
 

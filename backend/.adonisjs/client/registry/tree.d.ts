@@ -13,6 +13,7 @@ export interface ApiDefinition {
       company: typeof routes['public.public.company']
       photos: typeof routes['public.public.photos']
       contact: typeof routes['public.public.contact']
+      rate: typeof routes['public.public.rate']
       photoFile: typeof routes['public.public.photo_file']
     }
   }
@@ -97,5 +98,20 @@ export interface ApiDefinition {
   contacts: {
     index: typeof routes['contacts.index']
     status: typeof routes['contacts.status']
+  }
+  portfolio: {
+    categories: typeof routes['portfolio.categories']
+    storeCategory: typeof routes['portfolio.store_category']
+    reorder: typeof routes['portfolio.reorder']
+    updateCategory: typeof routes['portfolio.update_category']
+    destroyCategory: typeof routes['portfolio.destroy_category']
+    photos: typeof routes['portfolio.photos']
+    bulk: typeof routes['portfolio.bulk']
+  }
+  ratings: {
+    index: typeof routes['ratings.index']
+    approve: typeof routes['ratings.approve']
+    hide: typeof routes['ratings.hide']
+    destroy: typeof routes['ratings.destroy']
   }
 }

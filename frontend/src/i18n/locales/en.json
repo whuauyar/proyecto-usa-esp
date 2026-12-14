@@ -112,7 +112,8 @@
     "E_INVOICE_LOCKED": "Only a draft invoice can be modified",
     "E_INVALID_STATUS_CHANGE": "That status change is not allowed",
     "E_IN_USE": "Cannot delete: it has related jobs or estimates",
-    "E_TOO_MANY_REQUESTS": "Too many submissions. Please try again later"
+    "E_TOO_MANY_REQUESTS": "Too many submissions. Please try again later",
+    "E_ALREADY_RATED": "You already rated this work. Thank you!"
   },
   "validation": {
     "required": "This field is required",
@@ -190,7 +191,9 @@
     "estimates": "Estimates",
     "invoices": "Invoices",
     "documentTexts": "Texts",
-    "contacts": "Contacts"
+    "contacts": "Contacts",
+    "portfolio": "Portfolio",
+    "ratings": "Ratings"
   },
   "status": {
     "estimate": {
@@ -225,7 +228,8 @@
     "count_one": "{{count}} document",
     "count_other": "{{count}} documents",
     "empty": "No documents yet",
-    "newContacts": "New contacts"
+    "newContacts": "New contacts",
+    "pendingRatings": "Ratings to review"
   },
   "customers": {
     "title": "Customers",
@@ -261,7 +265,8 @@
       "address": "Address / site",
       "workType": "Work type",
       "status": "Status",
-      "description": "Description"
+      "description": "Description",
+      "category": "Portfolio category"
     },
     "photos": {
       "title": "Photos",
@@ -278,7 +283,10 @@
       "moved": "Photo moved"
     },
     "estimates": "Job estimates",
-    "noCustomer": "No customer (internal job / portfolio)"
+    "noCustomer": "No customer (internal job / portfolio)",
+    "confirmDeleteWithPhotos_one": "Delete the job \"{{name}}\" and its photo? The file will be deleted and this cannot be undone.",
+    "confirmDeleteWithPhotos_other": "Delete the job \"{{name}}\" and its {{count}} photos? The files will be deleted and this cannot be undone.",
+    "confirmDeleteWithPhotos_zero": "Delete the job \"{{name}}\"? This cannot be undone."
   },
   "estimates": {
     "title": "Estimates",
@@ -431,6 +439,98 @@
     "call": "Call",
     "footer": "All rights reserved.",
     "notFound": "This page does not exist or is not available.",
-    "metaDescription": "{{name}}: {{industry}}. See our work and request a quote by WhatsApp or email."
+    "metaDescription": "{{name}}: {{industry}}. See our work and request a quote by WhatsApp or email.",
+    "portfolio": {
+      "filter": "Filter by category",
+      "all": "All",
+      "others": "Other work",
+      "allWork": "All our work",
+      "bookView": "Book",
+      "gridView": "Grid",
+      "book": "Work book",
+      "bookTitle": "Our work",
+      "chapter": "Chapter",
+      "chapters": "Chapters",
+      "indexHint": "Tap a chapter or turn the pages with the arrows.",
+      "photosCount_one": "{{count}} photo",
+      "photosCount_other": "{{count}} photos",
+      "page": "Page {{n}} of {{total}}",
+      "pages": "Pages {{from}}–{{to}} of {{total}}",
+      "prevPage": "Previous page",
+      "nextPage": "Next page",
+      "swipeHint": "Swipe to turn the page",
+      "endTitle": "Like what you see?",
+      "endText": "Tell us about your project and we will send you a quote.",
+      "noRatings": "No ratings yet",
+      "ratingAria": "{{average}} out of 5 stars, {{count}} ratings",
+      "rate": "Rate",
+      "rateWork": "Rate this work",
+      "rated": "Rated",
+      "rateTitle": "Rate this work",
+      "yourRating": "Your rating",
+      "starsN_one": "{{count}} star",
+      "starsN_other": "{{count}} stars",
+      "pickStars": "Pick 1 to 5 stars",
+      "comment": "Comment (optional)",
+      "authorName": "Your name (optional)",
+      "sendRating": "Send rating",
+      "moderated": "Ratings are moderated before they are published.",
+      "reducedMotion": "Reduced motion: pages change with a fade."
+    }
+  },
+  "portfolio": {
+    "title": "Public portfolio",
+    "subtitle": "Sort your work into categories: each one is a chapter of the book on your page.",
+    "categories": "Categories",
+    "categoriesHelp": "The order of this list is the chapter order. Hidden categories are not shown on the public page.",
+    "noCategories": "No categories yet.",
+    "nameEs": "Name in Spanish",
+    "nameEn": "Name in English",
+    "addCategory": "Add category",
+    "visible": "Visible",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "confirmDeleteCategory": "Delete the category \"{{name}}\"? Its photos will have no category (they are not deleted).",
+    "assignTitle": "Assign photos",
+    "assignHelp": "Select several photos and pick their category or job. A photo's own category wins over its job's (in italics: inherited from the job).",
+    "filterJob": "Filter by job",
+    "filterCategory": "Filter by category",
+    "allJobs": "All jobs",
+    "allCategories": "All categories",
+    "uncategorized": "No category",
+    "selectAll": "Select all ({{count}})",
+    "clearSelection": "Clear selection",
+    "selected_one": "{{count}} photo selected",
+    "selected_other": "{{count}} photos selected",
+    "toCategory": "Put in category…",
+    "removeCategory": "— Remove category (use the job's)",
+    "toJob": "Move to job…",
+    "apply": "Apply",
+    "move": "Move",
+    "makePublic": "Show on the page",
+    "makePrivate": "Hide from the page",
+    "updated_one": "{{count}} photo updated",
+    "updated_other": "{{count}} photos updated",
+    "shiftHint": "Tip: Shift + click selects a range. 🔒 = hidden from the public page.",
+    "noPhotos": "No photos match this filter."
+  },
+  "ratings": {
+    "title": "Ratings",
+    "subtitle": "Stars visitors gave your work. Only approved ones show on your page.",
+    "autoApprove": "Publish ratings without reviewing them",
+    "autoApproveHelp": "When off (recommended), each rating waits for your approval before it counts in the average.",
+    "status": {
+      "pending": "To review",
+      "approved": "Approved",
+      "hidden": "Hidden"
+    },
+    "empty": "No ratings here.",
+    "anonymous": "Anonymous",
+    "noComment": "No comment",
+    "approve": "Approve",
+    "hide": "Hide",
+    "reason": "Reason",
+    "reasonPlaceholder": "Reason for hiding it (required)",
+    "confirmDelete": "Delete this rating? This cannot be undone."
   }
 }

@@ -2,6 +2,7 @@ import { BaseSeeder } from '@adonisjs/lucid/seeders'
 import env from '#start/env'
 import Company from '#models/company'
 import User from '#models/user'
+import PortfolioCategory from '#models/portfolio_category'
 import CompanyDocumentText from '#models/company_document_text'
 
 /**
@@ -110,6 +111,20 @@ export default class extends BaseSeeder {
           { content }
         )
       }
+    }
+
+    // Categorías del portafolio de BBB (solo se crean si faltan)
+    const categories = [
+      { slug: 'interior', nameEs: 'Interior', nameEn: 'Interior' },
+      { slug: 'exterior', nameEs: 'Exterior', nameEn: 'Exterior' },
+      { slug: 'reparaciones', nameEs: 'Reparaciones', nameEn: 'Repairs' },
+      { slug: 'puertas-y-molduras', nameEs: 'Puertas y molduras', nameEn: 'Doors & trim' },
+    ]
+    for (const [position, cat] of categories.entries()) {
+      await PortfolioCategory.firstOrCreate(
+        { companyId: bbb.id, slug: cat.slug },
+        { nameEs: cat.nameEs, nameEn: cat.nameEn, position, isActive: true }
+      )
     }
   }
 }

@@ -112,7 +112,8 @@
     "E_INVOICE_LOCKED": "Solo se puede modificar un invoice en borrador",
     "E_INVALID_STATUS_CHANGE": "Ese cambio de estado no está permitido",
     "E_IN_USE": "No se puede eliminar: tiene obras o presupuestos asociados",
-    "E_TOO_MANY_REQUESTS": "Demasiados envíos. Inténtalo de nuevo más tarde"
+    "E_TOO_MANY_REQUESTS": "Demasiados envíos. Inténtalo de nuevo más tarde",
+    "E_ALREADY_RATED": "Ya calificaste este trabajo. ¡Gracias!"
   },
   "validation": {
     "required": "Este campo es obligatorio",
@@ -190,7 +191,9 @@
     "estimates": "Presupuestos",
     "invoices": "Invoices",
     "documentTexts": "Textos",
-    "contacts": "Contactos"
+    "contacts": "Contactos",
+    "portfolio": "Portafolio",
+    "ratings": "Calificaciones"
   },
   "status": {
     "estimate": {
@@ -225,7 +228,8 @@
     "count_one": "{{count}} documento",
     "count_other": "{{count}} documentos",
     "empty": "Sin documentos todavía",
-    "newContacts": "Contactos nuevos"
+    "newContacts": "Contactos nuevos",
+    "pendingRatings": "Calificaciones por revisar"
   },
   "customers": {
     "title": "Clientes",
@@ -261,7 +265,8 @@
       "address": "Dirección / sitio",
       "workType": "Tipo de trabajo",
       "status": "Estado",
-      "description": "Descripción"
+      "description": "Descripción",
+      "category": "Categoría del portafolio"
     },
     "photos": {
       "title": "Fotos",
@@ -278,7 +283,10 @@
       "moved": "Foto movida"
     },
     "estimates": "Presupuestos de la obra",
-    "noCustomer": "Sin cliente (obra interna / portafolio)"
+    "noCustomer": "Sin cliente (obra interna / portafolio)",
+    "confirmDeleteWithPhotos_one": "¿Eliminar la obra \"{{name}}\" y su foto? Se borrará el archivo y no se puede deshacer.",
+    "confirmDeleteWithPhotos_other": "¿Eliminar la obra \"{{name}}\" y sus {{count}} fotos? Se borrarán los archivos y no se puede deshacer.",
+    "confirmDeleteWithPhotos_zero": "¿Eliminar la obra \"{{name}}\"? No se puede deshacer."
   },
   "estimates": {
     "title": "Presupuestos",
@@ -431,6 +439,98 @@
     "call": "Llamar",
     "footer": "Todos los derechos reservados.",
     "notFound": "Esta página no existe o no está disponible.",
-    "metaDescription": "{{name}}: {{industry}}. Mira nuestros trabajos y pide tu cotización por WhatsApp o correo."
+    "metaDescription": "{{name}}: {{industry}}. Mira nuestros trabajos y pide tu cotización por WhatsApp o correo.",
+    "portfolio": {
+      "filter": "Filtrar por categoría",
+      "all": "Todos",
+      "others": "Otros trabajos",
+      "allWork": "Todos los trabajos",
+      "bookView": "Cuaderno",
+      "gridView": "Cuadrícula",
+      "book": "Cuaderno de trabajos",
+      "bookTitle": "Nuestros trabajos",
+      "chapter": "Capítulo",
+      "chapters": "Capítulos",
+      "indexHint": "Toca un capítulo o pasa las páginas con las flechas.",
+      "photosCount_one": "{{count}} foto",
+      "photosCount_other": "{{count}} fotos",
+      "page": "Página {{n}} de {{total}}",
+      "pages": "Páginas {{from}}–{{to}} de {{total}}",
+      "prevPage": "Página anterior",
+      "nextPage": "Página siguiente",
+      "swipeHint": "Desliza para pasar la página",
+      "endTitle": "¿Te gustó lo que viste?",
+      "endText": "Cuéntanos tu proyecto y te enviamos una cotización.",
+      "noRatings": "Sin calificaciones aún",
+      "ratingAria": "{{average}} de 5 estrellas, {{count}} calificaciones",
+      "rate": "Calificar",
+      "rateWork": "Calificar este trabajo",
+      "rated": "Ya calificaste",
+      "rateTitle": "Califica este trabajo",
+      "yourRating": "Tu calificación",
+      "starsN_one": "{{count}} estrella",
+      "starsN_other": "{{count}} estrellas",
+      "pickStars": "Elige de 1 a 5 estrellas",
+      "comment": "Comentario (opcional)",
+      "authorName": "Tu nombre (opcional)",
+      "sendRating": "Enviar calificación",
+      "moderated": "Las calificaciones se moderan antes de publicarse.",
+      "reducedMotion": "Animaciones reducidas: las páginas cambian con un fundido."
+    }
+  },
+  "portfolio": {
+    "title": "Portafolio público",
+    "subtitle": "Ordena tus trabajos en categorías: cada una es un capítulo del cuaderno de tu página.",
+    "categories": "Categorías",
+    "categoriesHelp": "El orden de esta lista es el orden de los capítulos. Las ocultas no se muestran en la página pública.",
+    "noCategories": "Aún no hay categorías.",
+    "nameEs": "Nombre en español",
+    "nameEn": "Nombre en inglés",
+    "addCategory": "Agregar categoría",
+    "visible": "Visible",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "confirmDeleteCategory": "¿Eliminar la categoría \"{{name}}\"? Sus fotos quedarán sin categoría (no se borran).",
+    "assignTitle": "Asignar fotos",
+    "assignHelp": "Selecciona varias fotos y elige su categoría u obra. La categoría de la foto manda sobre la de su obra (en cursiva: la heredada de la obra).",
+    "filterJob": "Filtrar por obra",
+    "filterCategory": "Filtrar por categoría",
+    "allJobs": "Todas las obras",
+    "allCategories": "Todas las categorías",
+    "uncategorized": "Sin categoría",
+    "selectAll": "Seleccionar todas ({{count}})",
+    "clearSelection": "Quitar selección",
+    "selected_one": "{{count}} foto seleccionada",
+    "selected_other": "{{count}} fotos seleccionadas",
+    "toCategory": "Poner en categoría…",
+    "removeCategory": "— Quitar categoría (usa la de la obra)",
+    "toJob": "Mover a la obra…",
+    "apply": "Aplicar",
+    "move": "Mover",
+    "makePublic": "Mostrar en la página",
+    "makePrivate": "Ocultar de la página",
+    "updated_one": "Se actualizó {{count}} foto",
+    "updated_other": "Se actualizaron {{count}} fotos",
+    "shiftHint": "Consejo: con Mayús + clic seleccionas un rango. 🔒 = foto oculta de la página pública.",
+    "noPhotos": "No hay fotos con este filtro."
+  },
+  "ratings": {
+    "title": "Calificaciones",
+    "subtitle": "Estrellas que los visitantes dieron a tus trabajos. Solo las aprobadas se ven en tu página.",
+    "autoApprove": "Publicar las calificaciones sin revisarlas",
+    "autoApproveHelp": "Si lo desactivas (recomendado), cada calificación espera tu aprobación antes de contar en el promedio.",
+    "status": {
+      "pending": "Por revisar",
+      "approved": "Aprobada",
+      "hidden": "Oculta"
+    },
+    "empty": "No hay calificaciones aquí.",
+    "anonymous": "Anónimo",
+    "noComment": "Sin comentario",
+    "approve": "Aprobar",
+    "hide": "Ocultar",
+    "reason": "Motivo",
+    "reasonPlaceholder": "Motivo para ocultarla (obligatorio)",
+    "confirmDelete": "¿Eliminar esta calificación? No se puede deshacer."
   }
 }

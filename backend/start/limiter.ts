@@ -11,3 +11,6 @@ import limiter from '@adonisjs/limiter/services/main'
  * consume() lanza E_TOO_MANY_REQUESTS (429) al superar el límite.
  */
 export const contactLimiter = () => limiter.use({ requests: 5, duration: '1 hour' })
+
+/** Calificaciones públicas: 3 por día por IP */
+export const ratingLimiter = () => limiter.use({ requests: 3, duration: '1 day' })

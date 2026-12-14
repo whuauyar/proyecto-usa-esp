@@ -73,6 +73,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/public_controller').default['contact']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'public.public.rate': {
+    methods: ["POST"]
+    pattern: '/public/companies/:slug/jobs/:jobId/ratings'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/portfolio').publicRatingValidator)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { slug: ParamValue; jobId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/portfolio').publicRatingValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/public_controller').default['rate']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/public_controller').default['rate']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/public_controller').default['rate']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'public.public.photo_file': {
     methods: ["GET","HEAD"]
     pattern: '/public/photos/:id'
@@ -760,6 +773,149 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/contacts_controller').default['status']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/contacts_controller').default['status']>>> | { status: 422; response: { errors: SimpleError[] } }
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contacts_controller').default['status']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'portfolio.categories': {
+    methods: ["GET","HEAD"]
+    pattern: '/portfolio/categories'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['categories']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['categories']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['categories']>>>
+    }
+  }
+  'portfolio.store_category': {
+    methods: ["POST"]
+    pattern: '/portfolio/categories'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/portfolio').createCategoryValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/portfolio').createCategoryValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['storeCategory']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['storeCategory']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['storeCategory']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'portfolio.reorder': {
+    methods: ["POST"]
+    pattern: '/portfolio/categories/reorder'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/portfolio').reorderCategoriesValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/portfolio').reorderCategoriesValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['reorder']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['reorder']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['reorder']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'portfolio.update_category': {
+    methods: ["PATCH"]
+    pattern: '/portfolio/categories/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/portfolio').updateCategoryValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/portfolio').updateCategoryValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['updateCategory']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['updateCategory']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['updateCategory']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'portfolio.destroy_category': {
+    methods: ["DELETE"]
+    pattern: '/portfolio/categories/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['destroyCategory']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['destroyCategory']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['destroyCategory']>>>
+    }
+  }
+  'portfolio.photos': {
+    methods: ["GET","HEAD"]
+    pattern: '/portfolio/photos'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['photos']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['photos']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['photos']>>>
+    }
+  }
+  'portfolio.bulk': {
+    methods: ["POST"]
+    pattern: '/portfolio/photos/bulk'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/portfolio').bulkPhotosValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/portfolio').bulkPhotosValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['bulk']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['bulk']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['bulk']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'ratings.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/ratings'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/ratings_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/ratings_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/ratings_controller').default['index']>>>
+    }
+  }
+  'ratings.approve': {
+    methods: ["POST"]
+    pattern: '/ratings/:id/approve'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/ratings_controller').default['approve']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/ratings_controller').default['approve']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/ratings_controller').default['approve']>>>
+    }
+  }
+  'ratings.hide': {
+    methods: ["POST"]
+    pattern: '/ratings/:id/hide'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/portfolio').hideRatingValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/portfolio').hideRatingValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/ratings_controller').default['hide']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/ratings_controller').default['hide']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/ratings_controller').default['hide']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'ratings.destroy': {
+    methods: ["DELETE"]
+    pattern: '/ratings/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/ratings_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/ratings_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/ratings_controller').default['destroy']>>>
     }
   }
 }

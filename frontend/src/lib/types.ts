@@ -30,6 +30,7 @@ export interface Company {
   defaultLocale: Locale
   isActive: boolean
   notificationEmail?: string | null
+  autoApproveRatings?: boolean
 }
 
 export interface ApiErrorItem {
@@ -60,6 +61,7 @@ export interface JobPhoto {
   caption: string | null
   isPublic: boolean
   position: number
+  categoryId: number | null
 }
 
 export interface Job {
@@ -69,6 +71,7 @@ export interface Job {
   name: string
   address: string | null
   workType: WorkType
+  categoryId: number | null
   status: JobStatus
   description: string | null
   photos?: JobPhoto[]
@@ -122,6 +125,7 @@ export interface Invoice extends DocBase {
 
 export interface Summary {
   newContacts: number
+  pendingRatings: number
   customers: number
   jobs: number
   estimates: Partial<Record<EstimateStatus, { count: number; total: number }>>
@@ -158,9 +162,47 @@ export interface PublicCompany {
   defaultLocale: Locale
 }
 
+export interface RatingSummary {
+  average: number
+  count: number
+}
+
 export interface PublicJobGallery {
   id: number
   name: string
   workType: WorkType
-  photos: { id: number; url: string; caption: string | null }[]
+  categoryId: number | null
+  rating: RatingSummary
+  photos: { id: number; url: string; caption: string | null; categoryId: number | null }[]
+}
+
+export interface PublicCategory {
+  id: number
+  slug: string
+  nameEs: string
+  nameEn: string
+}
+
+export interface PublicGalleryResponse {
+  data: PublicJobGallery[]
+  categories: PublicCategory[]
+}
+
+export interface PortfolioCategory extends PublicCategory {
+  position: number
+  isActive: boolean
+}
+
+export type RatingStatus = 'pending' | 'approved' | 'hidden'
+
+export interface Rating {
+  id: number
+  jobId: number
+  job?: { id: number; name: string }
+  stars: number
+  comment: string | null
+  authorName: string | null
+  status: RatingStatus
+  moderationReason: string | null
+  createdAt: string
 }

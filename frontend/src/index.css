@@ -42,3 +42,44 @@ body {
 @utility card {
   @apply rounded-xl border border-slate-200 bg-white shadow-sm;
 }
+
+/* ---------- Cuaderno de trabajos (página pública) ---------- */
+@keyframes leaf-next {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(-180deg); }
+}
+@keyframes leaf-prev {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(180deg); }
+}
+@keyframes leaf-in {
+  from { transform: rotateY(-180deg); }
+  to { transform: rotateY(0deg); }
+}
+@keyframes leaf-shade {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.book-leaf {
+  transform-style: preserve-3d;
+  animation-duration: 650ms;
+  animation-timing-function: cubic-bezier(0.45, 0.05, 0.25, 1);
+  animation-fill-mode: forwards;
+}
+.book-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.animate-fade-in {
+  animation: fade-in 350ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-leaf,
+  .animate-fade-in {
+    animation-duration: 1ms !important;
+  }
+}
