@@ -24,6 +24,7 @@ async function seed() {
     slug: 'acme',
     primaryColor: '#1F5C99',
     notificationEmail: 'leads@acme.test',
+    defaultLocale: 'es', // el aviso por correo se comprueba en español
   })
   const b = await Company.create({ name: 'Blue', slug: 'blue', primaryColor: '#1F5C99' })
   await User.create({ ...ADMIN_A, fullName: 'A', role: 'company_admin', companyId: a.id })

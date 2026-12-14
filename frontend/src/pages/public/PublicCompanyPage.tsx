@@ -9,6 +9,7 @@ import HeroSection from './HeroSection'
 import type { PublicHero } from '../../lib/types'
 import { waLink } from '../../lib/whatsapp'
 import LanguageSwitcher from '../../components/LanguageSwitcher'
+import { savedLanguage } from '../../i18n'
 import CompanyLogo from '../../components/CompanyLogo'
 import WhatsAppIcon from '../../components/WhatsAppIcon'
 import ChatWidget from './ChatWidget'
@@ -46,9 +47,10 @@ export default function PublicCompanyPage() {
         setCompany(c)
         setGallery(g.data)
         setCategories(g.categories)
-        // Idioma de la empresa, salvo que el visitante ya haya elegido uno
-        if (!localStorage.getItem('lang') && i18n.resolvedLanguage !== c.defaultLocale) {
-          i18n.changeLanguage(c.defaultLocale)
+        // Idioma de la empresa (inglés si no tiene), salvo que el visitante ya haya elegido uno
+        const companyLang = c.defaultLocale === 'es' ? 'es' : 'en'
+        if (!savedLanguage() && i18n.resolvedLanguage !== companyLang) {
+          i18n.changeLanguage(companyLang)
         }
       })
       .catch(() => !cancelled && setNotFound(true))

@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { LANGUAGES } from '../i18n'
+import { LANGUAGES, chooseLanguage } from '../i18n'
 
 export default function LanguageSwitcher({ className = '' }: { className?: string }) {
   const { t, i18n } = useTranslation()
-  const current = i18n.resolvedLanguage ?? 'es'
+  const current = i18n.resolvedLanguage ?? 'en'
 
   return (
     <div
@@ -17,7 +17,7 @@ export default function LanguageSwitcher({ className = '' }: { className?: strin
           type="button"
           title={t(`language.${lng}`)}
           aria-pressed={current === lng}
-          onClick={() => i18n.changeLanguage(lng)}
+          onClick={() => chooseLanguage(lng)}
           className={`px-3 py-1.5 uppercase transition ${
             current === lng ? 'bg-brand text-white' : 'text-slate-600 hover:bg-slate-100'
           }`}

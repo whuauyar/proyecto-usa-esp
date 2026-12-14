@@ -13,11 +13,11 @@ type FormState = {
   isActive: boolean
 }
 
-const empty = (company: Company): FormState => ({
+const empty = (): FormState => ({
   fullName: '',
   email: '',
   password: '',
-  locale: company.defaultLocale,
+  locale: 'en',
   isActive: true,
 })
 
@@ -29,7 +29,7 @@ export default function CompanyUsers({ company }: { company: Company }) {
   const [users, setUsers] = useState<User[]>([])
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState<User | 'new' | null>(null)
-  const [form, setForm] = useState<FormState>(() => empty(company))
+  const [form, setForm] = useState<FormState>(() => empty())
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<unknown>(null)
 
@@ -51,7 +51,7 @@ export default function CompanyUsers({ company }: { company: Company }) {
   }, [load])
 
   function startNew() {
-    setForm(empty(company))
+    setForm(empty())
     setError(null)
     setEditing('new')
   }
@@ -153,8 +153,8 @@ export default function CompanyUsers({ company }: { company: Company }) {
                 value={form.locale}
                 onChange={(e) => set('locale', e.target.value as 'es' | 'en')}
               >
-                <option value="es">{t('language.es')}</option>
                 <option value="en">{t('language.en')}</option>
+                <option value="es">{t('language.es')}</option>
               </select>
             </Field>
             <label className="flex items-center gap-2 text-sm">

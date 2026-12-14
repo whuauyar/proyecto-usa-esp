@@ -124,7 +124,7 @@ export async function ensureUser(
       user: await User.create({
         ...attrs,
         email: email.toLowerCase(),
-        locale: 'es',
+        locale: 'en',
         isActive: true,
       }),
       created: true,

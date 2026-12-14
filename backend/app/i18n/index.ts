@@ -3,13 +3,13 @@
  *
  * Toda respuesta de error lleva un `code` estable (para que el frontend lo
  * traduzca con sus propios archivos) y un `message` ya traducido según el
- * idioma pedido (cabecera X-Locale o Accept-Language; español por defecto).
+ * idioma pedido (cabecera X-Locale o idioma del usuario; inglés por defecto).
  */
 import type { HttpContext } from '@adonisjs/core/http'
 
 export type Locale = 'es' | 'en'
 export const SUPPORTED_LOCALES: Locale[] = ['es', 'en']
-export const DEFAULT_LOCALE: Locale = 'es'
+export const DEFAULT_LOCALE: Locale = 'en'
 
 const messages: Record<Locale, Record<string, string>> = {
   es: {
@@ -27,17 +27,20 @@ const messages: Record<Locale, Record<string, string>> = {
     'VOIDED': 'Presupuesto anulado',
     'CONTRACT_VOIDED': 'Contrato anulado',
     'E_CONTRACT_LOCKED': 'Este documento ya no se puede editar (está firmado o anulado)',
-    'E_CONTRACT_NOT_DRAFT': 'Solo se pueden eliminar los borradores; anula el documento en su lugar',
+    'E_CONTRACT_NOT_DRAFT':
+      'Solo se pueden eliminar los borradores; anula el documento en su lugar',
     'E_NOT_PRE_CONTRACT': 'Solo un pre-contrato se puede convertir en contrato',
     'E_PRE_CONTRACT_NOT_ISSUED': 'El pre-contrato debe estar enviado o firmado para convertirlo',
     'E_ALREADY_CONVERTED': 'Este pre-contrato ya tiene un contrato',
     'E_ESTIMATE_NOT_APPROVED': 'El presupuesto debe estar aprobado',
-    'validation.paymentsSum': 'Los pagos suman {sum} y el precio total es {total}: deben ser iguales',
+    'validation.paymentsSum':
+      'Los pagos suman {sum} y el precio total es {total}: deben ser iguales',
     'validation.required': 'El campo {field} es obligatorio',
     'validation.string': 'El campo {field} debe ser texto',
     'validation.email': 'El campo {field} debe ser un correo válido',
     'validation.notificationEmails': '«{email}» no es un correo válido',
-    'validation.notificationEmailsMax': 'Puedes poner como máximo {max} correos, separados por coma',
+    'validation.notificationEmailsMax':
+      'Puedes poner como máximo {max} correos, separados por coma',
     'validation.timezone': 'Zona horaria no válida (ej.: America/New_York)',
     'validation.minLength': 'El campo {field} debe tener al menos {min} caracteres',
     'validation.maxLength': 'El campo {field} no puede superar {max} caracteres',
@@ -83,7 +86,8 @@ const messages: Record<Locale, Record<string, string>> = {
     'E_PRE_CONTRACT_NOT_ISSUED': 'The pre-contract must be sent or signed to convert it',
     'E_ALREADY_CONVERTED': 'This pre-contract already has a contract',
     'E_ESTIMATE_NOT_APPROVED': 'The estimate must be approved',
-    'validation.paymentsSum': 'Payments add up to {sum} and the total price is {total}: they must match',
+    'validation.paymentsSum':
+      'Payments add up to {sum} and the total price is {total}: they must match',
     'validation.required': 'The {field} field is required',
     'validation.string': 'The {field} field must be text',
     'validation.email': 'The {field} field must be a valid email',
@@ -132,14 +136,12 @@ function normalize(value?: string | null): Locale | null {
 }
 
 /**
- * Idioma de la petición: X-Locale > Accept-Language > idioma del usuario > es
+ * Idioma de la petición: X-Locale (el idioma elegido en la web) > idioma del usuario
+ * conectado > inglés. El idioma del navegador (Accept-Language) no se usa.
  */
 export function requestLocale(ctx: HttpContext): Locale {
   const header = normalize(ctx.request.header('x-locale'))
   if (header) return header
-  const accept = ctx.request.header('accept-language')?.split(',')[0]
-  const fromAccept = normalize(accept)
-  if (fromAccept) return fromAccept
   const user = (ctx as any).auth?.user as { locale?: string } | undefined
   return normalize(user?.locale) ?? DEFAULT_LOCALE
 }

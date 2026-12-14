@@ -391,6 +391,8 @@ obras con sus archivos.
 
 ## Idiomas
 
-Textos del frontend en `frontend/src/i18n/locales/es.json` y `en.json` (español por defecto; el
-selector ES/EN está en todas las pantallas y recuerda la elección). Mensajes de la API en
-`backend/app/i18n/index.ts`.
+Textos del frontend en `frontend/src/i18n/locales/es.json` y `en.json` (inglés por defecto; el
+selector EN/ES está en todas las pantallas y recuerda la elección; el idioma del navegador no se
+usa). La página pública usa el idioma por defecto de la empresa si el visitante no eligió otro.
+Mensajes de la API en `backend/app/i18n/index.ts`: cabecera X-Locale, luego el idioma del
+usuario, y si no, inglés.

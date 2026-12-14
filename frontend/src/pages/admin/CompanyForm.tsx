@@ -57,7 +57,7 @@ function toForm(c?: Company): FormState {
     insuranceInfo: c?.insuranceInfo ?? '',
     registrationNumber: c?.registrationNumber ?? '',
     industry: c?.industry ?? '',
-    defaultLocale: c?.defaultLocale ?? 'es',
+    defaultLocale: c?.defaultLocale ?? 'en',
     isActive: c?.isActive ?? true,
   }
 }
@@ -211,8 +211,8 @@ export default function CompanyForm({
             value={form.defaultLocale}
             onChange={(e) => set('defaultLocale', e.target.value as 'es' | 'en')}
           >
-            <option value="es">{t('language.es')}</option>
             <option value="en">{t('language.en')}</option>
+            <option value="es">{t('language.es')}</option>
           </select>
         </Field>
         <label className="flex items-center gap-2 self-end pb-2 text-sm">

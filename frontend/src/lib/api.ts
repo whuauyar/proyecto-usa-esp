@@ -59,7 +59,7 @@ export async function api<T = unknown>(
 ): Promise<T> {
   const headers: Record<string, string> = {
     Accept: 'application/json',
-    'X-Locale': i18n.resolvedLanguage ?? 'es',
+    'X-Locale': i18n.resolvedLanguage ?? 'en',
   }
   const token = tokenStore.get()
   if (token) headers.Authorization = `Bearer ${token}`
@@ -100,7 +100,7 @@ export async function api<T = unknown>(
  */
 export async function openPdf(path: string) {
   const tab = window.open('', '_blank')
-  const headers: Record<string, string> = { 'X-Locale': i18n.resolvedLanguage ?? 'es' }
+  const headers: Record<string, string> = { 'X-Locale': i18n.resolvedLanguage ?? 'en' }
   const token = tokenStore.get()
   if (token) headers.Authorization = `Bearer ${token}`
   const response = await fetch(`${BASE_URL}${path}`, { headers })
@@ -134,7 +134,7 @@ function fileNameFrom(header: string | null, fallback: string) {
  * Descarga un archivo protegido (PDF, Excel, .zip) como adjunto, con el nombre que da el servidor.
  */
 export async function downloadFile(path: string, options: { method?: string; body?: unknown } = {}, fallback = 'archivo') {
-  const headers: Record<string, string> = { 'X-Locale': i18n.resolvedLanguage ?? 'es' }
+  const headers: Record<string, string> = { 'X-Locale': i18n.resolvedLanguage ?? 'en' }
   const token = tokenStore.get()
   if (token) headers.Authorization = `Bearer ${token}`
   if (options.body !== undefined) headers['Content-Type'] = 'application/json'

@@ -32,6 +32,7 @@ async function seed() {
     primaryColor: '#1F5C99',
     email: 'office@acme.test',
     notificationEmail: 'leads@acme.test',
+    defaultLocale: 'es', // el aviso por correo se comprueba en español
     phone: '401-000-0000',
     whatsappNumber: '401-000-0000',
   })
