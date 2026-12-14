@@ -435,10 +435,10 @@
     },
     "whatsapp": "WhatsApp",
     "reply": "Responder",
-    "interest": "Interés",
+    "interest": "Servicio de interés",
     "notifyTitle": "Avisos por correo",
-    "notifyHelp": "Cada contacto nuevo se envía a este correo. Si lo dejas vacío se usa el correo de la empresa.",
-    "notifyNone": "Sin correo configurado: los contactos solo se ven aquí.",
+    "notifyHelp": "Cada mensaje de \"Pide tu cotización\" y del panel de mensajes se envía a este correo. Si lo dejas vacío se usa el correo de la empresa.",
+    "notifyNone": "Sin correo configurado: los mensajes solo se ven en Contactos.",
     "greeting": "Hola {{name}}, le escribimos de {{company}} por su consulta.",
     "sourceLabel": "Origen",
     "subject": "Asunto",
@@ -446,7 +446,16 @@
       "all": "Todos",
       "quote_form": "Pide tu cotización",
       "chat_widget": "Panel de mensajes"
-    }
+    },
+    "notifyEmails": "Correo(s) de avisos",
+    "notifyMulti": "Hasta 3 correos, separados por coma.",
+    "timezone": "Zona horaria (fecha de los avisos)",
+    "notifyTo": "Los avisos llegan a:",
+    "notifyFallback": "correo de la empresa",
+    "notifyWarning": "Los mensajes no se envían por correo: configura un correo de avisos.",
+    "notifyConfigure": "Configurar",
+    "notified": "Aviso enviado",
+    "notifyFailed": "No se pudo enviar el aviso"
   },
   "public": {
     "quote": "Pedir cotización",

@@ -93,6 +93,8 @@ export type ScannedRoutes = {
     'ratings.approve': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'ratings.hide': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'ratings.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'dev_mails.index': { paramsTuple?: []; params?: {} }
+    'dev_mails.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   GET: {
     'logos.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -132,6 +134,8 @@ export type ScannedRoutes = {
     'portfolio.categories': { paramsTuple?: []; params?: {} }
     'portfolio.photos': { paramsTuple?: []; params?: {} }
     'ratings.index': { paramsTuple?: []; params?: {} }
+    'dev_mails.index': { paramsTuple?: []; params?: {} }
+    'dev_mails.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   HEAD: {
     'logos.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -171,6 +175,8 @@ export type ScannedRoutes = {
     'portfolio.categories': { paramsTuple?: []; params?: {} }
     'portfolio.photos': { paramsTuple?: []; params?: {} }
     'ratings.index': { paramsTuple?: []; params?: {} }
+    'dev_mails.index': { paramsTuple?: []; params?: {} }
+    'dev_mails.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   POST: {
     'public.public.contact': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }

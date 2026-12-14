@@ -8,6 +8,7 @@ import type { Summary } from '../../lib/types'
 import { money } from '../../lib/format'
 import { waLink } from '../../lib/whatsapp'
 import PublicLinkCard from '../../components/PublicLinkCard'
+import { NotificationEmailWarning } from '../../components/NotificationEmailCard'
 import { ESTIMATE_STATUSES } from './EstimatesPage'
 import { INVOICE_STATUSES } from './InvoicesPage'
 
@@ -44,6 +45,8 @@ export default function DashboardPage() {
         </div>
         <div className="h-1.5 bg-brand-2" />
       </section>
+
+      <NotificationEmailWarning />
 
       <PublicLinkCard company={company} />
 

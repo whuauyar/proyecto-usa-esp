@@ -13,6 +13,7 @@ export const controllers = {
   Company: () => import('#controllers/company_controller'),
   Contacts: () => import('#controllers/contacts_controller'),
   Customers: () => import('#controllers/customers_controller'),
+  DevMails: () => import('#controllers/dev_mails_controller'),
   DocumentTexts: () => import('#controllers/document_texts_controller'),
   EstimateTemplate: () => import('#controllers/estimate_template_controller'),
   Estimates: () => import('#controllers/estimates_controller'),

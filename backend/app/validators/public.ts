@@ -1,4 +1,5 @@
 import vine from '@vinejs/vine'
+import { notificationEmails, timezone } from '#validators/rules/notification'
 import { CONTACT_SOURCES, CONTACT_STATUSES } from '#models/contact_request'
 
 /**
@@ -29,6 +30,7 @@ export const contactStatusValidator = vine.create({
 })
 
 export const companySettingsValidator = vine.create({
-  notificationEmail: vine.string().trim().email().maxLength(254).nullable().optional(),
+  notificationEmail: notificationEmails(),
+  timezone: timezone(),
   autoApproveRatings: vine.boolean().optional(),
 })

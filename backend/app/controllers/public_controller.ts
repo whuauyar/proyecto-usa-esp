@@ -1,8 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { HttpContext } from '@adonisjs/core/http'
 import drive from '@adonisjs/drive/services/main'
-import mail from '@adonisjs/mail/services/main'
-import logger from '@adonisjs/core/services/logger'
 import env from '#start/env'
 import Company from '#models/company'
 import Job from '#models/job'
@@ -12,7 +10,7 @@ import PortfolioCategory from '#models/portfolio_category'
 import Rating from '#models/rating'
 import db from '@adonisjs/lucid/services/db'
 import AppError from '#exceptions/app_error'
-import NewContactNotification from '#mails/new_contact_notification'
+import { notifyContact } from '#services/contact_notifier'
 import { publicContactValidator } from '#validators/public'
 import { publicRatingValidator } from '#validators/portfolio'
 import { heroPublicJson } from '#services/hero'
@@ -220,16 +218,8 @@ export default class PublicController {
       status: 'new',
     })
 
-    const to = company.notificationEmail ?? company.email
-    if (to) {
-      // Se encola y se envía en segundo plano: un fallo del correo no afecta
-      // al visitante (el contacto ya está guardado).
-      try {
-        await mail.sendLater(new NewContactNotification(company, contact, to))
-      } catch (error) {
-        logger.error({ err: error, contactId: contact.id }, 'No se pudo encolar el aviso de contacto')
-      }
-    }
+    // Aviso por correo a la empresa (si falla, el contacto ya está guardado y queda notify_error)
+    await notifyContact(company, contact)
 
     return response.status(201).send({ message })
   }

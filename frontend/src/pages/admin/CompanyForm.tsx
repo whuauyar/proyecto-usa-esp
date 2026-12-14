@@ -5,6 +5,7 @@ import { ApiError, api, errorMessage } from '../../lib/api'
 import type { Company } from '../../lib/types'
 import Field from '../../components/Field'
 import LogoUploader from '../../components/LogoUploader'
+import { TIMEZONES } from '../../components/NotificationEmailCard'
 
 type FormState = {
   name: string
@@ -15,6 +16,7 @@ type FormState = {
   whatsappNumber: string
   email: string
   notificationEmail: string
+  timezone: string
   phone: string
   address: string
   licenseInfo: string
@@ -46,6 +48,7 @@ function toForm(c?: Company): FormState {
     whatsappNumber: c?.whatsappNumber ?? '',
     email: c?.email ?? '',
     notificationEmail: c?.notificationEmail ?? '',
+    timezone: c?.timezone ?? 'America/New_York',
     phone: c?.phone ?? '',
     address: c?.address ?? '',
     licenseInfo: c?.licenseInfo ?? '',
@@ -183,12 +186,22 @@ export default function CompanyForm({
           <Field key={key} label={t(`admin.fields.${key}`)} error={fe[key]}>
             <input
               className="input"
-              type={key === 'email' || key === 'notificationEmail' ? 'email' : 'text'}
+              type={key === 'email' ? 'email' : 'text'}
+              placeholder={key === 'notificationEmail' ? 'avisos@empresa.com, ventas@empresa.com' : undefined}
               value={form[key]}
               onChange={(e) => set(key, e.target.value)}
             />
           </Field>
         ))}
+        <Field label={t('contacts.timezone')} error={fe.timezone}>
+          <select className="input" value={form.timezone} onChange={(e) => set('timezone', e.target.value)}>
+            {(TIMEZONES.includes(form.timezone as (typeof TIMEZONES)[number]) ? TIMEZONES : [form.timezone, ...TIMEZONES]).map((z) => (
+              <option key={z} value={z}>
+                {z.replace('_', ' ')}
+              </option>
+            ))}
+          </select>
+        </Field>
         <Field label={t('admin.fields.defaultLocale')} error={fe.defaultLocale}>
           <select
             className="input"

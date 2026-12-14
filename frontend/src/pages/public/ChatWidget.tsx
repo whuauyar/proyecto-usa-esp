@@ -5,6 +5,7 @@ import { api, ApiError, errorMessage } from '../../lib/api'
 import type { PublicCompany } from '../../lib/types'
 import CompanyLogo from '../../components/CompanyLogo'
 import WhatsAppIcon from '../../components/WhatsAppIcon'
+import InterestSelect, { type Service, useServiceLabel } from './InterestSelect'
 
 /**
  * Panel de mensajes de la página pública (abajo a la derecha, bajo el botón de WhatsApp).
@@ -16,9 +17,9 @@ import WhatsAppIcon from '../../components/WhatsAppIcon'
  */
 export type ChatMessage = { id: string; from: 'company' | 'visitor'; text: ReactNode }
 type PanelState = 'closed' | 'open' | 'minimized'
-type Draft = { name: string; email: string; phone: string; subject: string; message: string; website: string }
+type Draft = { name: string; email: string; phone: string; interest: Service; subject: string; message: string; website: string }
 
-const EMPTY: Draft = { name: '', email: '', phone: '', subject: '', message: '', website: '' }
+const EMPTY: Draft = { name: '', email: '', phone: '', interest: '', subject: '', message: '', website: '' }
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([tabindex="-1"]), textarea:not([disabled]), select:not([disabled]), [tabindex="0"]'
 
 /** sessionStorage tolerante (modo privado o almacenamiento bloqueado) */
@@ -44,6 +45,7 @@ function useSessionState<T>(key: string, initial: T) {
 export default function ChatWidget({ company, whatsapp }: { company: PublicCompany; whatsapp: string | null }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.resolvedLanguage === 'es' ? 'es' : 'en'
+  const serviceLabel = useServiceLabel()
   const [ui, setUi] = useSessionState<{ state: PanelState; sentName: string | null }>(`chat:${company.slug}:ui`, {
     state: 'closed',
     sentName: null,
@@ -105,6 +107,7 @@ export default function ChatWidget({ company, whatsapp }: { company: PublicCompa
           name: draft.name,
           email: draft.email,
           phone: draft.phone || null,
+          interest: serviceLabel(draft.interest),
           subject: draft.subject,
           message: draft.message,
           website: draft.website,
@@ -235,6 +238,9 @@ export default function ChatWidget({ company, whatsapp }: { company: PublicCompa
                 </ChatField>
                 <ChatField label={`${t('public.form.phone')} (${t('common.optional')})`} error={fieldErrors.phone}>
                   <input className="input" type="tel" maxLength={30} autoComplete="tel" value={draft.phone} onChange={set('phone')} />
+                </ChatField>
+                <ChatField label={`${t('public.form.interest')} (${t('common.optional')})`} error={fieldErrors.interest}>
+                  <InterestSelect value={draft.interest} onChange={(interest) => setDraft((d) => ({ ...d, interest }))} />
                 </ChatField>
                 <ChatField label={t('chat.subject')} required error={fieldErrors.subject}>
                   <input className="input" required minLength={2} maxLength={200} value={draft.subject} onChange={set('subject')} />

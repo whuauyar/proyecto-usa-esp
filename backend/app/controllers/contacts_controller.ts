@@ -12,6 +12,8 @@ export function contactJson(c: ContactRequest) {
     message: c.message,
     interest: c.interest,
     subject: c.subject,
+    notifiedAt: c.notifiedAt?.toISO() ?? null,
+    notifyError: c.notifyError,
     source: c.source,
     locale: c.locale,
     status: c.status,

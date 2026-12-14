@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useState } from 'react'
-import type { FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { api, ApiError, errorMessage } from '../../lib/api'
-import type { Company, ContactRequest, ContactStatus } from '../../lib/types'
+import { api, errorMessage } from '../../lib/api'
+import type { ContactRequest, ContactStatus } from '../../lib/types'
 import { useAuth } from '../../auth/AuthContext'
 import { waLink } from '../../lib/whatsapp'
 import PageHeader from '../../components/PageHeader'
+import NotificationEmailCard from '../../components/NotificationEmailCard'
 
 const STATUSES: ContactStatus[] = ['new', 'contacted', 'closed']
 const COLORS: Record<ContactStatus, string> = {
@@ -17,6 +18,9 @@ const COLORS: Record<ContactStatus, string> = {
 export default function ContactsPage() {
   const { t, i18n } = useTranslation()
   const { company } = useAuth()
+  const [params] = useSearchParams()
+  const focusId = Number(params.get('id')) || null
+  const focused = useRef<HTMLElement | null>(null)
   const [contacts, setContacts] = useState<ContactRequest[]>([])
   const [status, setStatus] = useState<string>('')
   const [source, setSource] = useState<string>('')
@@ -65,7 +69,9 @@ export default function ContactsPage() {
     <div>
       <PageHeader title={t('contacts.title')} subtitle={t('contacts.subtitle')} />
 
-      <NotificationEmail />
+      <div id="notify" className="mb-5 scroll-mt-20">
+        <NotificationEmailCard />
+      </div>
 
       <div className="mb-4 flex flex-wrap gap-1.5">
         {['', ...STATUSES].map((s) => (
@@ -99,7 +105,11 @@ export default function ContactsPage() {
       ) : (
         <div className="space-y-3">
           {contacts.map((c) => (
-            <article key={c.id} className="card p-4">
+            <article
+              key={c.id}
+              ref={c.id === focusId ? (el) => { if (el && focused.current !== el) { focused.current = el; el.scrollIntoView({ block: 'center' }) } } : undefined}
+              className={`card scroll-mt-20 p-4 ${c.id === focusId ? 'ring-2 ring-brand' : ''}`}
+            >
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -113,7 +123,11 @@ export default function ContactsPage() {
                     </span>
                     <span className="text-xs uppercase text-slate-400">{c.locale}</span>
                   </div>
-                  <p className="text-xs text-slate-500">{dateFmt.format(new Date(c.createdAt))}</p>
+                  <p className="text-xs text-slate-500">
+                    {dateFmt.format(new Date(c.createdAt))}
+                    {c.notifiedAt && <span className="ml-2 text-emerald-700" title={dateFmt.format(new Date(c.notifiedAt))}>✉️ {t('contacts.notified')}</span>}
+                    {c.notifyError && <span className="ml-2 text-red-600" title={c.notifyError}>⚠️ {t('contacts.notifyFailed')}</span>}
+                  </p>
                 </div>
                 <select
                   className="input w-auto py-1.5 text-sm"
@@ -164,58 +178,5 @@ export default function ContactsPage() {
         </div>
       )}
     </div>
-  )
-}
-
-function NotificationEmail() {
-  const { t } = useTranslation()
-  const { company, refresh } = useAuth()
-  const [value, setValue] = useState(company?.notificationEmail ?? '')
-  const [saving, setSaving] = useState(false)
-  const [notice, setNotice] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => setValue(company?.notificationEmail ?? ''), [company?.notificationEmail])
-
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault()
-    setSaving(true)
-    setError(null)
-    setNotice(false)
-    try {
-      await api<Company>('/company/settings', { method: 'PATCH', body: { notificationEmail: value.trim() || null } })
-      await refresh()
-      setNotice(true)
-    } catch (err) {
-      setError(err instanceof ApiError && err.status === 422 ? Object.values(err.fieldErrors)[0] : errorMessage(err))
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const effective = value.trim() || company?.email
-  return (
-    <form onSubmit={handleSubmit} className="card mb-5 p-4">
-      <p className="font-semibold text-slate-900">{t('contacts.notifyTitle')}</p>
-      <p className="mb-3 text-sm text-slate-500">{t('contacts.notifyHelp')}</p>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <input
-          type="email"
-          className="input sm:max-w-sm"
-          placeholder={company?.email ?? 'correo@empresa.com'}
-          value={value}
-          onChange={(e) => {
-            setValue(e.target.value)
-            setNotice(false)
-          }}
-        />
-        <button type="submit" className="btn-primary" disabled={saving}>
-          {saving ? t('common.saving') : t('common.save')}
-        </button>
-        {notice && <span className="self-center text-sm text-emerald-700">✓ {t('doc.saved')}</span>}
-      </div>
-      {!effective && <p className="mt-2 text-sm text-amber-700">⚠️ {t('contacts.notifyNone')}</p>}
-      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-    </form>
   )
 }

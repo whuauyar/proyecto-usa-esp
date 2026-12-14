@@ -54,11 +54,16 @@ export default await Env.create(new URL('../', import.meta.url), {
   LIMITER_STORE: Env.schema.enum(['database', 'memory'] as const),
 
   // Correo. MAIL_MAILER=file guarda los correos en tmp/mails (desarrollo);
+  // MAIL_MAILER=smtp los envía por SMTP (pruebas reales desde tu PC, p. ej. Gmail);
   // MAIL_MAILER=resend los envía por la API HTTP de Resend (producción).
-  MAIL_MAILER: Env.schema.enum(['file', 'resend'] as const),
+  MAIL_MAILER: Env.schema.enum(['file', 'smtp', 'resend'] as const),
   MAIL_FROM_NAME: Env.schema.string(),
   MAIL_FROM_ADDRESS: Env.schema.string(),
   RESEND_API_KEY: Env.schema.string.optional(),
+  SMTP_HOST: Env.schema.string.optional(),
+  SMTP_PORT: Env.schema.number.optional(),
+  SMTP_USER: Env.schema.string.optional(),
+  SMTP_PASSWORD: Env.schema.string.optional(),
 
   // URL pública del frontend (para el link de la página pública en los correos)
   FRONTEND_URL: Env.schema.string.optional({ format: 'url', tld: false }),

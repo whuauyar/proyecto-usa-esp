@@ -51,7 +51,7 @@ test.group('Panel de mensajes de la página pública', (group) => {
     assert.equal(lead.source, 'chat_widget')
     assert.equal(lead.subject, 'Pintura exterior')
     assert.isNull(lead.phone)
-    fake.mails.assertQueued(NewContactNotification, (m) => {
+    fake.mails.assertSent(NewContactNotification, (m) => {
       const msg = m.message.toJSON().message
       return String(msg.subject).includes('Pintura exterior') && String(msg.html).includes('Panel de mensajes')
     })

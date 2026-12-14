@@ -542,6 +542,18 @@ const routes = {
     tokens: [[0,"ratings"],[1,"id"]],
     types: placeholder as Registry['ratings.destroy']['types'],
   },
+  'dev_mails.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/dev/mails',
+    tokens: [[0,"dev"],[0,"mails"]],
+    types: placeholder as Registry['dev_mails.index']['types'],
+  },
+  'dev_mails.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/dev/mails/:id',
+    tokens: [[0,"dev"],[0,"mails"],[1,"id"]],
+    types: placeholder as Registry['dev_mails.show']['types'],
+  },
 } as const satisfies Record<string, AdonisEndpoint>
 
 export { routes }

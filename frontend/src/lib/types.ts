@@ -30,6 +30,7 @@ export interface Company {
   defaultLocale: Locale
   isActive: boolean
   notificationEmail?: string | null
+  timezone?: string
   autoApproveRatings?: boolean
 }
 
@@ -151,6 +152,8 @@ export interface ContactRequest {
   interest: string | null
   subject: string | null
   source: 'quote_form' | 'chat_widget'
+  notifiedAt: string | null
+  notifyError: string | null
   locale: string
   status: ContactStatus
   createdAt: string

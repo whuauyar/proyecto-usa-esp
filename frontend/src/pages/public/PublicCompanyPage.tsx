@@ -12,6 +12,7 @@ import LanguageSwitcher from '../../components/LanguageSwitcher'
 import CompanyLogo from '../../components/CompanyLogo'
 import WhatsAppIcon from '../../components/WhatsAppIcon'
 import ChatWidget from './ChatWidget'
+import InterestSelect, { type Service } from './InterestSelect'
 
 const DEFAULT_HERO: PublicHero = {
   background: { type: 'none' },
@@ -289,14 +290,7 @@ function ContactSection({ company, whatsapp }: { company: PublicCompany; whatsap
                   <input className="input" type="tel" maxLength={30} autoComplete="tel" value={form.phone} onChange={set('phone')} />
                 </FormField>
                 <FormField label={t('public.form.interest')} error={fieldErrors.interest}>
-                  <select className="input" value={form.interest} onChange={set('interest')}>
-                    <option value="">{t('public.form.interestNone')}</option>
-                    {(['interior', 'exterior', 'other'] as const).map((s) => (
-                      <option key={s} value={s}>
-                        {t(`public.services.${s}`)}
-                      </option>
-                    ))}
-                  </select>
+                  <InterestSelect value={form.interest as Service} onChange={(interest) => setForm((f) => ({ ...f, interest }))} />
                 </FormField>
               </div>
               <FormField label={t('public.form.message')} error={fieldErrors.message}>

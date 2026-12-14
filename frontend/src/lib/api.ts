@@ -32,7 +32,8 @@ export class ApiError extends Error {
     for (const item of this.items) {
       if (!item.field || out[item.field]) continue
       const key = `validation.${(item.rule ?? "").replace(/\./g, "_")}`
-      out[item.field] = i18n.exists(key) ? i18n.t(key) : i18n.t('validation.default')
+      // Regla sin traducción propia: se usa el mensaje del servidor (ya viene en el idioma pedido)
+      out[item.field] = i18n.exists(key) ? i18n.t(key) : item.message || i18n.t('validation.default')
     }
     return out
   }

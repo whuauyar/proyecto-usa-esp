@@ -107,7 +107,7 @@ Todas las respuestas exitosas vienen en `{ data: ... }`. Los errores siempre tie
 | GET/PUT/DELETE | `/invoices[/:id]`               | company_admin (editar/borrar solo en borrador) |
 | POST   | `/invoices/:id/status`                 | company_admin   |
 | GET    | `/contacts`, POST `/contacts/:id/status` | company_admin |
-| PATCH  | `/company/settings`                    | company_admin (correo de avisos, aprobación automática de calificaciones) |
+| PATCH  | `/company/settings`                    | company_admin (correo(s) de avisos, zona horaria, aprobación automática de calificaciones) |
 | CRUD   | `/portfolio/categories` (+ POST `reorder`) | company_admin |
 | GET/PATCH | `/company/hero`, GET `/company/hero/photos`, POST/DELETE `/company/hero/:slot` | company_admin (cabecera de la página pública) |
 | GET/PATCH | `/admin/companies/:id/hero` (+ `photos`, `:slot`) | superadmin |
@@ -189,12 +189,7 @@ WhatsApp con un mensaje ya escrito, formulario de contacto y pie con teléfono y
 - Solo se publican las fotos marcadas como **Portafolio público** de obras de esa empresa. Nunca se
   exponen clientes, importes, direcciones de obras ni notas internas. Una empresa inactiva da 404.
 - El formulario guarda el contacto en `contact_requests` (aparece en **Panel → Contactos**) y avisa por
-  correo a `notification_email` (o, si está vacío, al correo de la empresa). El aviso trae un botón de
-  WhatsApp directo al teléfono del visitante. El correo se envía en segundo plano: si falla, el contacto
-  ya quedó guardado y el error queda en el log.
-- Correo: `MAIL_MAILER=file` (desarrollo) guarda cada correo en `backend/tmp/mails` (.html para verlo);
-  `MAIL_MAILER=resend` lo envía con la API HTTP de Resend (`RESEND_API_KEY`; el dominio del remitente
-  `MAIL_FROM_ADDRESS` debe estar verificado en Resend). No se usa SMTP porque Railway puede bloquearlo.
+  correo (ver **Avisos por correo** más abajo). Si el correo falla, el contacto ya quedó guardado.
 - Protección: límite de 5 envíos por hora por IP y empresa (`LIMITER_STORE=database`), campo trampa
   para bots y validación con VineJS. La IP se guarda solo como hash.
 - En el panel: tarjeta con el link público (copiar, abrir y **QR descargable** para tarjetas y volantes)
@@ -246,13 +241,65 @@ Panel → **Página pública** (y, para el superadmin, Empresas → Página púb
 - Los archivos van a Drive en `companies/{id}/hero/`; al reemplazar uno se borra el anterior. El tipo se
   comprueba por la firma del archivo, no por la extensión. El límite de subida multipart es de 45 MB.
 
+### Avisos por correo
+
+Cada mensaje de **Pide tu cotización** y del **panel de mensajes** se envía al correo de avisos de la empresa:
+
+- **Dónde se configura** (es el mismo dato `companies.notification_email`): ficha de la empresa del superadmin,
+  **Página pública** y **Contactos → Avisos por correo** del company_admin. Admite hasta 3 correos separados
+  por coma; cada uno se valida. Si está vacío se usa el correo de la empresa; si tampoco hay, no se envía
+  nada (el contacto se guarda igual) y el panel muestra *"Los mensajes no se envían por correo: configura un
+  correo de avisos"*.
+- **El correo**: asunto `[Empresa] Nuevo mensaje: {asunto o servicio}`, *reply-to* con el correo del
+  visitante (respondes directamente), y en el cuerpo origen, nombre, correo, teléfono, servicio de interés,
+  asunto, mensaje, fecha en la zona horaria de la empresa (`companies.timezone`, por defecto
+  America/New_York) y botones *Abrir en el panel* (`/contacts?id=N`), *Responder por correo* y WhatsApp.
+  HTML con el color de la empresa y versión de texto plano. Idioma: el idioma por defecto de la empresa.
+- **Estado del aviso**: `contact_requests.notified_at` / `notify_error` (en Contactos: "✉️ Aviso enviado"
+  o "⚠️ No se pudo enviar el aviso").
+
+#### Ver los correos en local (sin enviar nada)
+
+Con `MAIL_MAILER=file` (valor por defecto en desarrollo) cada correo se guarda en `backend/tmp/mails`.
+Ábrelos en **http://localhost:5173/dev/mails** (HTML y texto plano, con De / Para / Responder a). La pantalla
+y la API `/dev/mails` solo existen fuera de producción.
+
+#### Probar un envío real desde tu PC (SMTP)
+
+En `backend/.env`:
+
+```
+MAIL_MAILER=smtp
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=tu-cuenta@gmail.com
+SMTP_PASSWORD=contraseña-de-aplicación
+MAIL_FROM_ADDRESS=tu-cuenta@gmail.com
+```
+
+Con Gmail hace falta la verificación en dos pasos y una **contraseña de aplicación**
+(Cuenta de Google → Seguridad → Contraseñas de aplicaciones). El puerto 465 usa TLS directo; 587, STARTTLS.
+Reinicia el backend después de cambiar el `.env`. Vuelve a `MAIL_MAILER=file` al terminar.
+
+#### Producción (Railway + Resend)
+
+Railway puede bloquear SMTP, así que en producción se usa la API HTTP de Resend:
+
+1. Crea la cuenta en resend.com y una API key con permiso de envío.
+2. **Domains → Add domain** (por ejemplo `avisos.tudominio.com`) y crea en tu DNS los registros que indica
+   Resend: **SPF** (TXT/MX del subdominio de envío) y **DKIM** (TXT `resend._domainkey`). Opcional: DMARC
+   (`_dmarc`, p. ej. `v=DMARC1; p=none`). Espera a que el dominio quede *Verified*.
+3. Variables del servicio backend en Railway: `MAIL_MAILER=resend`, `RESEND_API_KEY=re_…`,
+   `MAIL_FROM_ADDRESS=no-reply@avisos.tudominio.com` (del dominio verificado), `MAIL_FROM_NAME` y
+   `FRONTEND_URL` (para el botón *Abrir en el panel*).
+
 ### Panel de mensajes (botón bajo WhatsApp)
 
 En `/c/:slug`, debajo del botón flotante de WhatsApp hay un botón redondo con el color de la empresa que abre un panel tipo chat (360 px en escritorio, casi pantalla completa en móvil):
 
 - Cabecera con logo, nombre de la empresa, minimizar (−) y cerrar (✕). Esc cierra; el foco queda dentro del panel.
 - Burbuja de saludo configurable por empresa en es/en (**Página pública → Panel de mensajes**; vacío = texto por defecto).
-- Formulario: Nombre*, Correo*, Teléfono (opcional), Asunto*, Mensaje* → **Dejar mensaje**. Al enviar aparece "¡Gracias, {nombre}!…" y el enlace a WhatsApp.
+- Formulario: Nombre*, Correo*, Teléfono (opcional), Servicio de interés (opcional, el mismo selector que "Pide tu cotización"), Asunto*, Mensaje* → **Dejar mensaje**. Al enviar aparece "¡Gracias, {nombre}!…" y el enlace a WhatsApp.
 - Usa el mismo endpoint que "Pide tu cotización" (`POST /api/public/companies/:slug/contact`, con honeypot, límite por IP y aviso por correo) con `source: "chat_widget"` y `subject` (obligatorio en ese origen).
 - El estado (abierto/minimizado) y lo escrito se guardan en `sessionStorage`; si el envío falla no se borra nada.
 - **Contactos** muestra el origen (📝 Pide tu cotización / 💬 Panel de mensajes), el asunto y filtra por origen (`GET /api/contacts?source=chat_widget`).

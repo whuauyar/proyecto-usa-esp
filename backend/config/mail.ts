@@ -5,6 +5,7 @@ import { FileTransport } from '#mails/file_transport'
 
 /**
  * MAIL_MAILER=file   → desarrollo: los correos quedan en backend/tmp/mails
+ * MAIL_MAILER=smtp   → envío real por SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD)
  * MAIL_MAILER=resend → producción: API HTTP de Resend (RESEND_API_KEY)
  */
 const mailConfig = defineConfig({
@@ -15,6 +16,15 @@ const mailConfig = defineConfig({
   },
   mailers: {
     file: () => new FileTransport(app.tmpPath('mails')),
+    smtp: transports.smtp({
+      host: env.get('SMTP_HOST') ?? 'localhost',
+      port: env.get('SMTP_PORT') ?? 587,
+      // 465 = TLS directo; 587 = STARTTLS
+      secure: (env.get('SMTP_PORT') ?? 587) === 465,
+      ...(env.get('SMTP_USER')
+        ? { auth: { type: 'login' as const, user: env.get('SMTP_USER')!, pass: env.get('SMTP_PASSWORD') ?? '' } }
+        : {}),
+    }),
     resend: transports.resend({
       key: env.get('RESEND_API_KEY') ?? '',
       baseUrl: 'https://api.resend.com',

@@ -6,6 +6,7 @@
 
 import { middleware } from '#start/kernel'
 import router from '@adonisjs/core/services/router'
+import app from '@adonisjs/core/services/app'
 
 const AuthController = () => import('#controllers/auth_controller')
 const CompanyController = () => import('#controllers/company_controller')
@@ -154,3 +155,13 @@ router
   })
   .where('id', router.matchers.number())
   .use([middleware.auth(), middleware.role({ roles: ['company_admin'] }), middleware.tenant()])
+
+/*
+| Solo desarrollo: bandeja de correos generados (MAIL_MAILER=file → tmp/mails).
+| No se registra en producción.
+*/
+if (!app.inProduction) {
+  const DevMailsController = () => import('#controllers/dev_mails_controller')
+  router.get('/dev/mails', [DevMailsController, 'index'])
+  router.get('/dev/mails/:id', [DevMailsController, 'show'])
+}

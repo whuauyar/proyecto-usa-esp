@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { homePathFor, useAuth } from './auth/AuthContext'
@@ -21,6 +22,7 @@ import RatingsPage from './pages/company/RatingsPage'
 import PublicPageSettings from './pages/company/PublicPageSettings'
 import AdminPublicPageSettings from './pages/admin/AdminPublicPageSettings'
 import PublicCompanyPage from './pages/public/PublicCompanyPage'
+const DevMailsPage = import.meta.env.DEV ? lazy(() => import('./pages/dev/DevMailsPage')) : null
 
 function HomeRedirect() {
   const { t } = useTranslation()
@@ -35,6 +37,10 @@ export default function App() {
       <Route path="/" element={<HomeRedirect />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/c/:slug" element={<PublicCompanyPage />} />
+      {/* Solo desarrollo: no se incluye en el build de producción */}
+      {DevMailsPage && (
+        <Route path="/dev/mails" element={<Suspense fallback={null}><DevMailsPage /></Suspense>} />
+      )}
       <Route element={<AppLayout />}>
         <Route element={<RequireRole role="superadmin" />}>
           <Route path="/admin/companies" element={<CompaniesPage />} />

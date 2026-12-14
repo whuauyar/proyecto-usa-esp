@@ -148,11 +148,11 @@ test.group('Página pública de la empresa', (group) => {
     assert.equal(leads[0].email, CONTACT.email)
     assert.lengthOf(leads[0].ipHash ?? '', 64)
 
-    fake.mails.assertQueued(
+    fake.mails.assertSent(
       NewContactNotification,
       (m) =>
         m.message.hasTo('leads@acme.test') &&
-        String(m.message.toJSON().message.subject).includes('Jane Visitor')
+        String(m.message.toJSON().message.subject).includes('[Acme Painting] Nuevo mensaje: Interior')
     )
   })
 
@@ -173,7 +173,7 @@ test.group('Página pública de la empresa', (group) => {
       .json({ ...CONTACT, website: 'http://spam.example' })
     res.assertStatus(201)
     assert.lengthOf(await ContactRequest.all(), 0)
-    fake.mails.assertNoneQueued()
+    fake.mails.assertNoneSent()
   })
 
   test('límite: el sexto envío en una hora desde la misma IP da 429', async ({ client, assert }) => {

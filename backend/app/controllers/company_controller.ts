@@ -18,8 +18,9 @@ export default class CompanyController {
    * (por ahora, el correo que recibe los avisos de nuevos contactos)
    */
   async updateSettings({ tenant, request, serialize }: HttpContext) {
-    const { notificationEmail, autoApproveRatings } = await request.validateUsing(companySettingsValidator)
+    const { notificationEmail, timezone, autoApproveRatings } = await request.validateUsing(companySettingsValidator)
     if (notificationEmail !== undefined) tenant.company.notificationEmail = notificationEmail
+    if (timezone !== undefined) tenant.company.timezone = timezone
     if (autoApproveRatings !== undefined) tenant.company.autoApproveRatings = autoApproveRatings
     await tenant.company.save()
     return serialize(CompanyTransformer.transform(tenant.company))

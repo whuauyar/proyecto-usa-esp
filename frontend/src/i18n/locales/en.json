@@ -435,10 +435,10 @@
     },
     "whatsapp": "WhatsApp",
     "reply": "Reply",
-    "interest": "Interest",
+    "interest": "Service of interest",
     "notifyTitle": "Email notifications",
-    "notifyHelp": "Every new contact is sent to this email. If empty, the company email is used.",
-    "notifyNone": "No email configured: contacts are only shown here.",
+    "notifyHelp": "Every message from \"Get a quote\" and the message panel is sent to this email. If empty, the company email is used.",
+    "notifyNone": "No email set: messages are only visible in Contacts.",
     "greeting": "Hi {{name}}, this is {{company}} following up on your request.",
     "sourceLabel": "Source",
     "subject": "Subject",
@@ -446,7 +446,16 @@
       "all": "All",
       "quote_form": "Get a quote",
       "chat_widget": "Message panel"
-    }
+    },
+    "notifyEmails": "Notification email(s)",
+    "notifyMulti": "Up to 3 emails, separated by commas.",
+    "timezone": "Time zone (notification date)",
+    "notifyTo": "Notifications go to:",
+    "notifyFallback": "company email",
+    "notifyWarning": "Messages are not sent by email: set a notification email.",
+    "notifyConfigure": "Set up",
+    "notified": "Notification sent",
+    "notifyFailed": "Notification failed"
   },
   "public": {
     "quote": "Get a quote",
