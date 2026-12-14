@@ -6,7 +6,7 @@ import Job from '#models/job'
 import EstimateLine from '#models/estimate_line'
 import Invoice from '#models/invoice'
 
-export const ESTIMATE_STATUSES = ['draft', 'sent', 'approved', 'rejected', 'invoiced'] as const
+export const ESTIMATE_STATUSES = ['draft', 'sent', 'approved', 'rejected', 'invoiced', 'void'] as const
 export type EstimateStatus = (typeof ESTIMATE_STATUSES)[number]
 
 /**

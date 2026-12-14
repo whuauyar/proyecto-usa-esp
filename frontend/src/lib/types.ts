@@ -89,7 +89,7 @@ export interface DocLine {
   isSectionHeader: boolean
 }
 
-export type EstimateStatus = 'draft' | 'sent' | 'approved' | 'rejected' | 'invoiced'
+export type EstimateStatus = 'draft' | 'sent' | 'approved' | 'rejected' | 'invoiced' | 'void'
 export type InvoiceStatus = 'draft' | 'issued' | 'paid' | 'void'
 
 interface DocBase {
@@ -108,7 +108,15 @@ interface DocBase {
   lines?: DocLine[]
 }
 
-export interface Estimate extends DocBase {
+export interface Estimate extends Omit<DocBase, 'number'> {
+  /** null mientras tiene numeración temporal (copias): ver label */
+  number: number | null
+  tempNumber: number | null
+  /** Número visible: "36" o "BORR-0001" */
+  label: string
+  copiedFromId: number | null
+  voidReason: string | null
+  voidedAt: string | null
   validUntil: string | null
   status: EstimateStatus
   sourceFile: string | null

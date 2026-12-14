@@ -108,12 +108,16 @@
     "unknown": "Ocurrió un error inesperado",
     "E_ESTIMATE_NOT_APPROVED": "Solo se puede facturar un presupuesto aprobado",
     "E_ESTIMATE_ALREADY_INVOICED": "Este presupuesto ya tiene un invoice (anúlalo para generar otro)",
-    "E_ESTIMATE_LOCKED": "Un presupuesto facturado no se puede modificar",
+    "E_ESTIMATE_LOCKED": "Solo se pueden modificar los presupuestos en borrador o enviados. Usa «Copiar» para hacer una versión nueva.",
     "E_INVOICE_LOCKED": "Solo se puede modificar un invoice en borrador",
     "E_INVALID_STATUS_CHANGE": "Ese cambio de estado no está permitido",
     "E_IN_USE": "No se puede eliminar: tiene obras o presupuestos asociados",
     "E_TOO_MANY_REQUESTS": "Demasiados envíos. Inténtalo de nuevo más tarde",
-    "E_ALREADY_RATED": "Ya calificaste este trabajo. ¡Gracias!"
+    "E_ALREADY_RATED": "Ya calificaste este trabajo. ¡Gracias!",
+    "E_ESTIMATE_NOT_DRAFT": "Solo se eliminan los borradores. Los demás presupuestos se anulan.",
+    "E_ESTIMATE_INVOICED": "El presupuesto está facturado: anula primero su invoice.",
+    "E_ALREADY_VOID": "El presupuesto ya está anulado.",
+    "E_VOID_DRAFT": "Un borrador no se anula: elimínalo."
   },
   "validation": {
     "required": "Este campo es obligatorio",
@@ -134,7 +138,8 @@
     "jobCustomer": "La obra no tiene cliente: asígnale uno antes de presupuestar",
     "fileContent": "El contenido del archivo no corresponde a un formato admitido",
     "embedUrl": "Pega un enlace válido de YouTube o Vimeo",
-    "heroMissingFile": "Primero sube el archivo o elige una foto"
+    "heroMissingFile": "Primero sube el archivo o elige una foto",
+    "xlsxTemplate": "El archivo no tiene el formato de la plantilla (hoja con la tabla de líneas Date, Description, # of Men, Hours, Amount, Cost Code, Balance)"
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -205,7 +210,8 @@
       "sent": "Enviado",
       "approved": "Aprobado",
       "rejected": "Rechazado",
-      "invoiced": "Facturado"
+      "invoiced": "Facturado",
+      "void": "Anulado"
     },
     "invoice": {
       "draft": "Borrador",
@@ -296,16 +302,16 @@
     "title": "Presupuestos",
     "subtitle": "Presupuestos (estimates) por obra. Una vez aprobados, generan el invoice",
     "new": "Nuevo presupuesto",
-    "editTitle": "Presupuesto #{{number}}",
+    "editTitle": "Presupuesto {{number}}",
     "newTitle": "Nuevo presupuesto",
     "empty": "No hay presupuestos",
     "allStatuses": "Todos los estados",
     "back": "Volver a presupuestos",
     "imported": "Importado de {{file}}",
-    "locked": "Este presupuesto ya está facturado y no se puede modificar.",
+    "locked": "Este presupuesto ya está facturado y no se puede modificar. Usa «Copiar» para hacer una versión nueva.",
     "generateInvoice": "Generar invoice",
     "generateConfirm": "¿Generar el invoice de este presupuesto? Se creará en borrador para que lo revises antes de emitirlo.",
-    "confirmDelete": "¿Eliminar el presupuesto #{{number}}?",
+    "confirmDelete": "¿Eliminar definitivamente el presupuesto {{number}}? Esta acción no se puede deshacer.",
     "invoicesOf": "Invoices de este presupuesto",
     "changeStatus": "Cambiar estado",
     "fields": {
@@ -324,8 +330,37 @@
       "sent": "Marcar enviado",
       "approved": "Aprobar",
       "rejected": "Rechazar",
-      "draft": "Volver a borrador"
-    }
+      "draft": "Volver a borrador",
+      "edit": "Editar",
+      "view": "Ver",
+      "copy": "Copiar",
+      "printPdf": "Ver / Imprimir PDF",
+      "downloadPdf": "Descargar PDF",
+      "downloadXlsx": "Descargar Excel",
+      "delete": "Eliminar",
+      "void": "Anular"
+    },
+    "readOnly": "Este presupuesto está «{{status}}» y se muestra en solo lectura. Para cambiarlo, usa «Copiar» y edita la nueva versión.",
+    "voidedInfo": "Anulado el {{date}}. Motivo: {{reason}}",
+    "tempTag": "Nº temporal",
+    "tempHint": "Número temporal: recibirá el definitivo al marcarlo como enviado o aprobado.",
+    "copiedFrom": "Copia de otro presupuesto · ver el original",
+    "copied": "Se creó la copia {{label}} en borrador",
+    "menu": "Acciones",
+    "voidTitle": "Anular el presupuesto {{number}}",
+    "voidHelp": "El presupuesto queda anulado pero conserva su número, para que la numeración no tenga huecos. Esta acción no se puede deshacer.",
+    "voidReason": "Motivo de la anulación",
+    "voidConfirm": "Anular presupuesto",
+    "numberTitle": "Número definitivo",
+    "numberHelp": "Este presupuesto tiene el número temporal {{label}}. Al {{action}} recibe su número definitivo. Puedes cambiarlo si lo necesitas.",
+    "numberConfirm": "Confirmar",
+    "selected_one": "{{count}} seleccionado",
+    "selected_other": "{{count}} seleccionados",
+    "selectAll": "Seleccionar todos",
+    "zipPdf": "Descargar PDF (.zip)",
+    "zipXlsx": "Descargar Excel (.zip)",
+    "clearSelection": "Quitar selección",
+    "maxSelection": "Puedes descargar hasta 50 presupuestos a la vez"
   },
   "invoices": {
     "title": "Invoices",
@@ -586,5 +621,16 @@
     "saved": "Guardado",
     "playVideo": "Reproducir video",
     "videoTitle": "Video de la empresa"
+  },
+  "estimateTemplate": {
+    "title": "Plantilla Excel de presupuestos",
+    "help": "Los presupuestos se descargan en Excel con este formato. Los datos de la empresa salen de su ficha.",
+    "current": "En uso: plantilla propia",
+    "default": "En uso: plantilla por defecto",
+    "download": "Descargar plantilla",
+    "upload": "Subir mi plantilla (.xlsx)",
+    "remove": "Volver a la plantilla por defecto",
+    "uploaded": "Plantilla actualizada",
+    "rules": "Debe ser un .xlsx de hasta 2 MB, sin macros, con la hoja «Billing Statement» y la tabla de líneas. Lo más fácil: descarga la plantilla, cámbiale el diseño en Excel y súbela."
   }
 }

@@ -10,9 +10,17 @@ import { estimateJson, invoiceJson } from '#serializers/business'
 import {
   createEstimateValidator,
   estimateStatusValidator,
+  exportEstimatesValidator,
   generateInvoiceValidator,
   updateEstimateValidator,
+  voidEstimateValidator,
+  copyEstimateValidator,
 } from '#validators/business'
+import JSZip from 'jszip'
+import { DateTime } from 'luxon'
+import EstimateLine from '#models/estimate_line'
+import { attachment, estimateFileName, nextTempNumber } from '#services/estimate_numbering'
+import { estimateTemplateFor, renderEstimateXlsx } from '#services/estimate_xlsx'
 import { replaceLines } from '#services/line_writer'
 import { documentDefaults } from '#services/document_defaults'
 import { generateInvoiceFromEstimate, nextEstimateNumber } from '#services/invoice_service'
@@ -26,7 +34,13 @@ const TRANSITIONS: Record<EstimateStatus, EstimateStatus[]> = {
   approved: ['draft', 'sent', 'rejected'],
   rejected: ['draft', 'sent'],
   invoiced: [],
+  void: [],
 }
+
+/** Solo se editan los borradores y los enviados; el resto se abre en solo lectura */
+const EDITABLE: EstimateStatus[] = ['draft', 'sent']
+/** Se anulan (conservando el número) los enviados, aprobados y rechazados */
+const VOIDABLE: EstimateStatus[] = ['sent', 'approved', 'rejected']
 
 function jobWithoutCustomer() {
   return new vineErrors.E_VALIDATION_ERROR([
@@ -120,7 +134,7 @@ export default class EstimatesController {
   async update(ctx: HttpContext) {
     const companyId = ctx.tenant.companyId
     const estimate = await findForTenant(Estimate, ctx, ctx.params.id)
-    if (estimate.status === 'invoiced') throw new AppError('E_ESTIMATE_LOCKED', 409)
+    if (!EDITABLE.includes(estimate.status)) throw new AppError('E_ESTIMATE_LOCKED', 409)
 
     const { lines, ...payload } = await ctx.request.validateUsing(updateEstimateValidator, {
       meta: { companyId, id: estimate.id },
@@ -129,7 +143,9 @@ export default class EstimatesController {
     if (job && !job.customerId) throw jobWithoutCustomer()
     const jobId = job?.id ?? estimate.jobId
     const number = payload.number ?? estimate.number
-    if (await this.numberTaken(companyId, jobId, number, estimate.id)) throw duplicateNumber()
+    if (number !== null && (await this.numberTaken(companyId, jobId, number, estimate.id))) {
+      throw duplicateNumber()
+    }
 
     await db.transaction(async (trx) => {
       estimate.useTransaction(trx)
@@ -143,9 +159,17 @@ export default class EstimatesController {
 
   async status(ctx: HttpContext) {
     const estimate = await findForTenant(Estimate, ctx, ctx.params.id)
-    const { status } = await ctx.request.validateUsing(estimateStatusValidator)
+    const { status, number } = await ctx.request.validateUsing(estimateStatusValidator)
     if (status !== estimate.status && !TRANSITIONS[estimate.status].includes(status)) {
       throw new AppError('E_INVALID_STATUS_CHANGE', 409)
+    }
+    // Una copia con numeración temporal recibe su número definitivo al enviarse o aprobarse
+    if (estimate.number === null && (status === 'sent' || status === 'approved')) {
+      const definitive = number ?? (await nextEstimateNumber(estimate.companyId, estimate.jobId))
+      if (await this.numberTaken(estimate.companyId, estimate.jobId, definitive, estimate.id)) {
+        throw duplicateNumber()
+      }
+      estimate.number = definitive
     }
     estimate.status = status
     await estimate.save()
@@ -167,21 +191,130 @@ export default class EstimatesController {
     return { data: invoiceJson(invoice) }
   }
 
+  /** Borrado físico: solo borradores. Los demás se anulan (POST /estimates/:id/void) */
   async destroy(ctx: HttpContext) {
     const estimate = await findForTenant(Estimate, ctx, ctx.params.id)
-    if (estimate.status === 'invoiced') throw new AppError('E_ESTIMATE_LOCKED', 409)
+    if (estimate.status !== 'draft') throw new AppError('E_ESTIMATE_NOT_DRAFT', 409)
     await estimate.delete()
     return { message: t(requestLocale(ctx), 'DELETED') }
   }
 
+  /**
+   * POST /estimates/:id/void { reason } → estado 'void' con motivo; conserva el número.
+   * Un presupuesto facturado no se anula mientras tenga un invoice activo (al anular el
+   * invoice, el presupuesto vuelve a 'approved' y entonces sí se puede anular).
+   */
+  async void(ctx: HttpContext) {
+    const estimate = await findForTenant(Estimate, ctx, ctx.params.id)
+    const { reason } = await ctx.request.validateUsing(voidEstimateValidator)
+    if (estimate.status === 'invoiced') throw new AppError('E_ESTIMATE_INVOICED', 409)
+    if (estimate.status === 'void') throw new AppError('E_ALREADY_VOID', 409)
+    if (!VOIDABLE.includes(estimate.status)) throw new AppError('E_VOID_DRAFT', 409)
+    estimate.merge({ status: 'void', voidReason: reason, voidedAt: DateTime.now() })
+    await estimate.save()
+    return { data: estimateJson(await this.load(ctx)), message: t(requestLocale(ctx), 'VOIDED') }
+  }
+
+  /**
+   * POST /estimates/:id/copy → nuevo borrador con las mismas líneas, obra, cliente y textos,
+   * fecha de hoy y numeración temporal BORR-0001 (el número definitivo llega al enviarlo)
+   */
+  async copy(ctx: HttpContext) {
+    const source = await findForTenant(Estimate, ctx, ctx.params.id)
+    const { issueDate } = await ctx.request.validateUsing(copyEstimateValidator)
+    await source.load('lines')
+    const created = await db.transaction(async (trx) => {
+      const copy = await Estimate.create(
+        {
+          companyId: source.companyId,
+          customerId: source.customerId,
+          jobId: source.jobId,
+          number: null,
+          tempNumber: await nextTempNumber(source.companyId, trx),
+          copiedFromId: source.id,
+          issueDate: issueDate ?? DateTime.now().startOf('day'),
+          validUntil: null,
+          status: 'draft',
+          subtotal: source.subtotal,
+          total: source.total,
+          termsText: source.termsText,
+          reminderText: source.reminderText,
+          notes: source.notes,
+        },
+        { client: trx }
+      )
+      await EstimateLine.createMany(
+        source.lines.map((l) => ({
+          estimateId: copy.id,
+          position: l.position,
+          lineDate: l.lineDate,
+          unitLabel: l.unitLabel,
+          description: l.description,
+          men: l.men,
+          hours: l.hours,
+          amount: l.amount,
+          costCode: l.costCode,
+          isSectionHeader: l.isSectionHeader,
+        })),
+        { client: trx }
+      )
+      return copy
+    })
+    ctx.params.id = created.id
+    ctx.response.status(201)
+    return { data: estimateJson(await this.load(ctx)) }
+  }
+
+  /** GET /estimates/:id/pdf (?download=1 → como adjunto) */
   async pdf(ctx: HttpContext) {
     const estimate = await this.load(ctx)
     const pdf = await renderEstimatePdf(ctx.tenant.company, estimate)
+    const download = ['1', 'true'].includes(String(ctx.request.input('download', '')))
     ctx.response.header('Content-Type', 'application/pdf')
-    ctx.response.header(
-      'Content-Disposition',
-      `inline; filename="estimate-${estimate.number}.pdf"`
-    )
+    ctx.response.header('Content-Disposition', attachment(estimateFileName(estimate, 'pdf'), !download))
+    ctx.response.header('Cache-Control', 'no-store')
     return ctx.response.send(pdf)
+  }
+
+  /** GET /estimates/:id/xlsx → Excel con la plantilla de la empresa, como adjunto */
+  async xlsx(ctx: HttpContext) {
+    const estimate = await this.load(ctx)
+    const file = await renderEstimateXlsx(ctx.tenant.company, estimate)
+    ctx.response.header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    ctx.response.header('Content-Disposition', attachment(estimateFileName(estimate, 'xlsx')))
+    ctx.response.header('Cache-Control', 'no-store')
+    return ctx.response.send(file)
+  }
+
+  /** POST /estimates/export { ids, format } → .zip con varios PDF o Excel */
+  async exportMany(ctx: HttpContext) {
+    const { ids, format } = await ctx.request.validateUsing(exportEstimatesValidator)
+    const estimates = await forTenant(Estimate.query(), ctx)
+      .whereIn('id', ids)
+      .preload('lines')
+      .preload('customer')
+      .preload('job')
+      .orderBy('issue_date')
+    if (estimates.length !== ids.length) throw new AppError('E_ROW_NOT_FOUND', 404)
+
+    const company = ctx.tenant.company
+    const template = format === 'xlsx' ? await estimateTemplateFor(company) : undefined
+    const zip = new JSZip()
+    const used = new Set<string>()
+    for (const estimate of estimates) {
+      let name = estimateFileName(estimate, format)
+      for (let i = 2; used.has(name); i++) name = estimateFileName(estimate, format).replace(/\.(\w+)$/, ` (${i}).$1`)
+      used.add(name)
+      zip.file(
+        name,
+        format === 'pdf' ? await renderEstimatePdf(company, estimate) : await renderEstimateXlsx(company, estimate, template)
+      )
+    }
+    const bytes = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
+    const stamp = DateTime.now().toFormat('MM-dd-yyyy')
+    ctx.response.header('Content-Type', 'application/zip')
+    ctx.response.header('Content-Disposition', attachment(`Presupuestos-${stamp}-${format.toUpperCase()}.zip`))
+    ctx.response.header('Cache-Control', 'no-store')
+    return ctx.response.send(bytes)
   }
 }

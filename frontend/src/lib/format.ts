@@ -5,16 +5,20 @@ const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' 
 /** Importes siempre en dólares (las empresas trabajan en EE. UU.) */
 export const money = (value: number | null | undefined) => usd.format(Number(value ?? 0))
 
-/** Fecha YYYY-MM-DD → formato local (es: 26/10/2026, en: 10/26/2026) */
+/**
+ * Fecha YYYY-MM-DD → formato del idioma, siempre con dos dígitos:
+ * en (EE. UU.) MM/DD/YYYY · es DD/MM/YYYY. Así 12/07/2026 no se confunde con 7 de diciembre.
+ */
 export function formatDate(iso: string | null | undefined) {
   if (!iso) return '—'
-  const [y, m, d] = iso.split('-').map(Number)
-  const date = new Date(Date.UTC(y, m - 1, d))
-  return new Intl.DateTimeFormat(i18n.resolvedLanguage === 'en' ? 'en-US' : 'es-ES', {
-    timeZone: 'UTC',
-  }).format(date)
+  // Marcas de tiempo (con hora): se muestran en la fecha local
+  const local = iso.includes('T') ? new Date(iso).toLocaleDateString('en-CA') : iso.slice(0, 10)
+  const [y, m, d] = local.split('-')
+  if (!y || !m || !d) return '—'
+  return i18n.resolvedLanguage === 'en' ? `${m}/${d}/${y}` : `${d}/${m}/${y}`
 }
 
-export const today = () => new Date().toISOString().slice(0, 10)
+/** Hoy en la fecha local del navegador (toISOString daría mañana por la noche en EE. UU.) */
+export const today = () => new Date().toLocaleDateString('en-CA')
 
 export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100

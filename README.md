@@ -99,7 +99,11 @@ Todas las respuestas exitosas vienen en `{ data: ... }`. Los errores siempre tie
 | CRUD   | `/estimates`                           | company_admin   |
 | POST   | `/estimates/:id/status`                | company_admin   |
 | POST   | `/estimates/:id/invoice`               | company_admin ("Generar invoice") |
-| GET    | `/estimates/:id/pdf`, `/invoices/:id/pdf` | company_admin |
+| GET    | `/estimates/:id/pdf`, `/invoices/:id/pdf` | company_admin (`?download=1` → adjunto) |
+| GET    | `/estimates/:id/xlsx`                  | company_admin (Excel con la plantilla, adjunto) |
+| POST   | `/estimates/:id/copy`, `/estimates/:id/void` { reason } | company_admin |
+| POST   | `/estimates/export` { ids, format: pdf\|xlsx } | company_admin (.zip, hasta 50) |
+| GET/POST/DELETE | `/templates/estimate` (+ GET `download`) | company_admin (plantilla Excel propia) |
 | GET/PUT/DELETE | `/invoices[/:id]`               | company_admin (editar/borrar solo en borrador) |
 | POST   | `/invoices/:id/status`                 | company_admin   |
 | GET    | `/contacts`, POST `/contacts/:id/status` | company_admin |
@@ -198,6 +202,34 @@ WhatsApp con un mensaje ya escrito, formulario de contacto y pie con teléfono y
 - Las vistas previas al compartir el link (WhatsApp, Facebook) leen el HTML sin ejecutar JavaScript, así que
   todavía no muestran la foto ni el nombre de la empresa: para eso hará falta renderizar esas etiquetas en el
   servidor (pendiente).
+
+### Acciones de presupuestos
+
+En la lista de Presupuestos cada fila tiene un menú ⋮ (y casillas para elegir varias):
+
+| Estado | Editar | Eliminar | Anular |
+| --- | --- | --- | --- |
+| Borrador | sí | sí (borrado físico, con confirmación) | — |
+| Enviado | sí | — | sí |
+| Aprobado / Rechazado | solo lectura | — | sí |
+| Facturado | solo lectura | — | no, mientras su invoice no esté anulado |
+| Anulado | solo lectura | — | — |
+
+- **Anular** pide un motivo obligatorio, guarda la fecha y conserva el número (sin huecos en la numeración).
+- **Copiar** crea un borrador con las mismas líneas, obra, cliente y textos, con la fecha de hoy y un
+  número temporal `BORR-0001` (secuencial por empresa). Al marcarlo enviado o aprobado recibe el número
+  definitivo (máx. + 1 de la obra), que se puede cambiar antes de confirmar; un número repetido se rechaza.
+  En PostgreSQL la restricción única (empresa, obra, número) ya admite varios NULL.
+- **PDF**: "Ver / Imprimir" abre el PDF en otra pestaña; "Descargar PDF" lo baja como adjunto.
+  Nombre: `MM-DD-YYYY-Presp-{número}.pdf`.
+- **Excel**: `.xlsx` con la plantilla de la empresa (por defecto, la de BBB:
+  `backend/resources/templates/estimate-bbb.xlsx`; el resto usa `estimate-generic.xlsx`, el mismo formato
+  sin datos de BBB). Se edita el XML de la plantilla para conservar estilos, anchos, celdas combinadas y la
+  tabla `Table1` (exceljs perdía columnas de la tabla); la tabla se amplía si hay más líneas y los totales son
+  fórmulas con su valor guardado. Los datos de la empresa salen de su ficha. Cada empresa puede subir su
+  propia plantilla en **Textos** (.xlsx de hasta 2 MB, sin macros, con la tabla de líneas).
+- **Varios a la vez**: se eligen con las casillas y se descargan en un .zip (PDF o Excel).
+- Fechas: en inglés MM/DD/YYYY y en español DD/MM/YYYY, siempre con dos dígitos.
 
 ### Cabecera (hero) con imagen o video
 

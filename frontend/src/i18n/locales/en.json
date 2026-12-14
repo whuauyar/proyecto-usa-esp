@@ -108,12 +108,16 @@
     "unknown": "An unexpected error occurred",
     "E_ESTIMATE_NOT_APPROVED": "Only an approved estimate can be invoiced",
     "E_ESTIMATE_ALREADY_INVOICED": "This estimate already has an invoice (void it to create another)",
-    "E_ESTIMATE_LOCKED": "An invoiced estimate cannot be modified",
+    "E_ESTIMATE_LOCKED": "Only draft or sent estimates can be changed. Use “Copy” to make a new version.",
     "E_INVOICE_LOCKED": "Only a draft invoice can be modified",
     "E_INVALID_STATUS_CHANGE": "That status change is not allowed",
     "E_IN_USE": "Cannot delete: it has related jobs or estimates",
     "E_TOO_MANY_REQUESTS": "Too many submissions. Please try again later",
-    "E_ALREADY_RATED": "You already rated this work. Thank you!"
+    "E_ALREADY_RATED": "You already rated this work. Thank you!",
+    "E_ESTIMATE_NOT_DRAFT": "Only drafts can be deleted. Other estimates are voided.",
+    "E_ESTIMATE_INVOICED": "The estimate is invoiced: void its invoice first.",
+    "E_ALREADY_VOID": "The estimate is already void.",
+    "E_VOID_DRAFT": "A draft is not voided: delete it."
   },
   "validation": {
     "required": "This field is required",
@@ -134,7 +138,8 @@
     "jobCustomer": "The job has no customer: assign one before creating an estimate",
     "fileContent": "The file content is not a supported format",
     "embedUrl": "Paste a valid YouTube or Vimeo link",
-    "heroMissingFile": "Upload the file or pick a photo first"
+    "heroMissingFile": "Upload the file or pick a photo first",
+    "xlsxTemplate": "The file does not follow the template format (sheet with the Date, Description, # of Men, Hours, Amount, Cost Code, Balance line table)"
   },
   "notFound": {
     "title": "Page not found",
@@ -205,7 +210,8 @@
       "sent": "Sent",
       "approved": "Approved",
       "rejected": "Rejected",
-      "invoiced": "Invoiced"
+      "invoiced": "Invoiced",
+      "void": "Void"
     },
     "invoice": {
       "draft": "Draft",
@@ -296,16 +302,16 @@
     "title": "Estimates",
     "subtitle": "Estimates per job. Once approved, they generate the invoice",
     "new": "New estimate",
-    "editTitle": "Estimate #{{number}}",
+    "editTitle": "Estimate {{number}}",
     "newTitle": "New estimate",
     "empty": "No estimates",
     "allStatuses": "All statuses",
     "back": "Back to estimates",
     "imported": "Imported from {{file}}",
-    "locked": "This estimate has been invoiced and cannot be modified.",
+    "locked": "This estimate has been invoiced and cannot be changed. Use “Copy” to make a new version.",
     "generateInvoice": "Generate invoice",
     "generateConfirm": "Generate the invoice for this estimate? It will be created as a draft so you can review it before issuing.",
-    "confirmDelete": "Delete estimate #{{number}}?",
+    "confirmDelete": "Permanently delete estimate {{number}}? This cannot be undone.",
     "invoicesOf": "Invoices of this estimate",
     "changeStatus": "Change status",
     "fields": {
@@ -324,8 +330,37 @@
       "sent": "Mark as sent",
       "approved": "Approve",
       "rejected": "Reject",
-      "draft": "Back to draft"
-    }
+      "draft": "Back to draft",
+      "edit": "Edit",
+      "view": "View",
+      "copy": "Copy",
+      "printPdf": "View / Print PDF",
+      "downloadPdf": "Download PDF",
+      "downloadXlsx": "Download Excel",
+      "delete": "Delete",
+      "void": "Void"
+    },
+    "readOnly": "This estimate is “{{status}}” and is shown read-only. To change it, use “Copy” and edit the new version.",
+    "voidedInfo": "Voided on {{date}}. Reason: {{reason}}",
+    "tempTag": "Temp. no.",
+    "tempHint": "Temporary number: it gets its final number when marked as sent or approved.",
+    "copiedFrom": "Copy of another estimate · see the original",
+    "copied": "Copy {{label}} created as a draft",
+    "menu": "Actions",
+    "voidTitle": "Void estimate {{number}}",
+    "voidHelp": "The estimate is voided but keeps its number, so the numbering has no gaps. This cannot be undone.",
+    "voidReason": "Reason for voiding",
+    "voidConfirm": "Void estimate",
+    "numberTitle": "Final number",
+    "numberHelp": "This estimate has the temporary number {{label}}. When you {{action}} it, it gets its final number. You can change it if needed.",
+    "numberConfirm": "Confirm",
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "selectAll": "Select all",
+    "zipPdf": "Download PDF (.zip)",
+    "zipXlsx": "Download Excel (.zip)",
+    "clearSelection": "Clear selection",
+    "maxSelection": "You can download up to 50 estimates at once"
   },
   "invoices": {
     "title": "Invoices",
@@ -586,5 +621,16 @@
     "saved": "Saved",
     "playVideo": "Play video",
     "videoTitle": "Company video"
+  },
+  "estimateTemplate": {
+    "title": "Estimate Excel template",
+    "help": "Estimates are downloaded to Excel in this format. Company details come from the company profile.",
+    "current": "In use: your own template",
+    "default": "In use: default template",
+    "download": "Download template",
+    "upload": "Upload my template (.xlsx)",
+    "remove": "Go back to the default template",
+    "uploaded": "Template updated",
+    "rules": "It must be an .xlsx up to 2 MB, without macros, with the “Billing Statement” sheet and the line table. Easiest: download the template, restyle it in Excel and upload it."
   }
 }

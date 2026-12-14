@@ -2,21 +2,16 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { api, ApiError, errorMessage, openPdf } from '../../lib/api'
+import { api, ApiError, errorMessage } from '../../lib/api'
 import type { DocLine, Estimate, EstimateStatus, Invoice, Job } from '../../lib/types'
-import { today } from '../../lib/format'
+import { formatDate, today } from '../../lib/format'
 import Field from '../../components/Field'
 import LinesEditor, { emptyLine } from '../../components/LinesEditor'
 import StatusBadge from '../../components/StatusBadge'
-
-/** Debe coincidir con TRANSITIONS de estimates_controller.ts */
-const TRANSITIONS: Record<EstimateStatus, EstimateStatus[]> = {
-  draft: ['sent', 'approved', 'rejected'],
-  sent: ['draft', 'approved', 'rejected'],
-  approved: ['draft', 'sent', 'rejected'],
-  rejected: ['draft', 'sent'],
-  invoiced: [],
-}
+import ActionsMenu from '../../components/estimates/ActionsMenu'
+import { NumberDialog } from '../../components/estimates/EstimateDialogs'
+import { canDelete, canEdit, canVoid, needsNumber, TRANSITIONS } from '../../components/estimates/estimateRules'
+import { useEstimateActions } from '../../components/estimates/useEstimateActions'
 
 interface Form {
   jobId: number
@@ -47,7 +42,7 @@ export default function EstimateEditorPage() {
 
   const fromEstimate = (e: Estimate): Form => ({
     jobId: e.jobId,
-    number: e.number,
+    number: e.number ?? '',
     issueDate: e.issueDate,
     validUntil: e.validUntil ?? '',
     termsText: e.termsText ?? '',
@@ -113,7 +108,16 @@ export default function EstimateEditorPage() {
     }
   }
 
-  const locked = estimate?.status === 'invoiced'
+  const [numberFor, setNumberFor] = useState<EstimateStatus | null>(null)
+  const { actions, itemsFor, dialogs, error: actionError } = useEstimateActions({
+    onChanged: (e) => {
+      setEstimate(e)
+      setForm(fromEstimate(e))
+    },
+    onDeleted: () => navigate('/estimates'),
+  })
+  // Solo borradores y enviados se editan; el resto, en solo lectura
+  const locked = estimate !== null && !canEdit(estimate)
 
   async function handleSave(e?: FormEvent) {
     e?.preventDefault()
@@ -152,6 +156,10 @@ export default function EstimateEditorPage() {
 
   async function changeStatus(status: EstimateStatus) {
     if (!estimate) return
+    if (needsNumber(estimate, status)) {
+      setNumberFor(status)
+      return
+    }
     setBusy(true)
     setError(null)
     try {
@@ -176,24 +184,6 @@ export default function EstimateEditorPage() {
     }
   }
 
-  async function handleDelete() {
-    if (!estimate || !confirm(t('estimates.confirmDelete', { number: estimate.number }))) return
-    try {
-      await api(`/estimates/${estimate.id}`, { method: 'DELETE' })
-      navigate('/estimates')
-    } catch (err) {
-      setError(errorMessage(err))
-    }
-  }
-
-  async function showPdf() {
-    if (!estimate) return
-    try {
-      await openPdf(`/estimates/${estimate.id}/pdf`)
-    } catch (err) {
-      setError(errorMessage(err))
-    }
-  }
 
   if (!form) {
     return error ? (
@@ -218,15 +208,27 @@ export default function EstimateEditorPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-semibold text-slate-900">
-            {isNew ? t('estimates.newTitle') : t('estimates.editTitle', { number: estimate?.number })}
+            {isNew ? t('estimates.newTitle') : t('estimates.editTitle', { number: estimate?.number !== null ? `#${estimate?.number}` : estimate?.label })}
           </h1>
           {estimate && <StatusBadge kind="estimate" status={estimate.status} />}
         </div>
         {estimate && (
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn-secondary" onClick={showPdf}>
-              {t('doc.pdf')}
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" className="btn-secondary" onClick={() => actions.printPdf(estimate)}>
+              🖨 {t('estimates.actions.printPdf')}
             </button>
+            <button type="button" className="btn-secondary" onClick={() => actions.downloadXlsx(estimate)}>
+              ⬇ Excel
+            </button>
+            <button type="button" className="btn-secondary" onClick={() => actions.copy(estimate)}>
+              ⧉ {t('estimates.actions.copy')}
+            </button>
+            {canVoid(estimate) && (
+              <button type="button" className="btn-danger" onClick={() => actions.void(estimate)}>
+                {t('estimates.actions.void')}
+              </button>
+            )}
+            <ActionsMenu items={itemsFor(estimate, { inDetail: true })} />
             {estimate.status === 'approved' && (
               <button type="button" className="btn-primary" onClick={generateInvoice} disabled={busy}>
                 {t('estimates.generateInvoice')}
@@ -239,7 +241,33 @@ export default function EstimateEditorPage() {
       {estimate?.sourceFile && (
         <p className="text-xs text-slate-500">{t('estimates.imported', { file: estimate.sourceFile })}</p>
       )}
-      {locked && <p className="rounded-lg bg-violet-50 p-3 text-sm text-violet-800">{t('estimates.locked')}</p>}
+      {estimate?.copiedFromId && (
+        <p className="text-xs text-slate-500">
+          <Link to={`/estimates/${estimate.copiedFromId}`} className="hover:underline">
+            ↳ {t('estimates.copiedFrom')}
+          </Link>
+        </p>
+      )}
+      {estimate && estimate.number === null && (
+        <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{t('estimates.tempHint')}</p>
+      )}
+      {estimate?.status === 'void' && (
+        <p className="rounded-lg bg-slate-100 p-3 text-sm text-slate-700">
+          {t('estimates.voidedInfo', { date: formatDate(estimate.voidedAt), reason: estimate.voidReason })}
+        </p>
+      )}
+      {locked && estimate && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-violet-50 p-3 text-sm text-violet-800">
+          <span>
+            {estimate.status === 'invoiced'
+              ? t('estimates.locked')
+              : t('estimates.readOnly', { status: t(`status.estimate.${estimate.status}`) })}
+          </span>
+          <button type="button" className="btn-secondary px-3 py-1.5" onClick={() => actions.copy(estimate)}>
+            ⧉ {t('estimates.actions.copy')}
+          </button>
+        </div>
+      )}
 
       {estimate && TRANSITIONS[estimate.status].length > 0 && (
         <div className="card flex flex-wrap items-center gap-2 p-3">
@@ -281,14 +309,18 @@ export default function EstimateEditorPage() {
           </select>
         </Field>
         <Field label={t('estimates.fields.number')} error={fieldErrors.number}>
-          <input
-            type="number"
-            min={1}
-            className="input"
-            value={form.number}
-            disabled={locked}
-            onChange={(e) => set('number', e.target.value === '' ? '' : Number(e.target.value))}
-          />
+          {estimate && estimate.number === null ? (
+            <input className="input font-mono" value={estimate.label} disabled title={t('estimates.tempHint')} />
+          ) : (
+            <input
+              type="number"
+              min={1}
+              className="input"
+              value={form.number}
+              disabled={locked}
+              onChange={(e) => set('number', e.target.value === '' ? '' : Number(e.target.value))}
+            />
+          )}
         </Field>
         <Field label={t('estimates.fields.customer')}>
           <input className="input" value={selectedJob?.customer?.name ?? estimate?.customer?.name ?? ''} disabled />
@@ -321,13 +353,13 @@ export default function EstimateEditorPage() {
         </Field>
       </section>
 
-      {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {(error ?? actionError) && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error ?? actionError}</p>}
 
       {!locked && (
         <div className="sticky bottom-0 -mx-4 flex items-center justify-between gap-2 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border">
           <div>
-            {estimate && (
-              <button type="button" className="btn-danger" onClick={handleDelete}>
+            {estimate && canDelete(estimate) && (
+              <button type="button" className="btn-danger" onClick={() => actions.remove(estimate)}>
                 {t('doc.delete')}
               </button>
             )}
@@ -339,6 +371,19 @@ export default function EstimateEditorPage() {
             </button>
           </div>
         </div>
+      )}
+      {dialogs}
+      {numberFor && estimate && (
+        <NumberDialog
+          estimate={estimate}
+          status={numberFor}
+          onClose={() => setNumberFor(null)}
+          onDone={(e) => {
+            setNumberFor(null)
+            setEstimate(e)
+            setForm(fromEstimate(e))
+          }}
+        />
       )}
     </form>
   )

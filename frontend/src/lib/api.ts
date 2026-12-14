@@ -120,3 +120,43 @@ export async function openPdf(path: string) {
   }
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
+
+/** Nombre de archivo de la cabecera Content-Disposition (filename* en UTF-8 o filename) */
+function fileNameFrom(header: string | null, fallback: string) {
+  if (!header) return fallback
+  const star = header.match(/filename\*=UTF-8''([^;]+)/i)
+  if (star) return decodeURIComponent(star[1])
+  return header.match(/filename="([^"]+)"/i)?.[1] ?? fallback
+}
+
+/**
+ * Descarga un archivo protegido (PDF, Excel, .zip) como adjunto, con el nombre que da el servidor.
+ */
+export async function downloadFile(path: string, options: { method?: string; body?: unknown } = {}, fallback = 'archivo') {
+  const headers: Record<string, string> = { 'X-Locale': i18n.resolvedLanguage ?? 'es' }
+  const token = tokenStore.get()
+  if (token) headers.Authorization = `Bearer ${token}`
+  if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+  let response: Response
+  try {
+    response = await fetch(`${BASE_URL}${path}`, {
+      method: options.method ?? 'GET',
+      headers,
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    })
+  } catch {
+    throw new ApiError(0, [{ code: 'E_NETWORK', message: i18n.t('errors.E_NETWORK') }])
+  }
+  if (!response.ok) {
+    const data = await response.json().catch(() => null)
+    throw new ApiError(response.status, data?.errors ?? [{ code: 'E_SERVER_ERROR', message: response.statusText }])
+  }
+  const url = URL.createObjectURL(await response.blob())
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileNameFrom(response.headers.get('Content-Disposition'), fallback)
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}

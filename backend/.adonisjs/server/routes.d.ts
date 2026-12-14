@@ -58,6 +58,7 @@ export type ScannedRoutes = {
     'jobs.update_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'jobs.destroy_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'estimates.defaults': { paramsTuple?: []; params?: {} }
+    'estimates.export_many': { paramsTuple?: []; params?: {} }
     'estimates.index': { paramsTuple?: []; params?: {} }
     'estimates.store': { paramsTuple?: []; params?: {} }
     'estimates.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -66,6 +67,13 @@ export type ScannedRoutes = {
     'estimates.status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimates.generate_invoice': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimates.pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimates.xlsx': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimates.copy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimates.void': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimate_template.show': { paramsTuple?: []; params?: {} }
+    'estimate_template.upload': { paramsTuple?: []; params?: {} }
+    'estimate_template.destroy': { paramsTuple?: []; params?: {} }
+    'estimate_template.download': { paramsTuple?: []; params?: {} }
     'invoices.index': { paramsTuple?: []; params?: {} }
     'invoices.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'invoices.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -114,6 +122,9 @@ export type ScannedRoutes = {
     'estimates.index': { paramsTuple?: []; params?: {} }
     'estimates.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimates.pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimates.xlsx': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimate_template.show': { paramsTuple?: []; params?: {} }
+    'estimate_template.download': { paramsTuple?: []; params?: {} }
     'invoices.index': { paramsTuple?: []; params?: {} }
     'invoices.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'invoices.pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -150,6 +161,9 @@ export type ScannedRoutes = {
     'estimates.index': { paramsTuple?: []; params?: {} }
     'estimates.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimates.pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimates.xlsx': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimate_template.show': { paramsTuple?: []; params?: {} }
+    'estimate_template.download': { paramsTuple?: []; params?: {} }
     'invoices.index': { paramsTuple?: []; params?: {} }
     'invoices.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'invoices.pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -171,9 +185,13 @@ export type ScannedRoutes = {
     'customers.store': { paramsTuple?: []; params?: {} }
     'jobs.store': { paramsTuple?: []; params?: {} }
     'jobs.store_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimates.export_many': { paramsTuple?: []; params?: {} }
     'estimates.store': { paramsTuple?: []; params?: {} }
     'estimates.status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimates.generate_invoice': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimates.copy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimates.void': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimate_template.upload': { paramsTuple?: []; params?: {} }
     'invoices.status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'contacts.status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'portfolio.store_category': { paramsTuple?: []; params?: {} }
@@ -215,6 +233,7 @@ export type ScannedRoutes = {
     'jobs.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'jobs.destroy_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'estimates.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'estimate_template.destroy': { paramsTuple?: []; params?: {} }
     'invoices.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'portfolio.destroy_category': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'ratings.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

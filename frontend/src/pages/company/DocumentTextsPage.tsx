@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../auth/AuthContext'
 import DocumentTextsEditor from '../../components/DocumentTextsEditor'
+import EstimateTemplateCard from '../../components/estimates/EstimateTemplateCard'
 
 export default function DocumentTextsPage() {
   const { t } = useTranslation()
@@ -22,6 +23,7 @@ export default function DocumentTextsPage() {
           defaultLocale={company?.defaultLocale ?? 'en'}
         />
       </div>
+      <EstimateTemplateCard />
     </div>
   )
 }

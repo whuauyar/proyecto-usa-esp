@@ -1,4 +1,5 @@
 import type { DateTime } from 'luxon'
+import { estimateLabel } from '#services/estimate_numbering'
 import type Customer from '#models/customer'
 import type Job from '#models/job'
 import type JobPhoto from '#models/job_photo'
@@ -83,6 +84,11 @@ export function estimateJson(e: Estimate) {
   return {
     id: e.id,
     number: e.number,
+    tempNumber: e.tempNumber,
+    label: estimateLabel(e),
+    copiedFromId: e.copiedFromId,
+    voidReason: e.voidReason,
+    voidedAt: e.voidedAt,
     customerId: e.customerId,
     jobId: e.jobId,
     issueDate: day(e.issueDate),

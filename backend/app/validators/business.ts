@@ -1,6 +1,5 @@
 import vine from '@vinejs/vine'
 import { WORK_TYPES, JOB_STATUSES } from '#models/job'
-import { ESTIMATE_STATUSES } from '#models/estimate'
 import { INVOICE_STATUSES } from '#models/invoice'
 
 type Meta = { companyId: number; id?: number }
@@ -115,7 +114,20 @@ export const updateEstimateValidator = vine.withMetaData<Meta>().create({
   lines: lines().optional(),
 })
 export const estimateStatusValidator = vine.create({
-  status: vine.enum(ESTIMATE_STATUSES),
+  status: vine.enum(['draft', 'sent', 'approved', 'rejected'] as const),
+  /** Número definitivo para un presupuesto con numeración temporal (al pasar a enviado/aprobado) */
+  number: vine.number().withoutDecimals().min(1).max(999999).optional(),
+})
+/** Copia: fecha del navegador (hoy en la zona horaria del usuario) */
+export const copyEstimateValidator = vine.create({
+  issueDate: isoDate().optional(),
+})
+export const voidEstimateValidator = vine.create({
+  reason: vine.string().trim().minLength(3).maxLength(500),
+})
+export const exportEstimatesValidator = vine.create({
+  ids: vine.array(vine.number().withoutDecimals().min(1)).minLength(1).maxLength(50).distinct(),
+  format: vine.enum(['pdf', 'xlsx'] as const),
 })
 export const generateInvoiceValidator = vine.create({
   issueDate: isoDate().optional(),

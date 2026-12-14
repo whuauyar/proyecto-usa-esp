@@ -1,4 +1,5 @@
 import pdfmake from 'pdfmake'
+import { estimateLabel } from '#services/estimate_numbering'
 import drive from '@adonisjs/drive/services/main'
 import type Company from '#models/company'
 import type Estimate from '#models/estimate'
@@ -124,7 +125,7 @@ async function render(
 
   const idRows: any[] = []
   if (kind === 'estimate') {
-    idRows.push([{ text: L.estimateNo, bold: true }, String(doc.number)])
+    idRows.push([{ text: L.estimateNo, bold: true }, estimateLabel(doc as Estimate)])
     idRows.push([{ text: L.date, bold: true }, usDate(doc.issueDate)])
   } else {
     const inv = doc as Invoice
@@ -182,7 +183,7 @@ async function render(
     pageSize: 'LETTER',
     pageMargins: [40, 40, 40, 60],
     defaultStyle: { font: 'Helvetica', fontSize: 9, color: '#222222' },
-    info: { title: `${title} ${doc.number}`, author: company.name },
+    info: { title: `${title} ${kind === 'estimate' ? estimateLabel(doc as Estimate) : doc.number}`, author: company.name },
     footer: (current: number, count: number) => ({
       margin: [40, 10, 40, 0],
       columns: [

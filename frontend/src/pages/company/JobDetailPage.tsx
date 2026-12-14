@@ -222,7 +222,7 @@ export default function JobDetailPage() {
             {estimates.map((e) => (
               <li key={e.id}>
                 <Link to={`/estimates/${e.id}`} className="flex items-center justify-between gap-3 py-2.5 hover:bg-slate-50">
-                  <span className="font-medium">#{e.number}</span>
+                  <span className="font-medium">{e.number !== null ? `#${e.number}` : e.label}</span>
                   <span className="text-sm text-slate-500">{formatDate(e.issueDate)}</span>
                   <StatusBadge kind="estimate" status={e.status} />
                   <span className="ml-auto font-medium">{money(e.total)}</span>

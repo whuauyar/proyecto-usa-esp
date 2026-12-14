@@ -33,7 +33,7 @@ export class AuthAccessTokenSchema extends BaseModel {
 }
 
 export class CompanySchema extends BaseModel {
-  static $columns = ['address', 'autoApproveRatings', 'createdAt', 'defaultLocale', 'email', 'heroBgImagePath', 'heroBgPhotoId', 'heroBgType', 'heroBgVideoPath', 'heroMediaEmbedUrl', 'heroMediaImagePath', 'heroMediaPhotoId', 'heroMediaType', 'heroMediaVideoPath', 'heroOverlay', 'id', 'industry', 'insuranceInfo', 'isActive', 'legalName', 'licenseInfo', 'logoBackground', 'logoPath', 'name', 'notificationEmail', 'phone', 'primaryColor', 'secondaryColor', 'slug', 'updatedAt', 'whatsappNumber'] as const
+  static $columns = ['address', 'autoApproveRatings', 'createdAt', 'defaultLocale', 'email', 'estimateTemplatePath', 'heroBgImagePath', 'heroBgPhotoId', 'heroBgType', 'heroBgVideoPath', 'heroMediaEmbedUrl', 'heroMediaImagePath', 'heroMediaPhotoId', 'heroMediaType', 'heroMediaVideoPath', 'heroOverlay', 'id', 'industry', 'insuranceInfo', 'isActive', 'legalName', 'licenseInfo', 'logoBackground', 'logoPath', 'name', 'notificationEmail', 'phone', 'primaryColor', 'secondaryColor', 'slug', 'updatedAt', 'whatsappNumber'] as const
   $columns = CompanySchema.$columns
   @column()
   declare address: string | null
@@ -45,6 +45,8 @@ export class CompanySchema extends BaseModel {
   declare defaultLocale: string
   @column()
   declare email: string | null
+  @column()
+  declare estimateTemplatePath: string | null
   @column()
   declare heroBgImagePath: string | null
   @column()
@@ -204,10 +206,12 @@ export class EstimateLineSchema extends BaseModel {
 }
 
 export class EstimateSchema extends BaseModel {
-  static $columns = ['companyId', 'createdAt', 'customerId', 'id', 'issueDate', 'jobId', 'notes', 'number', 'reminderText', 'sourceFile', 'status', 'subtotal', 'termsText', 'total', 'updatedAt', 'validUntil'] as const
+  static $columns = ['companyId', 'copiedFromId', 'createdAt', 'customerId', 'id', 'issueDate', 'jobId', 'notes', 'number', 'reminderText', 'sourceFile', 'status', 'subtotal', 'tempNumber', 'termsText', 'total', 'updatedAt', 'validUntil', 'voidReason', 'voidedAt'] as const
   $columns = EstimateSchema.$columns
   @column()
   declare companyId: number
+  @column()
+  declare copiedFromId: number | null
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column()
@@ -221,7 +225,7 @@ export class EstimateSchema extends BaseModel {
   @column()
   declare notes: string | null
   @column()
-  declare number: number
+  declare number: number | null
   @column()
   declare reminderText: string | null
   @column()
@@ -231,6 +235,8 @@ export class EstimateSchema extends BaseModel {
   @column()
   declare subtotal: number
   @column()
+  declare tempNumber: number | null
+  @column()
   declare termsText: string | null
   @column()
   declare total: number
@@ -238,6 +244,10 @@ export class EstimateSchema extends BaseModel {
   declare updatedAt: DateTime | null
   @column.date()
   declare validUntil: DateTime | null
+  @column()
+  declare voidReason: string | null
+  @column.dateTime()
+  declare voidedAt: DateTime | null
 }
 
 export class InvoiceLineSchema extends BaseModel {
