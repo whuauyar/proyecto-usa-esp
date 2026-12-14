@@ -710,6 +710,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['defaults']>>>
     }
   }
+  'estimates.export_many': {
+    methods: ["POST"]
+    pattern: '/estimates/export'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/business').exportEstimatesValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/business').exportEstimatesValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['exportMany']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['exportMany']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['exportMany']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'estimates.index': {
     methods: ["GET","HEAD"]
     pattern: '/estimates'
@@ -812,6 +825,97 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['pdf']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['pdf']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['pdf']>>>
+    }
+  }
+  'estimates.xlsx': {
+    methods: ["GET","HEAD"]
+    pattern: '/estimates/:id/xlsx'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['xlsx']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['xlsx']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['xlsx']>>>
+    }
+  }
+  'estimates.copy': {
+    methods: ["POST"]
+    pattern: '/estimates/:id/copy'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/business').copyEstimateValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/business').copyEstimateValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['copy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['copy']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['copy']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'estimates.void': {
+    methods: ["POST"]
+    pattern: '/estimates/:id/void'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/business').voidEstimateValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/business').voidEstimateValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['void']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['void']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['void']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'estimate_template.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/templates/estimate'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/estimate_template_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/estimate_template_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/estimate_template_controller').default['show']>>>
+    }
+  }
+  'estimate_template.upload': {
+    methods: ["POST"]
+    pattern: '/templates/estimate'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/estimate_template_controller').default['upload']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/estimate_template_controller').default['upload']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/estimate_template_controller').default['upload']>>>
+    }
+  }
+  'estimate_template.destroy': {
+    methods: ["DELETE"]
+    pattern: '/templates/estimate'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/estimate_template_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/estimate_template_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/estimate_template_controller').default['destroy']>>>
+    }
+  }
+  'estimate_template.download': {
+    methods: ["GET","HEAD"]
+    pattern: '/templates/estimate/download'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/estimate_template_controller').default['download']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/estimate_template_controller').default['download']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/estimate_template_controller').default['download']>>>
     }
   }
   'invoices.index': {

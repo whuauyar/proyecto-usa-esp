@@ -246,6 +246,18 @@ Panel → **Página pública** (y, para el superadmin, Empresas → Página púb
 - Los archivos van a Drive en `companies/{id}/hero/`; al reemplazar uno se borra el anterior. El tipo se
   comprueba por la firma del archivo, no por la extensión. El límite de subida multipart es de 45 MB.
 
+### Panel de mensajes (botón bajo WhatsApp)
+
+En `/c/:slug`, debajo del botón flotante de WhatsApp hay un botón redondo con el color de la empresa que abre un panel tipo chat (360 px en escritorio, casi pantalla completa en móvil):
+
+- Cabecera con logo, nombre de la empresa, minimizar (−) y cerrar (✕). Esc cierra; el foco queda dentro del panel.
+- Burbuja de saludo configurable por empresa en es/en (**Página pública → Panel de mensajes**; vacío = texto por defecto).
+- Formulario: Nombre*, Correo*, Teléfono (opcional), Asunto*, Mensaje* → **Dejar mensaje**. Al enviar aparece "¡Gracias, {nombre}!…" y el enlace a WhatsApp.
+- Usa el mismo endpoint que "Pide tu cotización" (`POST /api/public/companies/:slug/contact`, con honeypot, límite por IP y aviso por correo) con `source: "chat_widget"` y `subject` (obligatorio en ese origen).
+- El estado (abierto/minimizado) y lo escrito se guardan en `sessionStorage`; si el envío falla no se borra nada.
+- **Contactos** muestra el origen (📝 Pide tu cotización / 💬 Panel de mensajes), el asunto y filtra por origen (`GET /api/contacts?source=chat_widget`).
+- La conversación es una lista de burbujas: el futuro chatbot del rubro podrá responder en el mismo panel (aún no implementado).
+
 ### Cuaderno de trabajos, categorías y calificaciones
 
 - **Categorías** (Panel → Portafolio): cada una es un capítulo del cuaderno, con nombre en español e

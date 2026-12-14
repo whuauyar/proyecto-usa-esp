@@ -95,6 +95,7 @@ export interface ApiDefinition {
   }
   estimates: {
     defaults: typeof routes['estimates.defaults']
+    exportMany: typeof routes['estimates.export_many']
     index: typeof routes['estimates.index']
     store: typeof routes['estimates.store']
     show: typeof routes['estimates.show']
@@ -103,6 +104,15 @@ export interface ApiDefinition {
     status: typeof routes['estimates.status']
     generateInvoice: typeof routes['estimates.generate_invoice']
     pdf: typeof routes['estimates.pdf']
+    xlsx: typeof routes['estimates.xlsx']
+    copy: typeof routes['estimates.copy']
+    void: typeof routes['estimates.void']
+  }
+  estimateTemplate: {
+    show: typeof routes['estimate_template.show']
+    upload: typeof routes['estimate_template.upload']
+    destroy: typeof routes['estimate_template.destroy']
+    download: typeof routes['estimate_template.download']
   }
   invoices: {
     index: typeof routes['invoices.index']

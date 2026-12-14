@@ -25,6 +25,8 @@ export const heroSettingsValidator = vine.withMetaData<Meta>().create({
   mediaPhotoId: portfolioPhoto().nullable().optional(),
   embedUrl: vine.string().trim().maxLength(300).nullable().optional(),
   logoBackground: vine.enum(['white', 'transparent', 'dark'] as const).optional(),
+  chatGreetingEs: vine.string().trim().maxLength(500).nullable().optional(),
+  chatGreetingEn: vine.string().trim().maxLength(500).nullable().optional(),
 })
 
 export const heroImageValidator = vine.create({

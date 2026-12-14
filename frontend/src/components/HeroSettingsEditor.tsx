@@ -6,7 +6,7 @@ import type { Company, HeroMedia, HeroSettings, HeroSlot, PublicCompany, PublicH
 import HeroSection from '../pages/public/HeroSection'
 
 type Photo = { id: number; url: string; caption: string | null }
-type Draft = Pick<HeroSettings, 'bgType' | 'bgPhotoId' | 'overlay' | 'mediaType' | 'mediaPhotoId' | 'embedUrl' | 'logoBackground'>
+type Draft = Pick<HeroSettings, 'bgType' | 'bgPhotoId' | 'overlay' | 'mediaType' | 'mediaPhotoId' | 'embedUrl' | 'logoBackground' | 'chatGreetingEs' | 'chatGreetingEn'>
 
 const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp'
 const VIDEO_ACCEPT = 'video/mp4,video/webm'
@@ -64,6 +64,8 @@ export default function HeroSettingsEditor({ company, apiBase }: { company: Comp
       mediaPhotoId: s.mediaPhotoId,
       embedUrl: s.embedUrl,
       logoBackground: s.logoBackground,
+      chatGreetingEs: s.chatGreetingEs,
+      chatGreetingEn: s.chatGreetingEn,
     })
   }
 
@@ -314,6 +316,36 @@ export default function HeroSettingsEditor({ company, apiBase }: { company: Comp
           label={(v) => t(`hero.logoBg.${v}`)}
           onChange={(logoBackground) => set({ logoBackground })}
         />
+      </section>
+
+      {/* Saludo del panel de mensajes */}
+      <section className="card space-y-3 p-5">
+        <div>
+          <h2 className="font-semibold text-slate-900">💬 {t('hero.chat')}</h2>
+          <p className="text-sm text-slate-500">{t('hero.chatHelp')}</p>
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          {(['Es', 'En'] as const).map((l) => {
+            const key = `chatGreeting${l}` as const
+            return (
+              <div key={l}>
+                <label className="label" htmlFor={`hero-${key}`}>
+                  {t(`hero.${key}`)}
+                </label>
+                <textarea
+                  id={`hero-${key}`}
+                  className="input"
+                  rows={3}
+                  maxLength={500}
+                  placeholder={t('chat.greeting', { lng: l.toLowerCase() })}
+                  value={draft[key] ?? ''}
+                  onChange={(e) => set({ [key]: e.target.value })}
+                />
+                {fieldErrors[key] && <p className="mt-1 text-sm text-red-600">{fieldErrors[key]}</p>}
+              </div>
+            )
+          })}
+        </div>
       </section>
 
       <div className="sticky bottom-3 flex items-center justify-end gap-3 rounded-xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur">

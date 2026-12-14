@@ -33,12 +33,16 @@ export class AuthAccessTokenSchema extends BaseModel {
 }
 
 export class CompanySchema extends BaseModel {
-  static $columns = ['address', 'autoApproveRatings', 'createdAt', 'defaultLocale', 'email', 'estimateTemplatePath', 'heroBgImagePath', 'heroBgPhotoId', 'heroBgType', 'heroBgVideoPath', 'heroMediaEmbedUrl', 'heroMediaImagePath', 'heroMediaPhotoId', 'heroMediaType', 'heroMediaVideoPath', 'heroOverlay', 'id', 'industry', 'insuranceInfo', 'isActive', 'legalName', 'licenseInfo', 'logoBackground', 'logoPath', 'name', 'notificationEmail', 'phone', 'primaryColor', 'secondaryColor', 'slug', 'updatedAt', 'whatsappNumber'] as const
+  static $columns = ['address', 'autoApproveRatings', 'chatGreetingEn', 'chatGreetingEs', 'createdAt', 'defaultLocale', 'email', 'estimateTemplatePath', 'heroBgImagePath', 'heroBgPhotoId', 'heroBgType', 'heroBgVideoPath', 'heroMediaEmbedUrl', 'heroMediaImagePath', 'heroMediaPhotoId', 'heroMediaType', 'heroMediaVideoPath', 'heroOverlay', 'id', 'industry', 'insuranceInfo', 'isActive', 'legalName', 'licenseInfo', 'logoBackground', 'logoPath', 'name', 'notificationEmail', 'phone', 'primaryColor', 'secondaryColor', 'slug', 'updatedAt', 'whatsappNumber'] as const
   $columns = CompanySchema.$columns
   @column()
   declare address: string | null
   @column()
   declare autoApproveRatings: boolean
+  @column()
+  declare chatGreetingEn: string | null
+  @column()
+  declare chatGreetingEs: string | null
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column()
@@ -123,7 +127,7 @@ export class CompanyDocumentTextSchema extends BaseModel {
 }
 
 export class ContactRequestSchema extends BaseModel {
-  static $columns = ['companyId', 'createdAt', 'email', 'id', 'interest', 'ipHash', 'locale', 'message', 'name', 'phone', 'status', 'updatedAt'] as const
+  static $columns = ['companyId', 'createdAt', 'email', 'id', 'interest', 'ipHash', 'locale', 'message', 'name', 'phone', 'source', 'status', 'subject', 'updatedAt'] as const
   $columns = ContactRequestSchema.$columns
   @column()
   declare companyId: number
@@ -146,7 +150,11 @@ export class ContactRequestSchema extends BaseModel {
   @column()
   declare phone: string | null
   @column()
+  declare source: string
+  @column()
   declare status: string
+  @column()
+  declare subject: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }

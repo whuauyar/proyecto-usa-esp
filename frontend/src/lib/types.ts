@@ -149,6 +149,8 @@ export interface ContactRequest {
   phone: string | null
   message: string
   interest: string | null
+  subject: string | null
+  source: 'quote_form' | 'chat_widget'
   locale: string
   status: ContactStatus
   createdAt: string
@@ -169,6 +171,8 @@ export interface PublicCompany {
   address: string | null
   defaultLocale: Locale
   hero?: PublicHero
+  /** Saludo del panel de mensajes; null = texto por defecto */
+  chatGreeting?: { es: string | null; en: string | null }
 }
 
 export type LogoBackground = 'white' | 'transparent' | 'dark'
@@ -201,6 +205,8 @@ export interface HeroSettings {
   mediaPhotoId: number | null
   embedUrl: string | null
   logoBackground: LogoBackground
+  chatGreetingEs: string | null
+  chatGreetingEn: string | null
   files: Record<HeroSlot, string | null>
   preview: PublicHero
 }

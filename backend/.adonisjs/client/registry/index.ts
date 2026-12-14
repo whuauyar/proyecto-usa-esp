@@ -332,6 +332,12 @@ const routes = {
     tokens: [[0,"estimates"],[0,"defaults"]],
     types: placeholder as Registry['estimates.defaults']['types'],
   },
+  'estimates.export_many': {
+    methods: ["POST"],
+    pattern: '/estimates/export',
+    tokens: [[0,"estimates"],[0,"export"]],
+    types: placeholder as Registry['estimates.export_many']['types'],
+  },
   'estimates.index': {
     methods: ["GET","HEAD"],
     pattern: '/estimates',
@@ -379,6 +385,48 @@ const routes = {
     pattern: '/estimates/:id/pdf',
     tokens: [[0,"estimates"],[1,"id"],[0,"pdf"]],
     types: placeholder as Registry['estimates.pdf']['types'],
+  },
+  'estimates.xlsx': {
+    methods: ["GET","HEAD"],
+    pattern: '/estimates/:id/xlsx',
+    tokens: [[0,"estimates"],[1,"id"],[0,"xlsx"]],
+    types: placeholder as Registry['estimates.xlsx']['types'],
+  },
+  'estimates.copy': {
+    methods: ["POST"],
+    pattern: '/estimates/:id/copy',
+    tokens: [[0,"estimates"],[1,"id"],[0,"copy"]],
+    types: placeholder as Registry['estimates.copy']['types'],
+  },
+  'estimates.void': {
+    methods: ["POST"],
+    pattern: '/estimates/:id/void',
+    tokens: [[0,"estimates"],[1,"id"],[0,"void"]],
+    types: placeholder as Registry['estimates.void']['types'],
+  },
+  'estimate_template.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/templates/estimate',
+    tokens: [[0,"templates"],[0,"estimate"]],
+    types: placeholder as Registry['estimate_template.show']['types'],
+  },
+  'estimate_template.upload': {
+    methods: ["POST"],
+    pattern: '/templates/estimate',
+    tokens: [[0,"templates"],[0,"estimate"]],
+    types: placeholder as Registry['estimate_template.upload']['types'],
+  },
+  'estimate_template.destroy': {
+    methods: ["DELETE"],
+    pattern: '/templates/estimate',
+    tokens: [[0,"templates"],[0,"estimate"]],
+    types: placeholder as Registry['estimate_template.destroy']['types'],
+  },
+  'estimate_template.download': {
+    methods: ["GET","HEAD"],
+    pattern: '/templates/estimate/download',
+    tokens: [[0,"templates"],[0,"estimate"],[0,"download"]],
+    types: placeholder as Registry['estimate_template.download']['types'],
   },
   'invoices.index': {
     methods: ["GET","HEAD"],

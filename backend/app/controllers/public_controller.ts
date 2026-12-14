@@ -42,6 +42,8 @@ export function publicCompanyJson(c: Company) {
     whatsappNumber: c.whatsappNumber,
     address: c.address,
     defaultLocale: c.defaultLocale,
+    /** Saludo del panel de mensajes (null = texto por defecto del idioma) */
+    chatGreeting: { es: c.chatGreetingEs, en: c.chatGreetingEn },
   }
 }
 
@@ -211,6 +213,8 @@ export default class PublicController {
       phone: data.phone ?? null,
       message: data.message,
       interest: data.interest ?? null,
+      subject: data.subject ?? null,
+      source: data.source ?? 'quote_form',
       locale,
       ipHash: hashValue(request.ip()),
       status: 'new',

@@ -10,6 +10,8 @@ import type { PublicHero } from '../../lib/types'
 import { waLink } from '../../lib/whatsapp'
 import LanguageSwitcher from '../../components/LanguageSwitcher'
 import CompanyLogo from '../../components/CompanyLogo'
+import WhatsAppIcon from '../../components/WhatsAppIcon'
+import ChatWidget from './ChatWidget'
 
 const DEFAULT_HERO: PublicHero = {
   background: { type: 'none' },
@@ -190,19 +192,8 @@ export default function PublicCompanyPage() {
         </div>
       </footer>
 
-      {/* Botón flotante de WhatsApp */}
-      {whatsapp && (
-        <a
-          href={whatsapp}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={t('public.whatsappButton')}
-          title={t('public.whatsappButton')}
-          className="fixed bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl transition hover:scale-105"
-        >
-          <WhatsAppIcon className="h-8 w-8" />
-        </a>
-      )}
+      {/* Botones flotantes: WhatsApp arriba y, debajo, el panel de mensajes */}
+      <ChatWidget company={company} whatsapp={whatsapp} />
 
     </div>
   )
@@ -349,10 +340,3 @@ function FormField({ label, error, children }: { label: string; error?: string; 
   )
 }
 
-function WhatsAppIcon({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M16.04 3C9 3 3.28 8.7 3.28 15.73c0 2.25.59 4.45 1.7 6.39L3.17 29l7.07-1.85a12.74 12.74 0 0 0 5.8 1.4h.01c7.03 0 12.76-5.7 12.76-12.73C28.8 8.7 23.07 3 16.04 3Zm0 23.4h-.01a10.6 10.6 0 0 1-5.4-1.48l-.39-.23-4.2 1.1 1.12-4.09-.25-.42a10.56 10.56 0 0 1-1.63-5.55c0-5.85 4.77-10.6 10.65-10.6 5.86 0 10.64 4.75 10.64 10.6 0 5.85-4.78 10.67-10.53 10.67Zm5.83-7.94c-.32-.16-1.89-.93-2.18-1.04-.29-.1-.5-.16-.72.16-.21.32-.82 1.04-1 1.25-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.58-.95-.84-1.59-1.88-1.78-2.2-.18-.32-.02-.49.14-.65.15-.14.32-.37.48-.56.16-.19.21-.32.32-.53.1-.21.05-.4-.03-.56-.08-.16-.72-1.72-.98-2.36-.26-.62-.52-.53-.72-.54h-.61c-.21 0-.56.08-.85.4-.29.32-1.11 1.09-1.11 2.65s1.14 3.08 1.3 3.29c.16.21 2.24 3.42 5.43 4.8.76.33 1.35.52 1.81.67.76.24 1.45.2 2 .12.61-.09 1.89-.77 2.15-1.51.27-.75.27-1.38.19-1.52-.08-.13-.29-.21-.61-.37Z" />
-    </svg>
-  )
-}

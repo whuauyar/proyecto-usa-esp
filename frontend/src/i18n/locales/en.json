@@ -439,7 +439,14 @@
     "notifyTitle": "Email notifications",
     "notifyHelp": "Every new contact is sent to this email. If empty, the company email is used.",
     "notifyNone": "No email configured: contacts are only shown here.",
-    "greeting": "Hi {{name}}, this is {{company}} following up on your request."
+    "greeting": "Hi {{name}}, this is {{company}} following up on your request.",
+    "sourceLabel": "Source",
+    "subject": "Subject",
+    "sources": {
+      "all": "All",
+      "quote_form": "Get a quote",
+      "chat_widget": "Message panel"
+    }
   },
   "public": {
     "quote": "Get a quote",
@@ -620,7 +627,11 @@
     "tooBigVideo": "The video is larger than 40 MB",
     "saved": "Saved",
     "playVideo": "Play video",
-    "videoTitle": "Company video"
+    "videoTitle": "Company video",
+    "chat": "Message panel",
+    "chatHelp": "Greeting visitors see when they open the message button. Leave it empty to use the default text.",
+    "chatGreetingEs": "Greeting in Spanish",
+    "chatGreetingEn": "Greeting in English"
   },
   "estimateTemplate": {
     "title": "Estimate Excel template",
@@ -632,5 +643,20 @@
     "remove": "Go back to the default template",
     "uploaded": "Template updated",
     "rules": "It must be an .xlsx up to 2 MB, without macros, with the “Billing Statement” sheet and the line table. Easiest: download the template, restyle it in Excel and upload it."
+  },
+  "chat": {
+    "open": "Leave us a message",
+    "close": "Close the message panel",
+    "minimize": "Minimize",
+    "restore": "Open the message panel",
+    "minimizedLabel": "Leave us a message",
+    "offline": "Advisors unavailable right now",
+    "greeting": "Hi! Our advisors are not available at the moment. Leave us a message and we will contact you as soon as possible.",
+    "formLabel": "Form to leave a message",
+    "subject": "Subject",
+    "send": "Leave message",
+    "thanks": "Thank you, {{name}}! We received your message and will contact you as soon as possible.",
+    "alsoWhatsapp": "You can also write to us on WhatsApp",
+    "another": "Send another message"
   }
 }

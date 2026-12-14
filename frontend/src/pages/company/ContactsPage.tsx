@@ -19,20 +19,24 @@ export default function ContactsPage() {
   const { company } = useAuth()
   const [contacts, setContacts] = useState<ContactRequest[]>([])
   const [status, setStatus] = useState<string>('')
+  const [source, setSource] = useState<string>('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      setContacts(await api<ContactRequest[]>(`/contacts${status ? `?status=${status}` : ''}`))
+      const qs = new URLSearchParams()
+      if (status) qs.set('status', status)
+      if (source) qs.set('source', source)
+      setContacts(await api<ContactRequest[]>(`/contacts${qs.size ? `?${qs}` : ''}`))
       setError(null)
     } catch (err) {
       setError(errorMessage(err))
     } finally {
       setLoading(false)
     }
-  }, [status])
+  }, [status, source])
 
   useEffect(() => {
     load()
@@ -76,6 +80,14 @@ export default function ContactsPage() {
             {s ? t(`contacts.status.${s}`) : t('contacts.all')}
           </button>
         ))}
+        <label className="ml-auto flex items-center gap-2 text-sm text-slate-600">
+          {t('contacts.sourceLabel')}
+          <select className="input w-auto py-1 text-sm" value={source} onChange={(e) => setSource(e.target.value)}>
+            <option value="">{t('contacts.sources.all')}</option>
+            <option value="quote_form">{t('contacts.sources.quote_form')}</option>
+            <option value="chat_widget">{t('contacts.sources.chat_widget')}</option>
+          </select>
+        </label>
       </div>
 
       {error && <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
@@ -95,6 +107,10 @@ export default function ContactsPage() {
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${COLORS[c.status]}`}>
                       {t(`contacts.status.${c.status}`)}
                     </span>
+                    <span className={`rounded-full px-2 py-0.5 text-xs ${c.source === 'chat_widget' ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-600'}`}>
+                      {c.source === 'chat_widget' ? '💬 ' : '📝 '}
+                      {t(`contacts.sources.${c.source}`)}
+                    </span>
                     <span className="text-xs uppercase text-slate-400">{c.locale}</span>
                   </div>
                   <p className="text-xs text-slate-500">{dateFmt.format(new Date(c.createdAt))}</p>
@@ -112,6 +128,11 @@ export default function ContactsPage() {
                   ))}
                 </select>
               </div>
+              {c.subject && (
+                <p className="mt-2 text-sm font-medium text-slate-900">
+                  <span className="font-normal text-slate-500">{t('contacts.subject')}:</span> {c.subject}
+                </p>
+              )}
               {c.interest && (
                 <p className="mt-2 text-sm">
                   <span className="text-slate-500">{t('contacts.interest')}:</span> {c.interest}

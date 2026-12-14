@@ -20,6 +20,9 @@ const LABELS = {
     email: 'Correo',
     phone: 'Teléfono',
     interest: 'Interés',
+    subjectLabel: 'Asunto',
+    source: 'Origen',
+    sources: { quote_form: 'Formulario «Pide tu cotización»', chat_widget: 'Panel de mensajes' },
     message: 'Mensaje',
     whatsapp: 'Responder por WhatsApp',
     reply: 'Responder por correo',
@@ -33,6 +36,9 @@ const LABELS = {
     email: 'Email',
     phone: 'Phone',
     interest: 'Interest',
+    subjectLabel: 'Subject',
+    source: 'Source',
+    sources: { quote_form: '“Get a quote” form', chat_widget: 'Message panel' },
     message: 'Message',
     whatsapp: 'Reply on WhatsApp',
     reply: 'Reply by email',
@@ -67,7 +73,7 @@ export default class NewContactNotification extends BaseMail {
     this.message
       .to(this.to)
       .replyTo(c.email, c.name)
-      .subject(l.subject(c.name))
+      .subject(c.subject ? `${l.subject(c.name)} · ${c.subject}` : l.subject(c.name))
       .html(
         `<!doctype html><html><body style="margin:0;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#0f172a">
 <div style="max-width:560px;margin:0 auto;padding:24px">
@@ -78,6 +84,8 @@ export default class NewContactNotification extends BaseMail {
       ${row(l.name, esc(c.name))}
       ${row(l.email, `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`)}
       ${row(l.phone, c.phone ? esc(c.phone) : null)}
+      ${row(l.source, esc(l.sources[c.source] ?? c.source))}
+      ${row(l.subjectLabel, c.subject ? esc(c.subject) : null)}
       ${row(l.interest, c.interest ? esc(c.interest) : null)}
       ${row(l.message, esc(c.message).replace(/\n/g, '<br>'))}
     </table>
@@ -96,6 +104,8 @@ export default class NewContactNotification extends BaseMail {
           `${l.name}: ${c.name}`,
           `${l.email}: ${c.email}`,
           c.phone ? `${l.phone}: ${c.phone}` : null,
+          `${l.source}: ${l.sources[c.source] ?? c.source}`,
+          c.subject ? `${l.subjectLabel}: ${c.subject}` : null,
           c.interest ? `${l.interest}: ${c.interest}` : null,
           '',
           c.message,

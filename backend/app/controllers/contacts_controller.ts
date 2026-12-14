@@ -11,6 +11,8 @@ export function contactJson(c: ContactRequest) {
     phone: c.phone,
     message: c.message,
     interest: c.interest,
+    subject: c.subject,
+    source: c.source,
     locale: c.locale,
     status: c.status,
     createdAt: c.createdAt,
@@ -23,6 +25,8 @@ export default class ContactsController {
     const query = forTenant(ContactRequest.query(), ctx).orderBy('created_at', 'desc').limit(500)
     const status = ctx.request.input('status')
     if (status) query.where('status', status)
+    const source = ctx.request.input('source')
+    if (source === 'quote_form' || source === 'chat_widget') query.where('source', source)
     return { data: (await query).map(contactJson) }
   }
 

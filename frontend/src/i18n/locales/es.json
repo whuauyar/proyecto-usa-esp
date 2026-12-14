@@ -439,7 +439,14 @@
     "notifyTitle": "Avisos por correo",
     "notifyHelp": "Cada contacto nuevo se envía a este correo. Si lo dejas vacío se usa el correo de la empresa.",
     "notifyNone": "Sin correo configurado: los contactos solo se ven aquí.",
-    "greeting": "Hola {{name}}, le escribimos de {{company}} por su consulta."
+    "greeting": "Hola {{name}}, le escribimos de {{company}} por su consulta.",
+    "sourceLabel": "Origen",
+    "subject": "Asunto",
+    "sources": {
+      "all": "Todos",
+      "quote_form": "Pide tu cotización",
+      "chat_widget": "Panel de mensajes"
+    }
   },
   "public": {
     "quote": "Pedir cotización",
@@ -620,7 +627,11 @@
     "tooBigVideo": "El video supera 40 MB",
     "saved": "Guardado",
     "playVideo": "Reproducir video",
-    "videoTitle": "Video de la empresa"
+    "videoTitle": "Video de la empresa",
+    "chat": "Panel de mensajes",
+    "chatHelp": "Saludo que ve el visitante al abrir el botón de mensajes. Déjalo vacío para usar el texto por defecto.",
+    "chatGreetingEs": "Saludo en español",
+    "chatGreetingEn": "Saludo en inglés"
   },
   "estimateTemplate": {
     "title": "Plantilla Excel de presupuestos",
@@ -632,5 +643,20 @@
     "remove": "Volver a la plantilla por defecto",
     "uploaded": "Plantilla actualizada",
     "rules": "Debe ser un .xlsx de hasta 2 MB, sin macros, con la hoja «Billing Statement» y la tabla de líneas. Lo más fácil: descarga la plantilla, cámbiale el diseño en Excel y súbela."
+  },
+  "chat": {
+    "open": "Déjanos un mensaje",
+    "close": "Cerrar el panel de mensajes",
+    "minimize": "Minimizar",
+    "restore": "Abrir el panel de mensajes",
+    "minimizedLabel": "Déjanos un mensaje",
+    "offline": "Asesores no disponibles ahora",
+    "greeting": "¡Hola! Por el momento nuestros asesores no están disponibles. Déjanos un mensaje y te contactaremos lo antes posible.",
+    "formLabel": "Formulario para dejar un mensaje",
+    "subject": "Asunto",
+    "send": "Dejar mensaje",
+    "thanks": "¡Gracias, {{name}}! Recibimos tu mensaje y te contactaremos lo antes posible.",
+    "alsoWhatsapp": "Escríbenos también por WhatsApp",
+    "another": "Enviar otro mensaje"
   }
 }

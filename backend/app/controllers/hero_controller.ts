@@ -94,6 +94,8 @@ export default class HeroController {
     if (data.mediaType !== undefined) company.heroMediaType = data.mediaType
     if (data.overlay !== undefined) company.heroOverlay = data.overlay
     if (data.logoBackground !== undefined) company.logoBackground = data.logoBackground
+    if (data.chatGreetingEs !== undefined) company.chatGreetingEs = data.chatGreetingEs || null
+    if (data.chatGreetingEn !== undefined) company.chatGreetingEn = data.chatGreetingEn || null
 
     checkConsistency(company)
     await company.save()

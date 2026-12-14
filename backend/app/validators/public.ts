@@ -1,5 +1,5 @@
 import vine from '@vinejs/vine'
-import { CONTACT_STATUSES } from '#models/contact_request'
+import { CONTACT_SOURCES, CONTACT_STATUSES } from '#models/contact_request'
 
 /**
  * Formulario de contacto de la página pública. `website` es un campo trampa
@@ -17,6 +17,9 @@ export const publicContactValidator = vine.create({
     .optional(),
   message: vine.string().trim().minLength(5).maxLength(3000),
   interest: vine.string().trim().maxLength(200).nullable().optional(),
+  /** Asunto: obligatorio en el panel de mensajes (chat_widget) */
+  subject: vine.string().trim().minLength(2).maxLength(200).optional().requiredWhen('source', '=', 'chat_widget'),
+  source: vine.enum(CONTACT_SOURCES).optional(),
   locale: vine.enum(['es', 'en']).optional(),
   website: vine.string().maxLength(500).nullable().optional(),
 })

@@ -165,6 +165,8 @@ export async function heroAdminJson(company: Company) {
     mediaPhotoId: company.heroMediaPhotoId,
     embedUrl: company.heroMediaEmbedUrl,
     logoBackground: company.logoBackground,
+    chatGreetingEs: company.chatGreetingEs,
+    chatGreetingEn: company.chatGreetingEn,
     files: {
       'bg-image': fileUrl(company, 'bg-image', company.heroBgImagePath),
       'bg-video': fileUrl(company, 'bg-video', company.heroBgVideoPath),
