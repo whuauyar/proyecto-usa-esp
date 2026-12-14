@@ -553,6 +553,10 @@
       "sendRating": "Send rating",
       "moderated": "Ratings are moderated before they are published.",
       "reducedMotion": "Reduced motion: pages change with a fade."
+    },
+    "visitor": {
+      "remember": "Remember my details on this device",
+      "notYou": "Not you? Clear"
     }
   },
   "portfolio": {

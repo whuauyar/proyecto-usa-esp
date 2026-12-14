@@ -3,6 +3,8 @@ import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError, errorMessage } from '../../lib/api'
 import { StarIcon } from './Stars'
+import RememberMe from './RememberMe'
+import { forgetVisitor, hasVisitorProfile, loadVisitorProfile, rememberVisitor } from '../../lib/visitorProfile'
 
 /**
  * Formulario para calificar una OBRA (1 a 5 estrellas, comentario y nombre
@@ -23,7 +25,10 @@ export default function RatingDialog({
   const [stars, setStars] = useState(0)
   const [hover, setHover] = useState(0)
   const [comment, setComment] = useState('')
-  const [authorName, setAuthorName] = useState('')
+  // Nombre precargado con lo recordado en este dispositivo (el autorrelleno del navegador también puede ofrecerlo)
+  const [authorName, setAuthorName] = useState(() => loadVisitorProfile().name)
+  const [remember, setRemember] = useState(true)
+  const [remembered, setRemembered] = useState(hasVisitorProfile)
   const [website, setWebsite] = useState('') // trampa para bots
   const [sending, setSending] = useState(false)
   const [done, setDone] = useState<string | null>(null)
@@ -48,6 +53,7 @@ export default function RatingDialog({
         `/public/companies/${encodeURIComponent(slug)}/jobs/${job.id}/ratings`,
         { method: 'POST', body: { stars, comment: comment || null, authorName: authorName || null, website } }
       )
+      if (authorName.trim() || !remember) rememberVisitor({ name: authorName }, remember)
       setDone(res.message)
       onRated(job.id)
     } catch (err) {
@@ -96,7 +102,7 @@ export default function RatingDialog({
             </button>
           </div>
         ) : (
-          <form onSubmit={submit} className="mt-4 space-y-4">
+          <form onSubmit={submit} className="mt-4 space-y-4" id="rating-form" name="rating" autoComplete="on">
             <fieldset>
               <legend className="label">{t('public.portfolio.yourRating')}</legend>
               <div className="flex gap-1" onMouseLeave={() => setHover(0)}>
@@ -133,7 +139,29 @@ export default function RatingDialog({
               <label className="label" htmlFor="rating-name">
                 {t('public.portfolio.authorName')}
               </label>
-              <input id="rating-name" className="input" maxLength={80} value={authorName} onChange={(e) => setAuthorName(e.target.value)} />
+              <input
+                id="rating-name"
+                name="name"
+                type="text"
+                autoComplete="name"
+                className="input"
+                maxLength={80}
+                value={authorName}
+                onChange={(e) => setAuthorName(e.target.value)}
+              />
+              <div className="mt-1.5">
+                <RememberMe
+                  id="rating-remember"
+                  remember={remember}
+                  onRememberChange={setRemember}
+                  showForget={remembered}
+                  onForget={() => {
+                    forgetVisitor()
+                    setRemembered(false)
+                    setAuthorName('')
+                  }}
+                />
+              </div>
             </div>
             {/* Campo trampa: invisible para personas */}
             <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">

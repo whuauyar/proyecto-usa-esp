@@ -553,6 +553,10 @@
       "sendRating": "Enviar calificación",
       "moderated": "Las calificaciones se moderan antes de publicarse.",
       "reducedMotion": "Animaciones reducidas: las páginas cambian con un fundido."
+    },
+    "visitor": {
+      "remember": "Recordar mis datos en este dispositivo",
+      "notYou": "¿No eres tú? Borrar"
     }
   },
   "portfolio": {

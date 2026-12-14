@@ -305,6 +305,10 @@ En `/c/:slug`, debajo del botón flotante de WhatsApp hay un botón redondo con 
 - **Contactos** muestra el origen (📝 Pide tu cotización / 💬 Panel de mensajes), el asunto y filtra por origen (`GET /api/contacts?source=chat_widget`).
 - La conversación es una lista de burbujas: el futuro chatbot del rubro podrá responder en el mismo panel (aún no implementado).
 
+### Datos del visitante recordados
+
+En "Pide tu cotización", el panel de mensajes y "Califica este trabajo", los campos nombre, correo y teléfono llevan `name`/`autocomplete` (`name`, `email`, `tel`) dentro de un `<form>`, así que Chrome, Edge y Safari ofrecen el autorrelleno del navegador. Además, tras un envío correcto, lo escrito se guarda en `localStorage` (`visitor_profile`, el mismo para todas las empresas) y se precarga la próxima vez. La casilla "Recordar mis datos en este dispositivo" viene marcada; si se desmarca, no se guarda nada y se borra lo recordado. El enlace "¿No eres tú? Borrar" limpia los datos. Ninguna página web puede leer directamente el nombre del perfil del navegador: solo el autorrelleno puede ofrecerlo.
+
 ### Cuaderno de trabajos, categorías y calificaciones
 
 - **Categorías** (Panel → Portafolio): cada una es un capítulo del cuaderno, con nombre en español e

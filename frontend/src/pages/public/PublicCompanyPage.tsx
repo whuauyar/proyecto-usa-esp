@@ -12,6 +12,8 @@ import LanguageSwitcher from '../../components/LanguageSwitcher'
 import CompanyLogo from '../../components/CompanyLogo'
 import WhatsAppIcon from '../../components/WhatsAppIcon'
 import ChatWidget from './ChatWidget'
+import RememberMe from './RememberMe'
+import { forgetVisitor, hasVisitorProfile, loadVisitorProfile, rememberVisitor } from '../../lib/visitorProfile'
 import InterestSelect, { type Service } from './InterestSelect'
 
 const DEFAULT_HERO: PublicHero = {
@@ -203,7 +205,9 @@ export default function PublicCompanyPage() {
 function ContactSection({ company, whatsapp }: { company: PublicCompany; whatsapp: string | null }) {
   const { t, i18n } = useTranslation()
   const empty = { name: '', email: '', phone: '', interest: '', message: '', website: '' }
-  const [form, setForm] = useState(empty)
+  const [form, setForm] = useState(() => ({ ...empty, ...loadVisitorProfile() }))
+  const [remember, setRemember] = useState(true)
+  const [remembered, setRemembered] = useState(hasVisitorProfile)
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -224,8 +228,10 @@ function ContactSection({ company, whatsapp }: { company: PublicCompany; whatsap
           locale: i18n.resolvedLanguage === 'es' ? 'es' : 'en',
         },
       })
+      rememberVisitor(form, remember)
+      setRemembered(remember)
       setSent(true)
-      setForm(empty)
+      setForm({ ...empty, ...loadVisitorProfile() })
     } catch (err) {
       if (err instanceof ApiError && err.status === 422) setFieldErrors(err.fieldErrors)
       else setError(errorMessage(err))
@@ -278,16 +284,16 @@ function ContactSection({ company, whatsapp }: { company: PublicCompany; whatsap
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-3" noValidate={false}>
+            <form onSubmit={handleSubmit} className="space-y-3" id="quote-form" name="quote" autoComplete="on">
               <div className="grid gap-3 sm:grid-cols-2">
                 <FormField label={t('public.form.name')} error={fieldErrors.name}>
-                  <input className="input" required minLength={2} maxLength={150} autoComplete="name" value={form.name} onChange={set('name')} />
+                  <input id="quote-name" name="name" type="text" className="input" required minLength={2} maxLength={150} autoComplete="name" value={form.name} onChange={set('name')} />
                 </FormField>
                 <FormField label={t('public.form.email')} error={fieldErrors.email}>
-                  <input className="input" type="email" required maxLength={254} autoComplete="email" value={form.email} onChange={set('email')} />
+                  <input id="quote-email" name="email" className="input" type="email" required maxLength={254} autoComplete="email" value={form.email} onChange={set('email')} />
                 </FormField>
                 <FormField label={`${t('public.form.phone')} (${t('common.optional')})`} error={fieldErrors.phone}>
-                  <input className="input" type="tel" maxLength={30} autoComplete="tel" value={form.phone} onChange={set('phone')} />
+                  <input id="quote-phone" name="phone" className="input" type="tel" maxLength={30} autoComplete="tel" value={form.phone} onChange={set('phone')} />
                 </FormField>
                 <FormField label={t('public.form.interest')} error={fieldErrors.interest}>
                   <InterestSelect value={form.interest as Service} onChange={(interest) => setForm((f) => ({ ...f, interest }))} />
@@ -312,6 +318,17 @@ function ContactSection({ company, whatsapp }: { company: PublicCompany; whatsap
                   <input type="text" tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} />
                 </label>
               </div>
+              <RememberMe
+                id="quote-remember"
+                remember={remember}
+                onRememberChange={setRemember}
+                showForget={remembered}
+                onForget={() => {
+                  forgetVisitor()
+                  setRemembered(false)
+                  setForm((f) => ({ ...f, name: '', email: '', phone: '' }))
+                }}
+              />
               {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
               <button type="submit" className="btn-primary w-full sm:w-auto" disabled={sending}>
                 {sending ? t('public.form.sending') : t('public.form.send')}

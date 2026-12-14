@@ -6,6 +6,8 @@ import type { PublicCompany } from '../../lib/types'
 import CompanyLogo from '../../components/CompanyLogo'
 import WhatsAppIcon from '../../components/WhatsAppIcon'
 import InterestSelect, { type Service, useServiceLabel } from './InterestSelect'
+import RememberMe from './RememberMe'
+import { forgetVisitor, hasVisitorProfile, loadVisitorProfile, rememberVisitor } from '../../lib/visitorProfile'
 
 /**
  * Panel de mensajes de la página pública (abajo a la derecha, bajo el botón de WhatsApp).
@@ -51,6 +53,13 @@ export default function ChatWidget({ company, whatsapp }: { company: PublicCompa
     sentName: null,
   })
   const [draft, setDraft] = useSessionState<Draft>(`chat:${company.slug}:draft`, EMPTY)
+  const [remember, setRemember] = useState(true)
+  const [remembered, setRemembered] = useState(hasVisitorProfile)
+  // Precarga nombre, correo y teléfono recordados en este dispositivo (sin pisar lo ya escrito)
+  useEffect(() => {
+    const p = loadVisitorProfile()
+    setDraft((d) => ({ ...d, name: d.name || p.name, email: d.email || p.email, phone: d.phone || p.phone }))
+  }, [setDraft, ui.sentName])
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
@@ -116,6 +125,8 @@ export default function ChatWidget({ company, whatsapp }: { company: PublicCompa
         },
       })
       setUi((u) => ({ ...u, sentName: draft.name.trim() }))
+      rememberVisitor(draft, remember)
+      setRemembered(remember)
       setDraft(EMPTY) // solo se borra lo escrito si el envío salió bien
     } catch (err) {
       if (err instanceof ApiError && err.status === 422) setFieldErrors(err.fieldErrors)
@@ -229,15 +240,15 @@ export default function ChatWidget({ company, whatsapp }: { company: PublicCompa
 
             {/* Compositor: hoy un formulario; mañana, la caja de texto del chatbot */}
             {!ui.sentName ? (
-              <form onSubmit={submit} className="space-y-2.5 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200" aria-label={t('chat.formLabel')}>
+              <form onSubmit={submit} id="chat-form" name="chat" autoComplete="on" className="space-y-2.5 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200" aria-label={t('chat.formLabel')}>
                 <ChatField label={t('public.form.name')} required error={fieldErrors.name}>
-                  <input ref={firstField} className="input" required minLength={2} maxLength={150} autoComplete="name" value={draft.name} onChange={set('name')} />
+                  <input ref={firstField} id="chat-name" name="name" type="text" className="input" required minLength={2} maxLength={150} autoComplete="name" value={draft.name} onChange={set('name')} />
                 </ChatField>
                 <ChatField label={t('public.form.email')} required error={fieldErrors.email}>
-                  <input className="input" type="email" required maxLength={254} autoComplete="email" value={draft.email} onChange={set('email')} />
+                  <input id="chat-email" name="email" className="input" type="email" required maxLength={254} autoComplete="email" value={draft.email} onChange={set('email')} />
                 </ChatField>
                 <ChatField label={`${t('public.form.phone')} (${t('common.optional')})`} error={fieldErrors.phone}>
-                  <input className="input" type="tel" maxLength={30} autoComplete="tel" value={draft.phone} onChange={set('phone')} />
+                  <input id="chat-phone" name="phone" className="input" type="tel" maxLength={30} autoComplete="tel" value={draft.phone} onChange={set('phone')} />
                 </ChatField>
                 <ChatField label={`${t('public.form.interest')} (${t('common.optional')})`} error={fieldErrors.interest}>
                   <InterestSelect value={draft.interest} onChange={(interest) => setDraft((d) => ({ ...d, interest }))} />
@@ -255,6 +266,17 @@ export default function ChatWidget({ company, whatsapp }: { company: PublicCompa
                     <input type="text" tabIndex={-1} autoComplete="off" value={draft.website} onChange={set('website')} />
                   </label>
                 </div>
+                <RememberMe
+                  id="chat-remember"
+                  remember={remember}
+                  onRememberChange={setRemember}
+                  showForget={remembered}
+                  onForget={() => {
+                    forgetVisitor()
+                    setRemembered(false)
+                    setDraft((d) => ({ ...d, name: '', email: '', phone: '' }))
+                  }}
+                />
                 {error && <p className="rounded-lg bg-red-50 p-2.5 text-sm text-red-700">{error}</p>}
                 <button type="submit" disabled={sending} className="w-full rounded-lg px-4 py-2.5 font-semibold text-white shadow hover:brightness-110 disabled:opacity-60" style={{ background: 'var(--brand-primary)' }}>
                   {sending ? t('public.form.sending') : t('chat.send')}
