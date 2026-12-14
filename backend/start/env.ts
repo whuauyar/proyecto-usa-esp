@@ -33,10 +33,25 @@ export default await Env.create(new URL('../', import.meta.url), {
   DB_USER: Env.schema.string.optional(),
   DB_PASSWORD: Env.schema.string.optional(),
   DB_DATABASE: Env.schema.string.optional(),
+  // Variables estándar de PostgreSQL (Railway las inyecta); se usan si faltan las DB_*
+  PGHOST: Env.schema.string.optional({ format: 'host' }),
+  PGPORT: Env.schema.number.optional(),
+  PGUSER: Env.schema.string.optional(),
+  PGPASSWORD: Env.schema.string.optional(),
+  PGDATABASE: Env.schema.string.optional(),
 
-  // Seeder: contraseñas iniciales del superadmin y del admin de prueba
+  // Seeder de desarrollo (db:seed): contraseñas de las cuentas de prueba locales
   SEED_SUPERADMIN_PASSWORD: Env.schema.string.optional(),
   SEED_COMPANY_ADMIN_PASSWORD: Env.schema.string.optional(),
+
+  // Puesta en marcha de producción (node ace setup:production)
+  SUPERADMIN_EMAIL: Env.schema.string.optional({ format: 'email' }),
+  SUPERADMIN_PASSWORD: Env.schema.string.optional(),
+  BBB_ADMIN_EMAIL: Env.schema.string.optional({ format: 'email' }),
+  BBB_ADMIN_PASSWORD: Env.schema.string.optional(),
+
+  // Proxies de confianza delante de la app (Railway: 1). Sirve para la IP real del visitante.
+  TRUST_PROXY_HOPS: Env.schema.number.optional(),
 
   // CORS: orígenes permitidos en producción (separados por coma)
   CORS_ORIGIN: Env.schema.string.optional(),
@@ -56,9 +71,11 @@ export default await Env.create(new URL('../', import.meta.url), {
   // Correo. MAIL_MAILER=file guarda los correos en tmp/mails (desarrollo);
   // MAIL_MAILER=smtp los envía por SMTP (pruebas reales desde tu PC, p. ej. Gmail);
   // MAIL_MAILER=resend los envía por la API HTTP de Resend (producción).
-  MAIL_MAILER: Env.schema.enum(['file', 'smtp', 'resend'] as const),
-  MAIL_FROM_NAME: Env.schema.string(),
-  MAIL_FROM_ADDRESS: Env.schema.string(),
+  // Sin MAIL_MAILER: resend si hay RESEND_API_KEY; si no, 'file' en desarrollo y 'none' en producción
+  // ('none' no envía nada y deja el motivo en el contacto, sin romper el formulario).
+  MAIL_MAILER: Env.schema.enum.optional(['file', 'smtp', 'resend', 'none'] as const),
+  MAIL_FROM_NAME: Env.schema.string.optional(),
+  MAIL_FROM_ADDRESS: Env.schema.string.optional(),
   RESEND_API_KEY: Env.schema.string.optional(),
   SMTP_HOST: Env.schema.string.optional(),
   SMTP_PORT: Env.schema.number.optional(),

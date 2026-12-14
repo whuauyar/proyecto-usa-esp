@@ -108,7 +108,10 @@ export default defineConfig({
   | the production build.
   |
   */
-  metaFiles: [],
+  metaFiles: [
+    // Plantillas Excel de los presupuestos (las usa la exportación a .xlsx)
+    { pattern: 'resources/**', reloadServer: false },
+  ],
 
   hooks: {
     init: [

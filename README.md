@@ -350,6 +350,26 @@ Menú **Contratos** con dos pestañas, **Pre-contratos** y **Contratos**. El dis
 - **Cláusulas:** se editan por empresa e idioma en *Textos de documentos* (tipo Pre-contrato o Contrato). Un campo vacío usa el texto del modelo, y `{days}` se reemplaza por los días de aviso. Al enviar o firmar, las cláusulas se copian al documento, así que los cambios posteriores no lo afectan. "Avisos legales" viene vacío: conviene añadir los avisos que exija la ley del estado.
 - **PDF:** logo y datos de la empresa (incluido el **N.º de registro de contratista**, que se configura en la ficha de la empresa), las líneas en blanco para lo que esté vacío y el pie "Página X de Y" con el número. Se descarga como `MM-DD-YYYY-PreContrato-PC-0001.pdf` / `MM-DD-YYYY-Contrato-C-0001.pdf`, o en un zip si se seleccionan varios. Hay muestras en `docs/muestra-contrato.pdf` y `docs/muestra-pre-contrato.pdf`.
 
+## Despliegue en Railway
+
+Un solo servicio construido con el [`Dockerfile`](Dockerfile) de la raíz de este repositorio. El backend AdonisJS sirve la API bajo `/api` y el build del frontend React; cualquier otra ruta (`/c/:slug`, `/estimates`, `/contracts/12`…) devuelve `index.html` y la resuelve React Router. Al ser un solo dominio no hace falta CORS.
+
+**Arranque** ([`backend/scripts/start-production.sh`](backend/scripts/start-production.sh)): `migration:run --force`, luego `setup:production --if-configured` y por último el servidor. `GET /health` responde `{"status":"ok"}` para el healthcheck.
+
+**Variables:** están en [`backend/.env.production.example`](backend/.env.production.example). Las obligatorias son `APP_KEY`, `APP_URL` (dominio + `/api`), `FRONTEND_URL`, `DATABASE_URL` (o las `PG*` de Railway) y las `S3_*` con `DRIVE_DISK=s3`.
+
+**Cuentas:** `node ace setup:production` crea, si faltan, el superadmin (`SUPERADMIN_EMAIL` / `SUPERADMIN_PASSWORD`) y la empresa BBB con su ficha, textos de documentos y categorías, además de su admin (`BBB_ADMIN_EMAIL` / `BBB_ADMIN_PASSWORD`).
+- Falla si falta una variable o si la contraseña es débil.
+- Las contraseñas solo se usan al crear las cuentas. `--reset-passwords` las vuelve a aplicar.
+- Después de la primera puesta en marcha se pueden borrar las variables `*_PASSWORD`.
+- El seeder de desarrollo (`db:seed`) no corre en producción.
+
+**Correo:** con `RESEND_API_KEY` se usa Resend. Sin ella no se envía nada: el contacto se guarda igual, con el motivo en "Aviso no enviado". `/dev/mails` no existe en producción.
+
+**IP real del visitante:** `TRUST_PROXY_HOPS` (1 por defecto en producción) hace que el límite del formulario público use la IP del visitante y no la del proxy de Railway.
+
+**Logo y fotos:** van al bucket. El logo se sube desde el panel (Administración → Empresas) y las fotos y presupuestos se importan con los comandos `import:*` apuntando a producción.
+
 ## Pruebas
 
 ```powershell

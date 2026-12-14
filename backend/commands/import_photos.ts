@@ -13,7 +13,8 @@ import { importPhotosFolder, PORTFOLIO_JOB_NAME } from '#services/photo_importer
  */
 export default class ImportPhotos extends BaseCommand {
   static commandName = 'import:photos'
-  static description = 'Importa fotos de trabajos (JPG/PNG/WEBP) como portafolio público de una obra'
+  static description =
+    'Importa fotos de trabajos (JPG/PNG/WEBP) como portafolio público de una obra'
   static options: CommandOptions = { startApp: true }
 
   @args.string({ description: 'Carpeta con las fotos' })
@@ -22,7 +23,9 @@ export default class ImportPhotos extends BaseCommand {
   @flags.string({ description: 'Slug de la empresa', required: true })
   declare company: string
 
-  @flags.number({ description: `Id de la obra (por defecto: "${PORTFOLIO_JOB_NAME}", se crea si falta)` })
+  @flags.number({
+    description: `Id de la obra (por defecto: "${PORTFOLIO_JOB_NAME}", se crea si falta)`,
+  })
   declare job?: number
 
   @flags.boolean({ description: 'Solo muestra lo que haría' })

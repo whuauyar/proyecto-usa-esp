@@ -20,6 +20,16 @@ export const http = defineConfig({
   generateRequestId: true,
 
   /**
+   * Detrás del proxy de Railway, la IP real del visitante llega en X-Forwarded-For.
+   * Se confía solo en los N proxies más cercanos (TRUST_PROXY_HOPS, 1 por defecto en producción),
+   * así un visitante no puede falsear su IP para saltarse los límites del formulario.
+   */
+  trustProxy: (address: string, hop: number) =>
+    hop < (env.get('TRUST_PROXY_HOPS') ?? (app.inProduction ? 1 : 0)) ||
+    address === '127.0.0.1' ||
+    address === '::1',
+
+  /**
    * Allow HTTP method spoofing via the "_method" form/query parameter.
    * This lets HTML forms target PUT/PATCH/DELETE routes while still
    * submitting with POST.

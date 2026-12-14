@@ -10,7 +10,12 @@ import Company from '#models/company'
 export const ROLES = ['superadmin', 'company_admin'] as const
 export type Role = (typeof ROLES)[number]
 
-export default class User extends compose(UserSchema, withAuthFinder(hash)) {
+// Función (no el servicio): así el hash se resuelve al usarlo, aunque el modelo se importe
+// antes de iniciar la app (pasa en los comandos ace).
+export default class User extends compose(
+  UserSchema,
+  withAuthFinder(() => hash.use())
+) {
   static accessTokens = DbAccessTokensProvider.forModel(User, {
     expiresIn: '30 days',
   })

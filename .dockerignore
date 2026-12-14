@@ -1,0 +1,12 @@
+**/node_modules
+**/build
+**/dist
+**/.env
+**/.env.*
+!**/.env.example
+**/.pgdata
+**/storage
+**/tmp
+**/*.log
+.git
+docs

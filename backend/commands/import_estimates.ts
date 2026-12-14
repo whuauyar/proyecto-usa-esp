@@ -14,7 +14,8 @@ import { importEstimatesFolder } from '#services/estimate_importer'
 export default class ImportEstimates extends BaseCommand {
   static commandName = 'import:estimates'
   static aliases = ['import:statements']
-  static description = 'Importa presupuestos (Billing Statement de Excel) de una carpeta como una obra'
+  static description =
+    'Importa presupuestos (Billing Statement de Excel) de una carpeta como una obra'
   static options: CommandOptions = { startApp: true }
 
   @args.string({ description: 'Carpeta con los archivos .xlsx' })

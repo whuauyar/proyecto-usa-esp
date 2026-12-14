@@ -19,11 +19,12 @@ const dbConfig = defineConfig({
             ssl: env.get('DB_SSL') ? { rejectUnauthorized: false } : false,
           }
         : {
-            host: env.get('DB_HOST'),
-            port: env.get('DB_PORT'),
-            user: env.get('DB_USER'),
-            password: env.get('DB_PASSWORD'),
-            database: env.get('DB_DATABASE'),
+            host: env.get('DB_HOST') ?? env.get('PGHOST'),
+            port: env.get('DB_PORT') ?? env.get('PGPORT'),
+            user: env.get('DB_USER') ?? env.get('PGUSER'),
+            password: env.get('DB_PASSWORD') ?? env.get('PGPASSWORD'),
+            database: env.get('DB_DATABASE') ?? env.get('PGDATABASE'),
+            ssl: env.get('DB_SSL') ? { rejectUnauthorized: false } : false,
           },
       migrations: {
         naturalSort: true,
