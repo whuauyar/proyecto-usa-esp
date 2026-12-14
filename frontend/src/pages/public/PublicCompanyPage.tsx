@@ -5,9 +5,18 @@ import { useTranslation } from 'react-i18next'
 import { api, ApiError, errorMessage } from '../../lib/api'
 import type { PublicCategory, PublicCompany, PublicGalleryResponse, PublicJobGallery } from '../../lib/types'
 import PortfolioSection from './PortfolioSection'
+import HeroSection from './HeroSection'
+import type { PublicHero } from '../../lib/types'
 import { waLink } from '../../lib/whatsapp'
 import LanguageSwitcher from '../../components/LanguageSwitcher'
 import CompanyLogo from '../../components/CompanyLogo'
+
+const DEFAULT_HERO: PublicHero = {
+  background: { type: 'none' },
+  overlay: 45,
+  media: { type: 'none' },
+  logoBackground: 'white',
+}
 
 /**
  * Página pública de una empresa (sin login): trabajos realizados, contacto
@@ -70,7 +79,12 @@ export default function PublicCompanyPage() {
     name: company.name,
     industry: company.industry ?? t('public.work'),
   })
-  const ogImage = gallery[0]?.photos[0]?.url ?? company.logoUrl ?? undefined
+  const heroBg = company.hero?.background
+  const ogImage =
+    (heroBg?.type === 'image' ? heroBg.imageUrl : heroBg?.type === 'video' ? heroBg.posterUrl : null) ??
+    gallery[0]?.photos[0]?.url ??
+    company.logoUrl ??
+    undefined
   const pageUrl = window.location.href.split('?')[0]
 
   return (
@@ -91,7 +105,7 @@ export default function PublicCompanyPage() {
       {/* Cabecera */}
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
-          <CompanyLogo company={company} size={40} />
+          <CompanyLogo company={company} size={40} background={company.hero?.logoBackground ?? 'white'} />
           <p className="min-w-0 flex-1 truncate font-semibold text-slate-900">{company.name}</p>
           <LanguageSwitcher />
           <a href="#contact" className="btn-primary hidden sm:inline-flex">
@@ -101,30 +115,11 @@ export default function PublicCompanyPage() {
       </header>
 
       {/* Presentación */}
-      <section
-        className="text-white"
-        style={{
-          background:
-            'linear-gradient(135deg, var(--brand-primary), color-mix(in srgb, var(--brand-primary) 65%, black))',
-        }}
-      >
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:py-14">
-          <div className="shrink-0 self-start rounded-2xl bg-white p-3 shadow-lg">
-            <CompanyLogo company={company} size={96} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <h1 className="text-3xl font-bold sm:text-4xl">{company.name}</h1>
-            {company.industry && <p className="mt-1 text-lg text-white/85">{company.industry}</p>}
-            <div className="mt-3 flex flex-wrap gap-2 text-sm">
-              {company.licenseInfo && (
-                <span className="rounded-full bg-white/15 px-3 py-1">✔ {company.licenseInfo}</span>
-              )}
-              {company.insuranceInfo && (
-                <span className="rounded-full bg-white/15 px-3 py-1">✔ {company.insuranceInfo}</span>
-              )}
-              {company.address && <span className="rounded-full bg-white/15 px-3 py-1">📍 {company.address}</span>}
-            </div>
-            <div className="mt-6 flex flex-wrap gap-3">
+      <HeroSection
+        company={company}
+        hero={company.hero ?? DEFAULT_HERO}
+        actions={
+          <>
               {whatsapp && (
                 <a
                   href={whatsapp}
@@ -150,11 +145,9 @@ export default function PublicCompanyPage() {
                   📞 {company.phone}
                 </a>
               )}
-            </div>
-          </div>
-        </div>
-        <div className="h-1.5" style={{ background: 'var(--brand-secondary)' }} />
-      </section>
+          </>
+        }
+      />
 
       {/* Trabajos */}
       <main className="mx-auto max-w-6xl px-4 py-10">

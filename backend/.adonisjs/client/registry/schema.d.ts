@@ -99,6 +99,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/public_controller').default['photoFile']>>>
     }
   }
+  'public.hero.file': {
+    methods: ["GET","HEAD"]
+    pattern: '/public/companies/:slug/hero/:slot'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { slug: ParamValue; slot: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['file']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['file']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['file']>>>
+    }
+  }
   'auth.login': {
     methods: ["POST"]
     pattern: '/auth/login'
@@ -227,6 +240,71 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/logos_controller').default['destroy']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/logos_controller').default['destroy']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/logos_controller').default['destroy']>>>
+    }
+  }
+  'admin.hero.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/admin/companies/:id/hero'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['show']>>>
+    }
+  }
+  'admin.hero.photos': {
+    methods: ["GET","HEAD"]
+    pattern: '/admin/companies/:id/hero/photos'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['photos']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['photos']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['photos']>>>
+    }
+  }
+  'admin.hero.update': {
+    methods: ["PATCH"]
+    pattern: '/admin/companies/:id/hero'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/hero').heroSettingsValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/hero').heroSettingsValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'admin.hero.upload': {
+    methods: ["POST"]
+    pattern: '/admin/companies/:id/hero/:slot'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; slot: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['upload']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['upload']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['upload']>>>
+    }
+  }
+  'admin.hero.destroy': {
+    methods: ["DELETE"]
+    pattern: '/admin/companies/:id/hero/:slot'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; slot: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['destroy']>>>
     }
   }
   'admin.admin_document_texts.index': {
@@ -383,6 +461,71 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/company_controller').default['updateSettings']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/company_controller').default['updateSettings']>>> | { status: 422; response: { errors: SimpleError[] } }
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/company_controller').default['updateSettings']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'company.hero.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/company/hero'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['show']>>>
+    }
+  }
+  'company.hero.photos': {
+    methods: ["GET","HEAD"]
+    pattern: '/company/hero/photos'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['photos']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['photos']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['photos']>>>
+    }
+  }
+  'company.hero.update': {
+    methods: ["PATCH"]
+    pattern: '/company/hero'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/hero').heroSettingsValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/hero').heroSettingsValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'company.hero.upload': {
+    methods: ["POST"]
+    pattern: '/company/hero/:slot'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { slot: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['upload']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['upload']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['upload']>>>
+    }
+  }
+  'company.hero.destroy': {
+    methods: ["DELETE"]
+    pattern: '/company/hero/:slot'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { slot: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['destroy']>>>
     }
   }
   'customers.index': {

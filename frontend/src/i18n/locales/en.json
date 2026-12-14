@@ -131,7 +131,10 @@
     "exists": "Does not exist or is not yours",
     "date": "Invalid date",
     "number": "Must be a number",
-    "jobCustomer": "The job has no customer: assign one before creating an estimate"
+    "jobCustomer": "The job has no customer: assign one before creating an estimate",
+    "fileContent": "The file content is not a supported format",
+    "embedUrl": "Paste a valid YouTube or Vimeo link",
+    "heroMissingFile": "Upload the file or pick a photo first"
   },
   "notFound": {
     "title": "Page not found",
@@ -193,7 +196,8 @@
     "documentTexts": "Texts",
     "contacts": "Contacts",
     "portfolio": "Portfolio",
-    "ratings": "Ratings"
+    "ratings": "Ratings",
+    "publicPage": "Public page"
   },
   "status": {
     "estimate": {
@@ -532,5 +536,55 @@
     "reason": "Reason",
     "reasonPlaceholder": "Reason for hiding it (required)",
     "confirmDelete": "Delete this rating? This cannot be undone."
+  },
+  "hero": {
+    "title": "Public page",
+    "subtitle": "Customize the header of your page: image or video background, a featured video and the logo.",
+    "preview": "Preview",
+    "previewHint": "This is how it will look (not saved yet)",
+    "background": "Header background",
+    "backgroundHelp": "Behind the company name. On phones and with data saver the image is shown instead of the video.",
+    "bg": {
+      "none": "Brand color",
+      "image": "Image",
+      "video": "Video"
+    },
+    "image": "Image",
+    "posterImage": "Video cover image",
+    "posterImageOptional": "Cover image (optional)",
+    "imageRules": "JPG, PNG or WEBP, up to 5 MB",
+    "video": "Video",
+    "bgVideoRules": "MP4 or WEBM, up to 40 MB. Plays muted and looped.",
+    "videoRules": "MP4 or WEBM, up to 40 MB. Visitors play it with its controls.",
+    "overlay": "Darken the background",
+    "overlayHelp": "Darker = white text is easier to read.",
+    "media": "Featured media",
+    "mediaHelp": "Right of the text on desktop and below it on phones.",
+    "mediaType": {
+      "none": "None",
+      "image": "Image",
+      "video": "Uploaded video",
+      "embed": "YouTube / Vimeo"
+    },
+    "embedUrl": "YouTube or Vimeo link",
+    "embedHelp": "The video does not load until the visitor presses play (cookie-free YouTube).",
+    "logoBox": "Logo background",
+    "logoBoxHelp": "Pick the one that suits your logo (dark for logos with a black background).",
+    "logoBg": {
+      "white": "White",
+      "transparent": "Transparent",
+      "dark": "Dark"
+    },
+    "upload": "Upload file",
+    "uploading": "Uploading…",
+    "pickFromPortfolio": "Pick from portfolio",
+    "fromPortfolio": "Portfolio photo",
+    "remove": "Remove",
+    "noPublicPhotos": "There are no public photos in the portfolio.",
+    "tooBigImage": "The image is larger than 5 MB",
+    "tooBigVideo": "The video is larger than 40 MB",
+    "saved": "Saved",
+    "playVideo": "Play video",
+    "videoTitle": "Company video"
   }
 }

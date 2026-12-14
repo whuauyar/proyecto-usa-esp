@@ -46,6 +46,9 @@ const messages: Record<Locale, Record<string, string>> = {
     'RATING_PUBLISHED': '¡Gracias por tu calificación!',
     'CONTACT_RECEIVED': 'Gracias. Recibimos tu mensaje y te contactaremos pronto',
     'validation.jobCustomer': 'La obra no tiene cliente: asígnale uno antes de presupuestar',
+    'validation.fileContent': 'El contenido del archivo no corresponde a un formato admitido',
+    'validation.embedUrl': 'Pega un enlace válido de YouTube o Vimeo',
+    'validation.heroMissingFile': 'Primero sube el archivo o elige una foto',
     'validation.default': 'El campo {field} no es válido',
   },
   en: {
@@ -82,6 +85,9 @@ const messages: Record<Locale, Record<string, string>> = {
     'RATING_PUBLISHED': 'Thank you for your rating!',
     'CONTACT_RECEIVED': 'Thank you. We received your message and will contact you soon',
     'validation.jobCustomer': 'The job has no customer: assign one before creating an estimate',
+    'validation.fileContent': 'The file content is not a supported format',
+    'validation.embedUrl': 'Paste a valid YouTube or Vimeo link',
+    'validation.heroMissingFile': 'Upload the file or pick a photo first',
     'validation.default': 'The {field} field is not valid',
   },
 }

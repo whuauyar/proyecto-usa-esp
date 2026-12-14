@@ -1,19 +1,32 @@
-import type { Company } from '../lib/types'
+import type { Company, LogoBackground } from '../lib/types'
+
+const LOGO_BG: Record<LogoBackground, string> = {
+  white: 'bg-white',
+  transparent: 'bg-transparent',
+  dark: 'bg-slate-950',
+}
 
 export default function CompanyLogo({
   company,
   size = 40,
+  background = 'white',
+  className = '',
+  wide = false,
 }: {
   company: Pick<Company, 'name' | 'logoUrl' | 'primaryColor'>
   size?: number
+  background?: LogoBackground
+  className?: string
+  /** Deja que un logo apaisado use más ancho (hasta 2,2 veces su alto) */
+  wide?: boolean
 }) {
   if (company.logoUrl) {
     return (
       <img
         src={company.logoUrl}
         alt={company.name}
-        style={{ height: size, width: size }}
-        className="rounded-lg bg-white object-contain"
+        style={wide ? { height: size, width: 'auto', minWidth: size, maxWidth: size * 2.2 } : { height: size, width: size }}
+        className={`rounded-lg object-contain ${LOGO_BG[background]} ${className}`}
       />
     )
   }

@@ -15,6 +15,7 @@ export const controllers = {
   Customers: () => import('#controllers/customers_controller'),
   DocumentTexts: () => import('#controllers/document_texts_controller'),
   Estimates: () => import('#controllers/estimates_controller'),
+  Hero: () => import('#controllers/hero_controller'),
   Invoices: () => import('#controllers/invoices_controller'),
   Jobs: () => import('#controllers/jobs_controller'),
   Logos: () => import('#controllers/logos_controller'),

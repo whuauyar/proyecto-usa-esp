@@ -14,6 +14,7 @@ const COMPANY_NAV = [
   { to: '/contacts', key: 'contacts' },
   { to: '/portfolio', key: 'portfolio' },
   { to: '/ratings', key: 'ratings' },
+  { to: '/public-page', key: 'publicPage' },
   { to: '/dashboard/document-texts', key: 'documentTexts' },
 ] as const
 

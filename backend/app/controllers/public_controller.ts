@@ -15,6 +15,7 @@ import AppError from '#exceptions/app_error'
 import NewContactNotification from '#mails/new_contact_notification'
 import { publicContactValidator } from '#validators/public'
 import { publicRatingValidator } from '#validators/portfolio'
+import { heroPublicJson } from '#services/hero'
 import { contactLimiter, ratingLimiter } from '#start/limiter'
 import { requestLocale, t } from '#i18n/index'
 
@@ -74,7 +75,8 @@ async function ratingSummaries(companyId: number, jobIds: number[]) {
 export default class PublicController {
   /** GET /public/companies/:slug */
   async company({ params }: HttpContext) {
-    return { data: publicCompanyJson(await activeCompany(params.slug)) }
+    const company = await activeCompany(params.slug)
+    return { data: { ...publicCompanyJson(company), hero: await heroPublicJson(company) } }
   }
 
   /**

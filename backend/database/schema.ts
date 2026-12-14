@@ -33,7 +33,7 @@ export class AuthAccessTokenSchema extends BaseModel {
 }
 
 export class CompanySchema extends BaseModel {
-  static $columns = ['address', 'autoApproveRatings', 'createdAt', 'defaultLocale', 'email', 'id', 'industry', 'insuranceInfo', 'isActive', 'legalName', 'licenseInfo', 'logoPath', 'name', 'notificationEmail', 'phone', 'primaryColor', 'secondaryColor', 'slug', 'updatedAt', 'whatsappNumber'] as const
+  static $columns = ['address', 'autoApproveRatings', 'createdAt', 'defaultLocale', 'email', 'heroBgImagePath', 'heroBgPhotoId', 'heroBgType', 'heroBgVideoPath', 'heroMediaEmbedUrl', 'heroMediaImagePath', 'heroMediaPhotoId', 'heroMediaType', 'heroMediaVideoPath', 'heroOverlay', 'id', 'industry', 'insuranceInfo', 'isActive', 'legalName', 'licenseInfo', 'logoBackground', 'logoPath', 'name', 'notificationEmail', 'phone', 'primaryColor', 'secondaryColor', 'slug', 'updatedAt', 'whatsappNumber'] as const
   $columns = CompanySchema.$columns
   @column()
   declare address: string | null
@@ -45,6 +45,26 @@ export class CompanySchema extends BaseModel {
   declare defaultLocale: string
   @column()
   declare email: string | null
+  @column()
+  declare heroBgImagePath: string | null
+  @column()
+  declare heroBgPhotoId: number | null
+  @column()
+  declare heroBgType: string
+  @column()
+  declare heroBgVideoPath: string | null
+  @column()
+  declare heroMediaEmbedUrl: string | null
+  @column()
+  declare heroMediaImagePath: string | null
+  @column()
+  declare heroMediaPhotoId: number | null
+  @column()
+  declare heroMediaType: string
+  @column()
+  declare heroMediaVideoPath: string | null
+  @column()
+  declare heroOverlay: number
   @column({ isPrimary: true })
   declare id: number
   @column()
@@ -57,6 +77,8 @@ export class CompanySchema extends BaseModel {
   declare legalName: string | null
   @column()
   declare licenseInfo: string | null
+  @column()
+  declare logoBackground: string
   @column()
   declare logoPath: string | null
   @column()

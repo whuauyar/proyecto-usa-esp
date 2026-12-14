@@ -50,6 +50,12 @@ const routes = {
     tokens: [[0,"public"],[0,"photos"],[1,"id"]],
     types: placeholder as Registry['public.public.photo_file']['types'],
   },
+  'public.hero.file': {
+    methods: ["GET","HEAD"],
+    pattern: '/public/companies/:slug/hero/:slot',
+    tokens: [[0,"public"],[0,"companies"],[1,"slug"],[0,"hero"],[1,"slot"]],
+    types: placeholder as Registry['public.hero.file']['types'],
+  },
   'auth.login': {
     methods: ["POST"],
     pattern: '/auth/login',
@@ -109,6 +115,36 @@ const routes = {
     pattern: '/admin/companies/:id/logo',
     tokens: [[0,"admin"],[0,"companies"],[1,"id"],[0,"logo"]],
     types: placeholder as Registry['admin.logos.destroy']['types'],
+  },
+  'admin.hero.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/admin/companies/:id/hero',
+    tokens: [[0,"admin"],[0,"companies"],[1,"id"],[0,"hero"]],
+    types: placeholder as Registry['admin.hero.show']['types'],
+  },
+  'admin.hero.photos': {
+    methods: ["GET","HEAD"],
+    pattern: '/admin/companies/:id/hero/photos',
+    tokens: [[0,"admin"],[0,"companies"],[1,"id"],[0,"hero"],[0,"photos"]],
+    types: placeholder as Registry['admin.hero.photos']['types'],
+  },
+  'admin.hero.update': {
+    methods: ["PATCH"],
+    pattern: '/admin/companies/:id/hero',
+    tokens: [[0,"admin"],[0,"companies"],[1,"id"],[0,"hero"]],
+    types: placeholder as Registry['admin.hero.update']['types'],
+  },
+  'admin.hero.upload': {
+    methods: ["POST"],
+    pattern: '/admin/companies/:id/hero/:slot',
+    tokens: [[0,"admin"],[0,"companies"],[1,"id"],[0,"hero"],[1,"slot"]],
+    types: placeholder as Registry['admin.hero.upload']['types'],
+  },
+  'admin.hero.destroy': {
+    methods: ["DELETE"],
+    pattern: '/admin/companies/:id/hero/:slot',
+    tokens: [[0,"admin"],[0,"companies"],[1,"id"],[0,"hero"],[1,"slot"]],
+    types: placeholder as Registry['admin.hero.destroy']['types'],
   },
   'admin.admin_document_texts.index': {
     methods: ["GET","HEAD"],
@@ -181,6 +217,36 @@ const routes = {
     pattern: '/company/settings',
     tokens: [[0,"company"],[0,"settings"]],
     types: placeholder as Registry['company.company.update_settings']['types'],
+  },
+  'company.hero.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/company/hero',
+    tokens: [[0,"company"],[0,"hero"]],
+    types: placeholder as Registry['company.hero.show']['types'],
+  },
+  'company.hero.photos': {
+    methods: ["GET","HEAD"],
+    pattern: '/company/hero/photos',
+    tokens: [[0,"company"],[0,"hero"],[0,"photos"]],
+    types: placeholder as Registry['company.hero.photos']['types'],
+  },
+  'company.hero.update': {
+    methods: ["PATCH"],
+    pattern: '/company/hero',
+    tokens: [[0,"company"],[0,"hero"]],
+    types: placeholder as Registry['company.hero.update']['types'],
+  },
+  'company.hero.upload': {
+    methods: ["POST"],
+    pattern: '/company/hero/:slot',
+    tokens: [[0,"company"],[0,"hero"],[1,"slot"]],
+    types: placeholder as Registry['company.hero.upload']['types'],
+  },
+  'company.hero.destroy': {
+    methods: ["DELETE"],
+    pattern: '/company/hero/:slot',
+    tokens: [[0,"company"],[0,"hero"],[1,"slot"]],
+    types: placeholder as Registry['company.hero.destroy']['types'],
   },
   'customers.index': {
     methods: ["GET","HEAD"],

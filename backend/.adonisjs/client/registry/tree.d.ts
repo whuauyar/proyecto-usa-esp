@@ -16,6 +16,9 @@ export interface ApiDefinition {
       rate: typeof routes['public.public.rate']
       photoFile: typeof routes['public.public.photo_file']
     }
+    hero: {
+      file: typeof routes['public.hero.file']
+    }
   }
   auth: {
     login: typeof routes['auth.login']
@@ -41,6 +44,13 @@ export interface ApiDefinition {
       store: typeof routes['admin.logos.store']
       destroy: typeof routes['admin.logos.destroy']
     }
+    hero: {
+      show: typeof routes['admin.hero.show']
+      photos: typeof routes['admin.hero.photos']
+      update: typeof routes['admin.hero.update']
+      upload: typeof routes['admin.hero.upload']
+      destroy: typeof routes['admin.hero.destroy']
+    }
     adminDocumentTexts: {
       index: typeof routes['admin.admin_document_texts.index']
       update: typeof routes['admin.admin_document_texts.update']
@@ -57,6 +67,13 @@ export interface ApiDefinition {
     }
     summary: {
       show: typeof routes['company.summary.show']
+    }
+    hero: {
+      show: typeof routes['company.hero.show']
+      photos: typeof routes['company.hero.photos']
+      update: typeof routes['company.hero.update']
+      upload: typeof routes['company.hero.upload']
+      destroy: typeof routes['company.hero.destroy']
     }
   }
   customers: {

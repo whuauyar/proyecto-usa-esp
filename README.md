@@ -86,6 +86,7 @@ Todas las respuestas exitosas vienen en `{ data: ... }`. Los errores siempre tie
 | GET    | `/public/companies/:slug`              | público (solo datos de presentación) |
 | GET    | `/public/companies/:slug/photos`       | público (fotos marcadas como públicas) |
 | GET    | `/public/photos/:id`                   | público (404 si la foto no es pública) |
+| GET    | `/public/companies/:slug/hero/:slot`   | público (archivos del hero, admite Range para video) |
 | POST   | `/public/companies/:slug/contact`      | público (5 por hora por IP, honeypot) |
 | POST   | `/public/companies/:slug/jobs/:jobId/ratings` | público (3 por día por IP, una por obra, honeypot) |
 | GET    | `/company`                             | company_admin   |
@@ -104,6 +105,8 @@ Todas las respuestas exitosas vienen en `{ data: ... }`. Los errores siempre tie
 | GET    | `/contacts`, POST `/contacts/:id/status` | company_admin |
 | PATCH  | `/company/settings`                    | company_admin (correo de avisos, aprobación automática de calificaciones) |
 | CRUD   | `/portfolio/categories` (+ POST `reorder`) | company_admin |
+| GET/PATCH | `/company/hero`, GET `/company/hero/photos`, POST/DELETE `/company/hero/:slot` | company_admin (cabecera de la página pública) |
+| GET/PATCH | `/admin/companies/:id/hero` (+ `photos`, `:slot`) | superadmin |
 | GET/POST | `/portfolio/photos`, `/portfolio/photos/bulk` | company_admin (asignación masiva) |
 | GET    | `/ratings`; POST `/ratings/:id/approve`, `/ratings/:id/hide`; DELETE `/ratings/:id` | company_admin (solo moderar) |
 
@@ -195,6 +198,21 @@ WhatsApp con un mensaje ya escrito, formulario de contacto y pie con teléfono y
 - Las vistas previas al compartir el link (WhatsApp, Facebook) leen el HTML sin ejecutar JavaScript, así que
   todavía no muestran la foto ni el nombre de la empresa: para eso hará falta renderizar esas etiquetas en el
   servidor (pendiente).
+
+### Cabecera (hero) con imagen o video
+
+Panel → **Página pública** (y, para el superadmin, Empresas → Página pública), con vista previa en vivo:
+
+- **Fondo**: color de la marca, imagen (JPG/PNG/WEBP hasta 5 MB) o video (MP4/WEBM hasta 40 MB, sin
+  sonido, en bucle, con la imagen como portada). La imagen puede ser una foto pública del portafolio.
+  Overlay oscuro configurable de 0 a 80 %. En móvil, con "reducir movimiento", ahorro de datos o conexión
+  lenta solo se muestra la imagen.
+- **Media destacada** (a la derecha del texto, debajo en móvil): imagen, video subido con controles o
+  enlace de YouTube/Vimeo. El enlace se valida (solo dominios oficiales) y se incrusta con
+  youtube-nocookie tras pulsar play; antes solo se ve una miniatura.
+- **Fondo del logo**: blanco, transparente u oscuro; el logo usa object-fit: contain y puede ser apaisado.
+- Los archivos van a Drive en `companies/{id}/hero/`; al reemplazar uno se borra el anterior. El tipo se
+  comprueba por la firma del archivo, no por la extensión. El límite de subida multipart es de 45 MB.
 
 ### Cuaderno de trabajos, categorías y calificaciones
 

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../lib/api'
 import type { Company } from '../../lib/types'
@@ -101,6 +102,9 @@ export default function CompaniesPage() {
                 <button type="button" className="btn-secondary px-3 py-1.5" onClick={() => setTextsFor(company)}>
                   {t('documentTexts.title')}
                 </button>
+                <Link to={`/admin/companies/${company.id}/public-page`} className="btn-secondary px-3 py-1.5">
+                  {t('hero.title')}
+                </Link>
                 <button
                   type="button"
                   className="btn-danger ml-auto px-3 py-1.5"

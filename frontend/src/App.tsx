@@ -18,6 +18,8 @@ import InvoiceEditorPage from './pages/company/InvoiceEditorPage'
 import ContactsPage from './pages/company/ContactsPage'
 import PortfolioPage from './pages/company/PortfolioPage'
 import RatingsPage from './pages/company/RatingsPage'
+import PublicPageSettings from './pages/company/PublicPageSettings'
+import AdminPublicPageSettings from './pages/admin/AdminPublicPageSettings'
 import PublicCompanyPage from './pages/public/PublicCompanyPage'
 
 function HomeRedirect() {
@@ -36,6 +38,7 @@ export default function App() {
       <Route element={<AppLayout />}>
         <Route element={<RequireRole role="superadmin" />}>
           <Route path="/admin/companies" element={<CompaniesPage />} />
+          <Route path="/admin/companies/:id/public-page" element={<AdminPublicPageSettings />} />
         </Route>
         <Route element={<RequireRole role="company_admin" />}>
           <Route path="/dashboard" element={<DashboardPage />} />
@@ -51,6 +54,7 @@ export default function App() {
           <Route path="/contacts" element={<ContactsPage />} />
           <Route path="/portfolio" element={<PortfolioPage />} />
           <Route path="/ratings" element={<RatingsPage />} />
+          <Route path="/public-page" element={<PublicPageSettings />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

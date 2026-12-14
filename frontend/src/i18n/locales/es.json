@@ -131,7 +131,10 @@
     "exists": "No existe o no pertenece a tu empresa",
     "date": "Fecha no válida",
     "number": "Debe ser un número",
-    "jobCustomer": "La obra no tiene cliente: asígnale uno antes de presupuestar"
+    "jobCustomer": "La obra no tiene cliente: asígnale uno antes de presupuestar",
+    "fileContent": "El contenido del archivo no corresponde a un formato admitido",
+    "embedUrl": "Pega un enlace válido de YouTube o Vimeo",
+    "heroMissingFile": "Primero sube el archivo o elige una foto"
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -193,7 +196,8 @@
     "documentTexts": "Textos",
     "contacts": "Contactos",
     "portfolio": "Portafolio",
-    "ratings": "Calificaciones"
+    "ratings": "Calificaciones",
+    "publicPage": "Página pública"
   },
   "status": {
     "estimate": {
@@ -532,5 +536,55 @@
     "reason": "Motivo",
     "reasonPlaceholder": "Motivo para ocultarla (obligatorio)",
     "confirmDelete": "¿Eliminar esta calificación? No se puede deshacer."
+  },
+  "hero": {
+    "title": "Página pública",
+    "subtitle": "Personaliza la cabecera de tu página: fondo con imagen o video, un video destacado y el logo.",
+    "preview": "Vista previa",
+    "previewHint": "Así se verá (sin guardar todavía)",
+    "background": "Fondo de la cabecera",
+    "backgroundHelp": "Detrás del nombre de la empresa. En celulares y con ahorro de datos se muestra la imagen en lugar del video.",
+    "bg": {
+      "none": "Color de la marca",
+      "image": "Imagen",
+      "video": "Video"
+    },
+    "image": "Imagen",
+    "posterImage": "Imagen de portada del video",
+    "posterImageOptional": "Imagen de portada (opcional)",
+    "imageRules": "JPG, PNG o WEBP, hasta 5 MB",
+    "video": "Video",
+    "bgVideoRules": "MP4 o WEBM, hasta 40 MB. Se reproduce sin sonido y en bucle.",
+    "videoRules": "MP4 o WEBM, hasta 40 MB. El visitante lo reproduce con sus controles.",
+    "overlay": "Oscurecer el fondo",
+    "overlayHelp": "Más oscuro = el texto blanco se lee mejor.",
+    "media": "Media destacada",
+    "mediaHelp": "A la derecha del texto en computadora y debajo en el celular.",
+    "mediaType": {
+      "none": "Ninguna",
+      "image": "Imagen",
+      "video": "Video subido",
+      "embed": "YouTube / Vimeo"
+    },
+    "embedUrl": "Enlace de YouTube o Vimeo",
+    "embedHelp": "El video no se carga hasta que el visitante pulsa play (YouTube sin cookies).",
+    "logoBox": "Fondo del logo",
+    "logoBoxHelp": "Elige el que combine con tu logo (oscuro para logos con fondo negro).",
+    "logoBg": {
+      "white": "Blanco",
+      "transparent": "Transparente",
+      "dark": "Oscuro"
+    },
+    "upload": "Subir archivo",
+    "uploading": "Subiendo…",
+    "pickFromPortfolio": "Elegir del portafolio",
+    "fromPortfolio": "Foto del portafolio",
+    "remove": "Quitar",
+    "noPublicPhotos": "No hay fotos públicas en el portafolio.",
+    "tooBigImage": "La imagen supera 5 MB",
+    "tooBigVideo": "El video supera 40 MB",
+    "saved": "Guardado",
+    "playVideo": "Reproducir video",
+    "videoTitle": "Video de la empresa"
   }
 }

@@ -11,6 +11,7 @@ export type ScannedRoutes = {
     'public.public.contact': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'public.public.rate': { paramsTuple: [ParamValue,ParamValue]; params: {'slug': ParamValue,'jobId': ParamValue} }
     'public.public.photo_file': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'public.hero.file': { paramsTuple: [ParamValue,ParamValue]; params: {'slug': ParamValue,'slot': ParamValue} }
     'auth.login': { paramsTuple?: []; params?: {} }
     'auth.logout': { paramsTuple?: []; params?: {} }
     'auth.me': { paramsTuple?: []; params?: {} }
@@ -21,6 +22,11 @@ export type ScannedRoutes = {
     'admin.companies.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.logos.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.logos.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.hero.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.hero.photos': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.hero.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.hero.upload': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'slot': ParamValue} }
+    'admin.hero.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'slot': ParamValue} }
     'admin.admin_document_texts.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.admin_document_texts.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.companies.users.index': { paramsTuple: [ParamValue]; params: {'companyId': ParamValue} }
@@ -33,6 +39,11 @@ export type ScannedRoutes = {
     'company.document_texts.update': { paramsTuple?: []; params?: {} }
     'company.summary.show': { paramsTuple?: []; params?: {} }
     'company.company.update_settings': { paramsTuple?: []; params?: {} }
+    'company.hero.show': { paramsTuple?: []; params?: {} }
+    'company.hero.photos': { paramsTuple?: []; params?: {} }
+    'company.hero.update': { paramsTuple?: []; params?: {} }
+    'company.hero.upload': { paramsTuple: [ParamValue]; params: {'slot': ParamValue} }
+    'company.hero.destroy': { paramsTuple: [ParamValue]; params: {'slot': ParamValue} }
     'customers.index': { paramsTuple?: []; params?: {} }
     'customers.store': { paramsTuple?: []; params?: {} }
     'customers.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -81,15 +92,20 @@ export type ScannedRoutes = {
     'public.public.company': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'public.public.photos': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'public.public.photo_file': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'public.hero.file': { paramsTuple: [ParamValue,ParamValue]; params: {'slug': ParamValue,'slot': ParamValue} }
     'auth.me': { paramsTuple?: []; params?: {} }
     'admin.companies.index': { paramsTuple?: []; params?: {} }
     'admin.companies.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.hero.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.hero.photos': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.admin_document_texts.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.companies.users.index': { paramsTuple: [ParamValue]; params: {'companyId': ParamValue} }
     'admin.companies.users.show': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
     'company.company.show': { paramsTuple?: []; params?: {} }
     'company.document_texts.index': { paramsTuple?: []; params?: {} }
     'company.summary.show': { paramsTuple?: []; params?: {} }
+    'company.hero.show': { paramsTuple?: []; params?: {} }
+    'company.hero.photos': { paramsTuple?: []; params?: {} }
     'customers.index': { paramsTuple?: []; params?: {} }
     'customers.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'jobs.index': { paramsTuple?: []; params?: {} }
@@ -112,15 +128,20 @@ export type ScannedRoutes = {
     'public.public.company': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'public.public.photos': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'public.public.photo_file': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'public.hero.file': { paramsTuple: [ParamValue,ParamValue]; params: {'slug': ParamValue,'slot': ParamValue} }
     'auth.me': { paramsTuple?: []; params?: {} }
     'admin.companies.index': { paramsTuple?: []; params?: {} }
     'admin.companies.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.hero.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.hero.photos': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.admin_document_texts.index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.companies.users.index': { paramsTuple: [ParamValue]; params: {'companyId': ParamValue} }
     'admin.companies.users.show': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
     'company.company.show': { paramsTuple?: []; params?: {} }
     'company.document_texts.index': { paramsTuple?: []; params?: {} }
     'company.summary.show': { paramsTuple?: []; params?: {} }
+    'company.hero.show': { paramsTuple?: []; params?: {} }
+    'company.hero.photos': { paramsTuple?: []; params?: {} }
     'customers.index': { paramsTuple?: []; params?: {} }
     'customers.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'jobs.index': { paramsTuple?: []; params?: {} }
@@ -144,7 +165,9 @@ export type ScannedRoutes = {
     'auth.logout': { paramsTuple?: []; params?: {} }
     'admin.companies.store': { paramsTuple?: []; params?: {} }
     'admin.logos.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.hero.upload': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'slot': ParamValue} }
     'admin.companies.users.store': { paramsTuple: [ParamValue]; params: {'companyId': ParamValue} }
+    'company.hero.upload': { paramsTuple: [ParamValue]; params: {'slot': ParamValue} }
     'customers.store': { paramsTuple?: []; params?: {} }
     'jobs.store': { paramsTuple?: []; params?: {} }
     'jobs.store_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -171,8 +194,10 @@ export type ScannedRoutes = {
   }
   PATCH: {
     'admin.companies.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.hero.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.companies.users.update': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
     'company.company.update_settings': { paramsTuple?: []; params?: {} }
+    'company.hero.update': { paramsTuple?: []; params?: {} }
     'customers.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'jobs.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'jobs.update_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
@@ -183,7 +208,9 @@ export type ScannedRoutes = {
   DELETE: {
     'admin.companies.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.logos.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.hero.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'slot': ParamValue} }
     'admin.companies.users.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
+    'company.hero.destroy': { paramsTuple: [ParamValue]; params: {'slot': ParamValue} }
     'customers.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'jobs.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'jobs.destroy_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }

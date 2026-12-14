@@ -160,6 +160,41 @@ export interface PublicCompany {
   whatsappNumber: string | null
   address: string | null
   defaultLocale: Locale
+  hero?: PublicHero
+}
+
+export type LogoBackground = 'white' | 'transparent' | 'dark'
+
+export type HeroBackground =
+  | { type: 'none' }
+  | { type: 'image'; imageUrl: string }
+  | { type: 'video'; videoUrl: string; posterUrl: string | null }
+
+export type HeroMedia =
+  | { type: 'none' }
+  | { type: 'image'; imageUrl: string }
+  | { type: 'video'; videoUrl: string; posterUrl: string | null }
+  | { type: 'embed'; provider: 'youtube' | 'vimeo'; embedUrl: string; thumbnailUrl: string | null }
+
+export interface PublicHero {
+  background: HeroBackground
+  overlay: number
+  media: HeroMedia
+  logoBackground: LogoBackground
+}
+
+export type HeroSlot = 'bg-image' | 'bg-video' | 'media-image' | 'media-video'
+
+export interface HeroSettings {
+  bgType: 'none' | 'image' | 'video'
+  bgPhotoId: number | null
+  overlay: number
+  mediaType: 'none' | 'image' | 'video' | 'embed'
+  mediaPhotoId: number | null
+  embedUrl: string | null
+  logoBackground: LogoBackground
+  files: Record<HeroSlot, string | null>
+  preview: PublicHero
 }
 
 export interface RatingSummary {
