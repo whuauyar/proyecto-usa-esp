@@ -8,6 +8,7 @@ import LoginPage from './pages/LoginPage'
 import { ForgotPasswordPage, ResetPasswordPage } from './pages/PasswordRecoveryPages'
 import AccountPage from './pages/AccountPage'
 import SuperadminsPage from './pages/admin/SuperadminsPage'
+import EmailDeliveryPage from './pages/admin/EmailDeliveryPage'
 import CompaniesPage from './pages/admin/CompaniesPage'
 import DashboardPage from './pages/company/DashboardPage'
 import DocumentTextsPage from './pages/company/DocumentTextsPage'
@@ -54,6 +55,7 @@ export default function App() {
           <Route path="/admin/companies" element={<CompaniesPage />} />
           <Route path="/admin/companies/:id/public-page" element={<AdminPublicPageSettings />} />
           <Route path="/admin/superadmins" element={<SuperadminsPage />} />
+          <Route path="/admin/email" element={<EmailDeliveryPage />} />
         </Route>
         <Route element={<RequireRole role="company_admin" />}>
           <Route path="/dashboard" element={<DashboardPage />} />

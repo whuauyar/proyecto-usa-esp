@@ -71,12 +71,15 @@ export default await Env.create(new URL('../', import.meta.url), {
   // Correo. MAIL_MAILER=file guarda los correos en tmp/mails (desarrollo);
   // MAIL_MAILER=smtp los envía por SMTP (pruebas reales desde tu PC, p. ej. Gmail);
   // MAIL_MAILER=resend los envía por la API HTTP de Resend (producción).
-  // Sin MAIL_MAILER: resend si hay RESEND_API_KEY; si no, 'file' en desarrollo y 'none' en producción
+  // MAIL_MAILER=brevo usa la API HTTP de Brevo (BREVO_API_KEY). MAIL_MAILER=log solo registra.
+  // Sin MAIL_MAILER: brevo, resend o smtp según la clave que haya; si no, 'file' en desarrollo y 'none' en producción
   // ('none' no envía nada y deja el motivo en el contacto, sin romper el formulario).
-  MAIL_MAILER: Env.schema.enum.optional(['file', 'smtp', 'resend', 'none'] as const),
+  MAIL_MAILER: Env.schema.enum.optional(['file', 'smtp', 'resend', 'brevo', 'log', 'none'] as const),
   MAIL_FROM_NAME: Env.schema.string.optional(),
   MAIL_FROM_ADDRESS: Env.schema.string.optional(),
   RESEND_API_KEY: Env.schema.string.optional(),
+  // Brevo (API HTTP): remitente individual verificado, sin dominio propio
+  BREVO_API_KEY: Env.schema.string.optional(),
   SMTP_HOST: Env.schema.string.optional(),
   SMTP_PORT: Env.schema.number.optional(),
   SMTP_USER: Env.schema.string.optional(),

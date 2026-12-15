@@ -254,6 +254,18 @@ const routes = {
     tokens: [[0,"admin"],[0,"superadmins"],[1,"id"],[0,"password"]],
     types: placeholder as Registry['admin.superadmins.password']['types'],
   },
+  'admin.email_delivery.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/admin/email-delivery',
+    tokens: [[0,"admin"],[0,"email-delivery"]],
+    types: placeholder as Registry['admin.email_delivery.show']['types'],
+  },
+  'admin.email_delivery.test': {
+    methods: ["POST"],
+    pattern: '/admin/email-delivery/test',
+    tokens: [[0,"admin"],[0,"email-delivery"],[0,"test"]],
+    types: placeholder as Registry['admin.email_delivery.test']['types'],
+  },
   'company.company.show': {
     methods: ["GET","HEAD"],
     pattern: '/company',
@@ -391,6 +403,24 @@ const routes = {
     pattern: '/jobs/:id/photos/:photoId',
     tokens: [[0,"jobs"],[1,"id"],[0,"photos"],[1,"photoId"]],
     types: placeholder as Registry['jobs.destroy_photo']['types'],
+  },
+  'jobs.replace_photo': {
+    methods: ["POST"],
+    pattern: '/jobs/:id/photos/:photoId/replace',
+    tokens: [[0,"jobs"],[1,"id"],[0,"photos"],[1,"photoId"],[0,"replace"]],
+    types: placeholder as Registry['jobs.replace_photo']['types'],
+  },
+  'jobs.reorder_photos': {
+    methods: ["POST"],
+    pattern: '/jobs/:id/photos/reorder',
+    tokens: [[0,"jobs"],[1,"id"],[0,"photos"],[0,"reorder"]],
+    types: placeholder as Registry['jobs.reorder_photos']['types'],
+  },
+  'jobs.destroy_photos': {
+    methods: ["POST"],
+    pattern: '/photos/delete',
+    tokens: [[0,"photos"],[0,"delete"]],
+    types: placeholder as Registry['jobs.destroy_photos']['types'],
   },
   'estimates.defaults': {
     methods: ["GET","HEAD"],

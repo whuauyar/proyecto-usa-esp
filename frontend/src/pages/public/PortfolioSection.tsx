@@ -53,14 +53,15 @@ export default function PortfolioSection({
         job.photos.map((p) => ({
           id: p.id,
           url: p.url,
-          caption: p.caption,
+          // Pie en el idioma de la página (español si lo hay; si no, el general)
+          caption: (i18n.resolvedLanguage === 'es' ? p.captionEs || p.caption : p.caption || p.captionEs) ?? null,
           jobId: job.id,
           jobName: job.name,
           rating: job.rating,
           categoryKey: p.categoryId ? String(p.categoryId) : OTHERS,
         }))
       ),
-    [gallery]
+    [gallery, i18n.resolvedLanguage]
   )
 
   // Capítulos: una categoría con fotos = un capítulo; lo demás va a "Otros trabajos"

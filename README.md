@@ -281,7 +281,27 @@ Con Gmail hace falta la verificación en dos pasos y una **contraseña de aplica
 (Cuenta de Google → Seguridad → Contraseñas de aplicaciones). El puerto 465 usa TLS directo; 587, STARTTLS.
 Reinicia el backend después de cambiar el `.env`. Vuelve a `MAIL_MAILER=file` al terminar.
 
-#### Producción (Railway + Resend)
+#### Producción sin dominio propio (Railway + Brevo)
+
+Railway bloquea SMTP en el plan Hobby, así que el envío va por la **API HTTP**. Sin dominio propio, la
+opción es **Brevo** (plan gratuito, unos 300 correos al día) con un remitente Gmail verificado:
+
+1. Crea la cuenta en brevo.com.
+2. **Senders, Domains & Dedicated IPs → Senders → Add a sender**: pon tu Gmail como remitente y confírmalo
+   con el enlace que Brevo te envía a ese Gmail.
+3. **SMTP & API → API Keys → Generate a new API key** (empieza por `xkeysib-`). Cópiala: no se vuelve a mostrar.
+4. Variables del servicio **app** en Railway: `BREVO_API_KEY=xkeysib-…`, `MAIL_FROM_ADDRESS=tu-cuenta@gmail.com`
+   (exactamente el remitente verificado) y `MAIL_FROM_NAME=BBB Quality Painting`. `MAIL_MAILER` puede
+   quedar vacío: se detecta solo por la clave (o pon `MAIL_MAILER=brevo`).
+5. Entra como superadmin → **Email delivery** (`/admin/email`): muestra el proveedor activo y si falta algo;
+   **Send test email** te manda un correo a ti y, si falla, enseña el error real de Brevo.
+
+> **Aviso:** con un remitente @gmail.com enviado desde servidores de Brevo, Gmail no puede firmar el correo
+> con tu dominio (SPF/DKIM/DMARC) y algunos mensajes pueden llegar a **spam** o ser rechazados. Lo ideal es
+> un **dominio propio** verificado en Brevo o en Resend (sección siguiente) y un remitente como
+> `no-reply@tudominio.com`.
+
+#### Producción con dominio propio (Railway + Resend)
 
 Railway puede bloquear SMTP, así que en producción se usa la API HTTP de Resend:
 
@@ -327,6 +347,25 @@ En "Pide tu cotización", el panel de mensajes y "Califica este trabajo", los ca
   (`auto_approve_ratings`). En Panel → Calificaciones el admin aprueba, oculta (con motivo obligatorio)
   o elimina; no existe forma de editar las estrellas ni el texto del visitante.
 
+### Gestión de fotos (obras, portafolio y cabecera)
+
+- **Adjuntar** (varias a la vez) o **Tomar foto**: en el móvil abre la cámara trasera
+  (`capture="environment"`); en el escritorio usa la cámara web con vista previa, y además se pueden
+  arrastrar y soltar archivos.
+- El navegador **comprime** antes de subir (lado mayor 2000 px, WEBP/JPEG al 82 %, orientación EXIF
+  corregida, sin metadatos ni GPS). Cada archivo muestra su barra de progreso y se puede cancelar.
+- El servidor vuelve a normalizar con **sharp** (gira, 2000 px, quita metadatos) y aplica el límite de
+  **8 MB después de comprimir**. Las fotos **HEIC/HEIF** del iPhone se convierten si el sharp instalado
+  lo soporta; el binario estándar no trae el decodificador HEVC, así que se rechazan con un mensaje que
+  explica cómo cambiar la cámara a "Más compatible" (Safari ya convierte a JPEG al elegir la foto).
+- En la ficha de la obra: **insertar** en una posición, **reordenar** arrastrando (o con ↑↓ en el móvil),
+  **reemplazar** (conserva id, posición, categoría, pies y visibilidad; borra el archivo anterior),
+  **eliminar** una o varias (también del almacenamiento), **pie** en inglés y español y **portada** de la obra
+  (sale primera en la página pública).
+- API: `POST /jobs/:id/photos` (`photo`, `position?`, `caption?`, `captionEs?`),
+  `POST /jobs/:id/photos/:photoId/replace`, `POST /jobs/:id/photos/reorder {ids}`,
+  `POST /photos/delete {photoIds}` y `PATCH /jobs/:id {coverPhotoId}`.
+
 ### Importar fotos de trabajos
 
 ```powershell
@@ -363,8 +402,8 @@ Menú **Contratos** con dos pestañas, **Pre-contratos** y **Contratos**. El dis
 - **¿Olvidaste tu contraseña?** en el login: `POST /auth/forgot-password` responde siempre lo
   mismo (no revela si el correo existe), con límite de 3 por hora por IP y por correo. Envía un
   enlace `FRONTEND_URL/reset-password?token=…` de un solo uso que caduca en 60 minutos (en la base
-  solo se guarda su hash). Necesita el correo configurado (`RESEND_API_KEY` o SMTP); si no lo
-  está, el servidor registra un aviso y no llega nada.
+  solo se guarda su hash). Necesita el correo configurado (`BREVO_API_KEY`, `RESEND_API_KEY` o SMTP);
+  si falla, el servidor registra el error y la pantalla responde igual (no revela nada).
 - Sin correo: `node ace user:reset-password <email>` pide la contraseña nueva (oculta) o, con
   `--generate`, genera una y la muestra una vez. En Railway, ejecútalo con `railway ssh` en el
   servicio app.
@@ -383,7 +422,7 @@ Un solo servicio construido con el [`Dockerfile`](Dockerfile) de la raíz de est
 - Después de la primera puesta en marcha se pueden borrar las variables `*_PASSWORD`.
 - El seeder de desarrollo (`db:seed`) no corre en producción.
 
-**Correo:** con `RESEND_API_KEY` se usa Resend. Sin ella no se envía nada: el contacto se guarda igual, con el motivo en "Aviso no enviado". `/dev/mails` no existe en producción.
+**Correo:** `MAIL_MAILER` = `brevo` | `resend` | `smtp` | `log`; si no se indica, se elige solo según la clave que exista (`BREVO_API_KEY`, `RESEND_API_KEY` o `SMTP_HOST`). Sin ninguna no se envía nada: el contacto se guarda igual, con el motivo en "Aviso no enviado". `/dev/mails` no existe en producción.
 
 **IP real del visitante:** `TRUST_PROXY_HOPS` (1 por defecto en producción) hace que el límite del formulario público use la IP del visitante y no la del proxy de Railway.
 

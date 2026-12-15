@@ -22,6 +22,7 @@ const COMPANY_NAV = [
 const SUPERADMIN_NAV = [
   { to: '/admin/companies', key: 'companies' },
   { to: '/admin/superadmins', key: 'superadmins' },
+  { to: '/admin/email', key: 'email' },
 ] as const
 
 const DEFAULT_PRIMARY = '#1F5C99'

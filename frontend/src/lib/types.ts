@@ -61,6 +61,7 @@ export interface JobPhoto {
   jobId: number
   url: string
   caption: string | null
+  captionEs: string | null
   isPublic: boolean
   position: number
   categoryId: number | null
@@ -77,6 +78,7 @@ export interface Job {
   status: JobStatus
   description: string | null
   photos?: JobPhoto[]
+  coverPhotoId: number | null
 }
 
 export interface DocLine {
@@ -226,7 +228,7 @@ export interface PublicJobGallery {
   workType: WorkType
   categoryId: number | null
   rating: RatingSummary
-  photos: { id: number; url: string; caption: string | null; categoryId: number | null }[]
+  photos: { id: number; url: string; caption: string | null; captionEs?: string | null; categoryId: number | null }[]
 }
 
 export interface PublicCategory {

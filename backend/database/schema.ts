@@ -423,10 +423,12 @@ export class InvoiceSchema extends BaseModel {
 }
 
 export class JobPhotoSchema extends BaseModel {
-  static $columns = ['caption', 'categoryId', 'companyId', 'createdAt', 'id', 'isPublic', 'jobId', 'path', 'position', 'sourceName', 'updatedAt'] as const
+  static $columns = ['caption', 'captionEs', 'categoryId', 'companyId', 'createdAt', 'id', 'isPublic', 'jobId', 'path', 'position', 'sourceName', 'updatedAt'] as const
   $columns = JobPhotoSchema.$columns
   @column()
   declare caption: string | null
+  @column()
+  declare captionEs: string | null
   @column()
   declare categoryId: number | null
   @column()
@@ -450,7 +452,7 @@ export class JobPhotoSchema extends BaseModel {
 }
 
 export class JobSchema extends BaseModel {
-  static $columns = ['address', 'categoryId', 'companyId', 'createdAt', 'customerId', 'description', 'id', 'name', 'status', 'updatedAt', 'workType'] as const
+  static $columns = ['address', 'categoryId', 'companyId', 'coverPhotoId', 'createdAt', 'customerId', 'description', 'id', 'name', 'status', 'updatedAt', 'workType'] as const
   $columns = JobSchema.$columns
   @column()
   declare address: string | null
@@ -458,6 +460,8 @@ export class JobSchema extends BaseModel {
   declare categoryId: number | null
   @column()
   declare companyId: number
+  @column()
+  declare coverPhotoId: number | null
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column()

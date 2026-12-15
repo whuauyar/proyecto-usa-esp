@@ -30,7 +30,8 @@ export const heroSettingsValidator = vine.withMetaData<Meta>().create({
 })
 
 export const heroImageValidator = vine.create({
-  file: vine.file({ size: '5mb', extnames: IMAGE_EXTENSIONS }),
+  // Después de procesar debe ocupar como máximo 8 MB (ver image_processing)
+  file: vine.file({ size: '20mb', extnames: [...IMAGE_EXTENSIONS, 'heic', 'heif'] }),
 })
 export const heroVideoValidator = vine.create({
   file: vine.file({ size: '40mb', extnames: VIDEO_EXTENSIONS }),

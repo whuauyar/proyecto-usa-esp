@@ -18,6 +18,7 @@ const AdminDocumentTextsController = () =>
 const CompanyUsersController = () => import('#controllers/admin/company_users_controller')
 const SuperadminsController = () => import('#controllers/admin/superadmins_controller')
 const AccountController = () => import('#controllers/account_controller')
+const EmailDeliveryController = () => import('#controllers/admin/email_delivery_controller')
 const CustomersController = () => import('#controllers/customers_controller')
 const JobsController = () => import('#controllers/jobs_controller')
 const EstimatesController = () => import('#controllers/estimates_controller')
@@ -117,6 +118,8 @@ router
     router
       .post('superadmins/:id/password', [SuperadminsController, 'password'])
       .where('id', router.matchers.number())
+    router.get('email-delivery', [EmailDeliveryController, 'show'])
+    router.post('email-delivery/test', [EmailDeliveryController, 'test'])
   })
   .prefix('/admin')
   .as('admin')
@@ -149,6 +152,9 @@ router
     router.post('jobs/:id/photos', [JobsController, 'storePhoto'])
     router.patch('jobs/:id/photos/:photoId', [JobsController, 'updatePhoto'])
     router.delete('jobs/:id/photos/:photoId', [JobsController, 'destroyPhoto'])
+    router.post('jobs/:id/photos/:photoId/replace', [JobsController, 'replacePhoto'])
+    router.post('jobs/:id/photos/reorder', [JobsController, 'reorderPhotos'])
+    router.post('photos/delete', [JobsController, 'destroyPhotos'])
 
     router.get('estimates/defaults', [EstimatesController, 'defaults'])
     router.post('estimates/export', [EstimatesController, 'exportMany'])

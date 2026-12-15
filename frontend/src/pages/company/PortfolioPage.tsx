@@ -6,6 +6,8 @@ import type { Job, JobPhoto, PortfolioCategory } from '../../lib/types'
 import { useAuth } from '../../auth/AuthContext'
 import { publicPageUrl } from '../../lib/whatsapp'
 import PageHeader from '../../components/PageHeader'
+import PhotoPicker from '../../components/photos/PhotoPicker'
+import { UploadQueueList, useUploadQueue } from '../../components/photos/useUploadQueue'
 
 /**
  * Portafolio público: categorías (capítulos del cuaderno) y asignación
@@ -209,6 +211,8 @@ function BulkPhotos({ categories, jobs, run }: { categories: PortfolioCategory[]
   const [targetCategory, setTargetCategory] = useState('')
   const [targetJob, setTargetJob] = useState('')
   const [lastClicked, setLastClicked] = useState<number | null>(null)
+  const [uploadJob, setUploadJob] = useState('')
+  const queue = useUploadQueue<JobPhoto>()
 
   const load = useCallback(async () => {
     const qs = new URLSearchParams()
@@ -251,11 +255,45 @@ function BulkPhotos({ categories, jobs, run }: { categories: PortfolioCategory[]
       return res
     }, t('portfolio.updated', { count: selected.size }))
 
+  /** Sube fotos al final de la obra elegida (por defecto, la del filtro) */
+  async function upload(files: File[]) {
+    const jobId = uploadJob || jobFilter
+    if (!jobId) return
+    await queue.run(files, () => ({ path: `/jobs/${jobId}/photos`, field: 'photo' }))
+    await load()
+  }
+
+  const removeSelected = () => {
+    if (!confirm(t('photos.confirmDeleteMany', { count: selected.size }))) return
+    run(async () => {
+      await api('/photos/delete', { method: 'POST', body: { photoIds: [...selected] } })
+      await load()
+    }, t('portfolio.deleted', { count: selected.size }))
+  }
+
   const count = selected.size
+  const uploadTarget = uploadJob || jobFilter
   return (
     <section className="card p-5">
       <h2 className="font-semibold text-slate-900">{t('portfolio.assignTitle')}</h2>
       <p className="mt-1 text-sm text-slate-500">{t('portfolio.assignHelp')}</p>
+
+      {/* Subir fotos a una obra */}
+      <div className="mt-4 rounded-lg bg-slate-50 p-3">
+        <label className="mb-2 flex flex-wrap items-center gap-2 text-sm text-slate-700">
+          <span className="font-medium">{t('photos.uploadTo')}</span>
+          <select className="input max-w-64" value={uploadTarget} onChange={(e) => setUploadJob(e.target.value)}>
+            <option value="">{t('photos.chooseJob')}</option>
+            {jobs.map((j) => (
+              <option key={j.id} value={j.id}>
+                {j.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <PhotoPicker onFiles={upload} disabled={!uploadTarget || queue.busy} />
+        <UploadQueueList items={queue.items} onCancel={queue.cancel} onClear={queue.clearFinished} />
+      </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
         <select className="input max-w-64" value={jobFilter} onChange={(e) => setJobFilter(e.target.value)} aria-label={t('portfolio.filterJob')}>
@@ -324,6 +362,10 @@ function BulkPhotos({ categories, jobs, run }: { categories: PortfolioCategory[]
           </button>
           <button type="button" className="btn-secondary" disabled={!count} onClick={() => apply({ isPublic: false })}>
             {t('portfolio.makePrivate')}
+          </button>
+          <span className="mx-1 hidden h-6 w-px bg-slate-200 sm:block" />
+          <button type="button" className="btn-danger" disabled={!count} onClick={removeSelected}>
+            {t('photos.deleteSelected', { count })}
           </button>
         </div>
       </div>

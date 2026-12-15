@@ -64,6 +64,8 @@ const messages: Record<Locale, Record<string, string>> = {
       'Si el correo está registrado, te enviamos un enlace para restablecer la contraseña',
     'PASSWORD_RESET_DONE': 'Contraseña restablecida. Ya puedes iniciar sesión',
     'validation.confirmed': 'Las contraseñas no coinciden',
+    'validation.heicUnsupported':
+      'Las fotos HEIC/HEIF (iPhone) no se pueden convertir en el servidor. En el iPhone: Ajustes → Cámara → Formatos → «Más compatible», o súbela desde la web en el móvil',
     'validation.currentPassword': 'La contraseña actual no es correcta',
     'validation.passwordSameAsEmail': 'La contraseña no puede ser igual al correo',
     'E_ALREADY_RATED': 'Ya calificaste este trabajo. ¡Gracias!',
@@ -125,6 +127,8 @@ const messages: Record<Locale, Record<string, string>> = {
     'PASSWORD_RESET_SENT': 'If the email is registered, we sent you a link to reset your password',
     'PASSWORD_RESET_DONE': 'Password reset. You can sign in now',
     'validation.confirmed': 'The passwords do not match',
+    'validation.heicUnsupported':
+      'HEIC/HEIF photos (iPhone) cannot be converted on the server. On the iPhone: Settings → Camera → Formats → "Most Compatible", or upload it from the website on the phone',
     'validation.currentPassword': 'The current password is not correct',
     'validation.passwordSameAsEmail': 'The password cannot be the same as the email',
     'E_ALREADY_RATED': 'You already rated this work. Thank you!',

@@ -541,6 +541,32 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin/superadmins_controller').default['password']>>>
     }
   }
+  'admin.email_delivery.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/admin/email-delivery'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin/email_delivery_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin/email_delivery_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin/email_delivery_controller').default['show']>>>
+    }
+  }
+  'admin.email_delivery.test': {
+    methods: ["POST"]
+    pattern: '/admin/email-delivery/test'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin/email_delivery_controller').default['test']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin/email_delivery_controller').default['test']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin/email_delivery_controller').default['test']>>>
+    }
+  }
   'company.company.show': {
     methods: ["GET","HEAD"]
     pattern: '/company'
@@ -838,6 +864,45 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/jobs_controller').default['destroyPhoto']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/jobs_controller').default['destroyPhoto']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/jobs_controller').default['destroyPhoto']>>>
+    }
+  }
+  'jobs.replace_photo': {
+    methods: ["POST"]
+    pattern: '/jobs/:id/photos/:photoId/replace'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/business').replacePhotoValidator)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; photoId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/business').replacePhotoValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/jobs_controller').default['replacePhoto']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/jobs_controller').default['replacePhoto']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/jobs_controller').default['replacePhoto']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'jobs.reorder_photos': {
+    methods: ["POST"]
+    pattern: '/jobs/:id/photos/reorder'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/business').reorderPhotosValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/business').reorderPhotosValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/jobs_controller').default['reorderPhotos']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/jobs_controller').default['reorderPhotos']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/jobs_controller').default['reorderPhotos']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'jobs.destroy_photos': {
+    methods: ["POST"]
+    pattern: '/photos/delete'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/business').deletePhotosValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/business').deletePhotosValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/jobs_controller').default['destroyPhotos']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/jobs_controller').default['destroyPhotos']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/jobs_controller').default['destroyPhotos']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'estimates.defaults': {

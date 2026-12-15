@@ -110,12 +110,16 @@ export default class PublicController {
         workType: job.workType,
         categoryId: job.categoryId && active.has(job.categoryId) ? job.categoryId : null,
         rating: ratings.get(job.id) ?? { average: 0, count: 0 },
-        photos: job.photos.map((p) => {
+        // La portada de la obra va primero
+        photos: [...job.photos]
+          .sort((a, b) => Number(b.id === job.coverPhotoId) - Number(a.id === job.coverPhotoId))
+          .map((p) => {
           const categoryId = p.categoryId ?? job.categoryId
           return {
             id: p.id,
             url: p.publicUrl,
             caption: p.caption,
+            captionEs: p.captionEs,
             categoryId: categoryId && active.has(categoryId) ? categoryId : null,
           }
         }),

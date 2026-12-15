@@ -85,7 +85,8 @@
     "luxon": "^3.7.2",
     "pdfmake": "^0.3.16",
     "pg": "^8.23.1",
-    "reflect-metadata": "^0.2.2"
+    "reflect-metadata": "^0.2.2",
+    "sharp": "^0.34.5"
   },
   "hotHook": {
     "boundaries": [

@@ -55,17 +55,40 @@ export const createJobValidator = vine.withMetaData<Meta>().create({
 export const updateJobValidator = vine.withMetaData<Meta>().create({
   customerId: ownedBy('customers').nullable().optional(),
   name: vine.string().trim().minLength(2).maxLength(200).optional(),
+  // Portada: foto de la empresa (el controlador comprueba que sea de esta obra)
+  coverPhotoId: ownedBy('job_photos').nullable().optional(),
   ...jobFields,
 })
+/** Formatos que se aceptan al subir; HEIC/HEIF se convierte a JPEG si el servidor puede */
+const PHOTO_EXTNAMES = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif']
+/** Límite de subida; después de procesar la foto debe ocupar como máximo 8 MB */
+const photoFile = () => vine.file({ size: '20mb', extnames: PHOTO_EXTNAMES })
+
 export const jobPhotoValidator = vine.create({
-  photo: vine.file({ size: '8mb', extnames: ['jpg', 'jpeg', 'png', 'webp'] }),
+  photo: photoFile(),
   caption: text(300),
+  captionEs: text(300),
   isPublic: vine.boolean().optional(),
+  // Insertar en esta posición (1 = la primera); sin ella va al final
+  position: vine.number().withoutDecimals().min(1).optional(),
+})
+
+export const replacePhotoValidator = vine.create({
+  photo: photoFile(),
+})
+
+export const reorderPhotosValidator = vine.create({
+  ids: vine.array(vine.number().positive().withoutDecimals()).minLength(1).maxLength(1000).distinct(),
+})
+
+export const deletePhotosValidator = vine.withMetaData<Meta>().create({
+  photoIds: vine.array(ownedBy('job_photos')).minLength(1).maxLength(500).distinct(),
 })
 export const updateJobPhotoValidator = vine.withMetaData<Meta>().create({
   jobId: ownedBy('jobs').optional(),
   categoryId: ownedBy('portfolio_categories').nullable().optional(),
   caption: text(300),
+  captionEs: text(300),
   isPublic: vine.boolean().optional(),
   position: vine.number().withoutDecimals().min(0).optional(),
 })

@@ -6,6 +6,6 @@ import type { MailTransportContract, NodeMailerMessage } from '@adonisjs/mail/ty
  */
 export class DisabledTransport implements MailTransportContract {
   async send(_message: NodeMailerMessage): Promise<never> {
-    throw new Error('Correo no configurado: falta RESEND_API_KEY')
+    throw new Error('Correo no configurado: falta BREVO_API_KEY o RESEND_API_KEY')
   }
 }

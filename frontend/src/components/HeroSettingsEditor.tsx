@@ -4,13 +4,15 @@ import { useTranslation } from 'react-i18next'
 import { api, ApiError, errorMessage } from '../lib/api'
 import type { Company, HeroMedia, HeroSettings, HeroSlot, PublicCompany, PublicHero } from '../lib/types'
 import HeroSection from '../pages/public/HeroSection'
+import ImagePicker from './photos/PhotoPicker'
+import { compressImage, MAX_UPLOAD_BYTES, uploadWithProgress } from '../lib/imageUpload'
+import type { UploadHandle } from '../lib/imageUpload'
 
 type Photo = { id: number; url: string; caption: string | null }
 type Draft = Pick<HeroSettings, 'bgType' | 'bgPhotoId' | 'overlay' | 'mediaType' | 'mediaPhotoId' | 'embedUrl' | 'logoBackground' | 'chatGreetingEs' | 'chatGreetingEn'>
 
-const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp'
+const IMAGE_ACCEPT = 'image/*,.heic,.heif'
 const VIDEO_ACCEPT = 'video/mp4,video/webm'
-const MAX_IMAGE = 5 * 1024 * 1024
 const MAX_VIDEO = 40 * 1024 * 1024
 
 /** Misma regla que el backend, solo para la vista previa (el backend valida de verdad) */
@@ -50,6 +52,8 @@ export default function HeroSettingsEditor({ company, apiBase }: { company: Comp
   const [photos, setPhotos] = useState<Photo[]>([])
   const [picker, setPicker] = useState<'bg' | 'media' | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
+  const [progress, setProgress] = useState(0)
+  const uploadRef = useRef<UploadHandle<HeroSettings> | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [saved, setSaved] = useState(false)
@@ -97,24 +101,31 @@ export default function HeroSettingsEditor({ company, apiBase }: { company: Comp
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings, draft, photos])
 
-  async function upload(slot: HeroSlot, file: File) {
+  async function upload(slot: HeroSlot, original: File) {
     const isImage = slot.endsWith('image')
-    if (file.size > (isImage ? MAX_IMAGE : MAX_VIDEO)) {
-      setError(t(isImage ? 'hero.tooBigImage' : 'hero.tooBigVideo'))
-      return
-    }
     setBusy(slot)
     setError(null)
+    setProgress(0)
     try {
+      // Las imágenes se comprimen en el navegador (2000 px, sin GPS) antes de subirlas
+      const file = isImage ? await compressImage(original) : original
+      if (file.size > (isImage ? MAX_UPLOAD_BYTES : MAX_VIDEO)) {
+        setError(t(isImage ? 'hero.tooBigImage' : 'hero.tooBigVideo'))
+        return
+      }
       const form = new FormData()
-      form.append('file', file)
-      const s = await api<HeroSettings>(`${apiBase}/${slot}`, { method: 'POST', body: form })
+      form.append('file', file, file.name)
+      const handle = uploadWithProgress<HeroSettings>(`${apiBase}/${slot}`, form, setProgress)
+      uploadRef.current = handle
+      const s = await handle.promise
       setSettings(s)
       // Conserva lo que el usuario estaba editando, pero la foto subida reemplaza a la del portafolio
       setDraft((d) => d && { ...d, ...(slot === 'bg-image' ? { bgPhotoId: null } : {}), ...(slot === 'media-image' ? { mediaPhotoId: null } : {}) })
     } catch (err) {
+      if (err instanceof ApiError && err.code === 'E_ABORTED') return
       setError(err instanceof ApiError && err.status === 422 ? Object.values(err.fieldErrors)[0] ?? errorMessage(err) : errorMessage(err))
     } finally {
+      uploadRef.current = null
       setBusy(null)
     }
   }
@@ -204,6 +215,8 @@ export default function HeroSettingsEditor({ company, apiBase }: { company: Comp
               current={photoUrl(draft.bgPhotoId) ?? settings.files['bg-image']}
               fromPortfolio={!!draft.bgPhotoId}
               busy={busy === 'bg-image'}
+              progress={busy === 'bg-image' ? progress : undefined}
+              onCancel={() => uploadRef.current?.abort()}
               onFile={(f) => upload('bg-image', f)}
               onPick={() => setPicker('bg')}
               onRemove={draft.bgPhotoId ? () => set({ bgPhotoId: null }) : settings.files['bg-image'] ? () => removeFile('bg-image') : undefined}
@@ -217,6 +230,8 @@ export default function HeroSettingsEditor({ company, apiBase }: { company: Comp
               current={settings.files['bg-video']}
               video
               busy={busy === 'bg-video'}
+              progress={busy === 'bg-video' ? progress : undefined}
+              onCancel={() => uploadRef.current?.abort()}
               onFile={(f) => upload('bg-video', f)}
               onRemove={settings.files['bg-video'] ? () => removeFile('bg-video') : undefined}
             />
@@ -262,6 +277,8 @@ export default function HeroSettingsEditor({ company, apiBase }: { company: Comp
               current={photoUrl(draft.mediaPhotoId) ?? settings.files['media-image']}
               fromPortfolio={!!draft.mediaPhotoId}
               busy={busy === 'media-image'}
+              progress={busy === 'media-image' ? progress : undefined}
+              onCancel={() => uploadRef.current?.abort()}
               onFile={(f) => upload('media-image', f)}
               onPick={() => setPicker('media')}
               onRemove={draft.mediaPhotoId ? () => set({ mediaPhotoId: null }) : settings.files['media-image'] ? () => removeFile('media-image') : undefined}
@@ -275,6 +292,8 @@ export default function HeroSettingsEditor({ company, apiBase }: { company: Comp
               current={settings.files['media-video']}
               video
               busy={busy === 'media-video'}
+              progress={busy === 'media-video' ? progress : undefined}
+              onCancel={() => uploadRef.current?.abort()}
               onFile={(f) => upload('media-video', f)}
               onRemove={settings.files['media-video'] ? () => removeFile('media-video') : undefined}
             />
@@ -409,6 +428,8 @@ function MediaSlot({
   video = false,
   fromPortfolio = false,
   busy,
+  progress,
+  onCancel,
   onFile,
   onPick,
   onRemove,
@@ -420,6 +441,8 @@ function MediaSlot({
   video?: boolean
   fromPortfolio?: boolean
   busy: boolean
+  progress?: number
+  onCancel?: () => void
   onFile: (f: File) => void
   onPick?: () => void
   onRemove?: () => void
@@ -440,7 +463,23 @@ function MediaSlot({
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-slate-800">{title}</p>
         <p className="text-xs text-slate-500">{fromPortfolio ? `📁 ${t('hero.fromPortfolio')}` : hint}</p>
+        {busy && progress !== undefined && (
+          <div className="mt-2 flex items-center gap-2">
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+              <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${Math.max(5, progress * 100)}%` }} />
+            </div>
+            <span className="text-xs text-slate-500">{Math.round(progress * 100)} %</span>
+            {onCancel && (
+              <button type="button" className="text-xs text-slate-500 hover:underline" onClick={onCancel}>
+                {t('common.cancel')}
+              </button>
+            )}
+          </div>
+        )}
         <div className="mt-2 flex flex-wrap gap-2">
+          {!video && (
+            <ImagePicker multiple={false} compact dropZone={false} disabled={busy} attachLabel={t('hero.upload')} onFiles={(files) => onFile(files[0])} />
+          )}
           <input
             ref={input}
             type="file"
@@ -452,9 +491,11 @@ function MediaSlot({
               e.target.value = ''
             }}
           />
-          <button type="button" className="btn-secondary px-3 py-1 text-xs" disabled={busy} onClick={() => input.current?.click()}>
-            {busy ? t('hero.uploading') : `⬆ ${t('hero.upload')}`}
-          </button>
+          {video && (
+            <button type="button" className="btn-secondary px-3 py-1 text-xs" disabled={busy} onClick={() => input.current?.click()}>
+              {busy ? t('hero.uploading') : `⬆ ${t('hero.upload')}`}
+            </button>
+          )}
           {onPick && (
             <button type="button" className="btn-secondary px-3 py-1 text-xs" onClick={onPick}>
               {t('hero.pickFromPortfolio')}

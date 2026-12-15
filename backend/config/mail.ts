@@ -3,16 +3,36 @@ import app from '@adonisjs/core/services/app'
 import { defineConfig, transports } from '@adonisjs/mail'
 import { FileTransport } from '#mails/file_transport'
 import { DisabledTransport } from '#mails/disabled_transport'
-
-/** Sin MAIL_MAILER: resend si hay clave; si no, 'file' (desarrollo) o 'none' (producción) */
-const defaultMailer =
-  env.get('MAIL_MAILER') ??
-  (env.get('RESEND_API_KEY') ? 'resend' : app.inProduction ? 'none' : 'file')
+import { BrevoTransport, LogTransport } from '#mails/brevo_transport'
+import logger from '@adonisjs/core/services/logger'
 
 /**
+ * Proveedor de correo. Sin MAIL_MAILER se detecta por la clave que haya:
+ * BREVO_API_KEY → brevo; RESEND_API_KEY → resend; SMTP_HOST → smtp;
+ * si no hay ninguna: 'file' en desarrollo y 'none' en producción.
+ */
+export function detectMailer() {
+  return (
+    env.get('MAIL_MAILER') ??
+    (env.get('BREVO_API_KEY')
+      ? 'brevo'
+      : env.get('RESEND_API_KEY')
+        ? 'resend'
+        : env.get('SMTP_HOST')
+          ? 'smtp'
+          : app.inProduction
+            ? 'none'
+            : 'file')
+  )
+}
+const defaultMailer = detectMailer()
+
+/**
+ * MAIL_MAILER=brevo  → API HTTP de Brevo (BREVO_API_KEY); sirve con un remitente Gmail verificado
+ * MAIL_MAILER=resend → API HTTP de Resend (RESEND_API_KEY); necesita un dominio verificado
+ * MAIL_MAILER=smtp   → SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD); Railway Hobby lo bloquea
  * MAIL_MAILER=file   → desarrollo: los correos quedan en backend/tmp/mails
- * MAIL_MAILER=smtp   → envío real por SMTP (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD)
- * MAIL_MAILER=resend → producción: API HTTP de Resend (RESEND_API_KEY)
+ * MAIL_MAILER=log    → no envía; registra destinatario y asunto
  * MAIL_MAILER=none   → no envía (el contacto queda guardado con el motivo)
  */
 const mailConfig = defineConfig({
@@ -24,6 +44,8 @@ const mailConfig = defineConfig({
   mailers: {
     file: () => new FileTransport(app.tmpPath('mails')),
     none: () => new DisabledTransport(),
+    log: () => new LogTransport((data, msg) => logger.info(data, msg)),
+    brevo: () => new BrevoTransport(env.get('BREVO_API_KEY') ?? ''),
     smtp: transports.smtp({
       host: env.get('SMTP_HOST') ?? 'localhost',
       port: env.get('SMTP_PORT') ?? 587,

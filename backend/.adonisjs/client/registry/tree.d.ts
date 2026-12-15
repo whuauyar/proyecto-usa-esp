@@ -72,6 +72,10 @@ export interface ApiDefinition {
       destroy: typeof routes['admin.superadmins.destroy']
       password: typeof routes['admin.superadmins.password']
     }
+    emailDelivery: {
+      show: typeof routes['admin.email_delivery.show']
+      test: typeof routes['admin.email_delivery.test']
+    }
   }
   company: {
     company: {
@@ -109,6 +113,9 @@ export interface ApiDefinition {
     storePhoto: typeof routes['jobs.store_photo']
     updatePhoto: typeof routes['jobs.update_photo']
     destroyPhoto: typeof routes['jobs.destroy_photo']
+    replacePhoto: typeof routes['jobs.replace_photo']
+    reorderPhotos: typeof routes['jobs.reorder_photos']
+    destroyPhotos: typeof routes['jobs.destroy_photos']
   }
   estimates: {
     defaults: typeof routes['estimates.defaults']

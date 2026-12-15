@@ -1,4 +1,5 @@
 import { test } from '@japa/runner'
+import sharp from 'sharp'
 import testUtils from '@adonisjs/core/services/test_utils'
 import drive from '@adonisjs/drive/services/main'
 import Company from '#models/company'
@@ -11,7 +12,10 @@ const ADMIN_A = { email: 'a@acme.test', password: 'Secret123!' }
 const ADMIN_B = { email: 'b@blue.test', password: 'Secret123!' }
 const SUPER = { email: 'root@local.test', password: 'Secret123!' }
 
-const JPG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(64)])
+// JPEG real (las imágenes se procesan con sharp)
+const JPG = await sharp({ create: { width: 8, height: 8, channels: 3, background: '#cc3300' } })
+  .jpeg()
+  .toBuffer()
 // PNG real de 1x1 (el detector de tipo de Adonis necesita la cabecera completa)
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
@@ -82,8 +86,8 @@ test.group('Cabecera de la página pública (hero)', (group) => {
     ;(await client.post('/company/hero/bg-image').bearerToken(token).file('file', MP4, { filename: 'v.mp4' })).assertStatus(422)
     // Imagen con extensión .mp4 en el slot de video: la firma no coincide
     ;(await client.post('/company/hero/bg-video').bearerToken(token).file('file', JPG, { filename: 'v.mp4' })).assertStatus(422)
-    // Más de 5 MB
-    const big = Buffer.concat([JPG, Buffer.alloc(5 * 1024 * 1024 + 10)])
+    // Más de 20 MB (límite de subida)
+    const big = Buffer.concat([JPG, Buffer.alloc(20 * 1024 * 1024 + 10)])
     ;(await client.post('/company/hero/media-image').bearerToken(token).file('file', big, { filename: 'big.jpg' })).assertStatus(422)
     // Slot inexistente
     ;(await client.post('/company/hero/otro').bearerToken(token).file('file', JPG, { filename: 'a.jpg' })).assertStatus(404)

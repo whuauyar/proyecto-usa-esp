@@ -79,7 +79,7 @@ export default class AuthController {
     if (user && user.isActive && (!company || company.isActive)) {
       const token = await createResetToken(user)
       mail.send(new PasswordResetMail(user, token)).catch((error) => {
-        logger.warn(
+        logger.error(
           { userId: user.id, err: String(error?.message ?? error) },
           'No se pudo enviar el correo para restablecer la contraseña (¿falta configurar el correo?)'
         )

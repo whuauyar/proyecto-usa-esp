@@ -160,7 +160,8 @@
     "xlsxTemplate": "The file does not follow the template format (sheet with the Date, Description, # of Men, Hours, Amount, Cost Code, Balance line table)",
     "confirmed": "The passwords do not match",
     "currentPassword": "The current password is not correct",
-    "passwordSameAsEmail": "The password cannot be the same as the email"
+    "passwordSameAsEmail": "The password cannot be the same as the email",
+    "heicUnsupported": "HEIC/HEIF photos (iPhone) cannot be converted. On the iPhone: Settings → Camera → Formats → \"Most Compatible\", or choose the photo from the website in Safari (it converts it to JPEG)."
   },
   "notFound": {
     "title": "Page not found",
@@ -240,7 +241,8 @@
     "publicPage": "Public page",
     "contracts": "Contracts",
     "companies": "Companies",
-    "superadmins": "Superadmins"
+    "superadmins": "Superadmins",
+    "email": "Email delivery"
   },
   "status": {
     "estimate": {
@@ -615,7 +617,9 @@
     "updated_one": "{{count}} photo updated",
     "updated_other": "{{count}} photos updated",
     "shiftHint": "Tip: Shift + click selects a range. 🔒 = hidden from the public page.",
-    "noPhotos": "No photos match this filter."
+    "noPhotos": "No photos match this filter.",
+    "deleted_one": "{{count}} photo deleted",
+    "deleted_other": "{{count}} photos deleted"
   },
   "ratings": {
     "title": "Ratings",
@@ -651,7 +655,7 @@
     "image": "Image",
     "posterImage": "Video cover image",
     "posterImageOptional": "Cover image (optional)",
-    "imageRules": "JPG, PNG or WEBP, up to 5 MB",
+    "imageRules": "JPG, PNG, WEBP or HEIC · compressed in the browser · up to 8 MB",
     "video": "Video",
     "bgVideoRules": "MP4 or WEBM, up to 40 MB. Plays muted and looped.",
     "videoRules": "MP4 or WEBM, up to 40 MB. Visitors play it with its controls.",
@@ -680,7 +684,7 @@
     "fromPortfolio": "Portfolio photo",
     "remove": "Remove",
     "noPublicPhotos": "There are no public photos in the portfolio.",
-    "tooBigImage": "The image is larger than 5 MB",
+    "tooBigImage": "The image is larger than 8 MB even after compressing",
     "tooBigVideo": "The video is larger than 40 MB",
     "saved": "Saved",
     "playVideo": "Play video",
@@ -849,5 +853,68 @@
     "resetSubmit": "Save new password",
     "done": "Your password was changed. You can sign in now.",
     "askAgain": "Ask for a new link"
+  },
+  "emailDelivery": {
+    "title": "Email delivery",
+    "subtitle": "Password reset links and contact alerts are sent with this provider.",
+    "provider": "Active provider",
+    "configured": "Configured",
+    "incomplete": "Incomplete",
+    "notSending": "Not sending real email",
+    "from": "Sender",
+    "missing": "Missing variables",
+    "howTo": "To send real email, add BREVO_API_KEY and MAIL_FROM_ADDRESS (a sender verified in Brevo) to the app service in Railway. See the README.",
+    "sendTest": "Send test email",
+    "sending": "Sending...",
+    "sent": "Test email sent to {{to}}. Check the inbox and the spam folder."
+  },
+  "photos": {
+    "hint": "Photos are compressed in the browser (max 2000 px, location data removed) · max 8 MB each after compression",
+    "attach": "Attach photos",
+    "attachOne": "Attach photo",
+    "takePhoto": "Take photo",
+    "dropHint": "or drag and drop photos here",
+    "cameraDenied": "Camera access was denied. Allow it in the browser and try again.",
+    "cameraUnavailable": "No camera is available on this device.",
+    "preview": "Preview",
+    "capture": "Capture",
+    "retake": "Retake",
+    "usePhoto": "Use photo",
+    "tooBig": "Larger than 8 MB even after compressing",
+    "cancelled": "Upload cancelled",
+    "cancel": "Cancel upload",
+    "clearList": "Clear list",
+    "status": {
+      "waiting": "Waiting",
+      "compressing": "Compressing...",
+      "uploading": "Uploading",
+      "done": "Uploaded",
+      "error": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "insertingAt": "Insert new photos at position {{n}}",
+    "selectAll": "Select all",
+    "selected": "{{count}} selected",
+    "select": "Select photo {{n}}",
+    "deleteSelected": "Delete selected ({{count}})",
+    "confirmDeleteMany_one": "Delete {{count}} photo? The file will be deleted and this cannot be undone.",
+    "confirmDeleteMany_other": "Delete {{count}} photos? The files will be deleted and this cannot be undone.",
+    "dragHint": "Drag photos to reorder them",
+    "cover": "Cover",
+    "setCover": "Set as cover",
+    "removeCover": "Remove cover",
+    "edit": "Caption",
+    "insertBefore": "Insert before",
+    "replace": "Replace",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "addAtEnd": "Add photos at the end",
+    "replaceTitle": "Replace photo",
+    "replaceHint": "The new photo keeps the same position, caption, category and visibility. The old file is deleted.",
+    "editTitle": "Photo caption",
+    "captionEn": "Caption (English)",
+    "captionEs": "Caption (Spanish)",
+    "uploadTo": "Upload to job",
+    "chooseJob": "Choose a job…"
   }
 }

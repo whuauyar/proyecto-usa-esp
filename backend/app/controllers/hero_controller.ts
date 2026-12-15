@@ -14,6 +14,7 @@ import {
 } from '#services/hero'
 import type { HeroSlot } from '#services/hero'
 import { heroImageValidator, heroSettingsValidator, heroVideoValidator } from '#validators/hero'
+import { processUploadedImage } from '#services/image_processing'
 
 const invalid = (field: string, rule: string) =>
   new vineErrors.E_VALIDATION_ERROR([{ field, rule, message: rule }])
@@ -110,13 +111,19 @@ export default class HeroController {
     const def = HERO_SLOTS[slot]
     const { file } = await ctx.request.validateUsing(def.kind === 'image' ? heroImageValidator : heroVideoValidator)
 
-    // Tipo real por la firma del archivo, que debe coincidir con el tipo del slot
-    const real = await sniffFile(file.tmpPath!)
-    const allowed = def.kind === 'image' ? ['jpg', 'png', 'webp'] : ['mp4', 'webm']
-    if (!real || !allowed.includes(real)) throw invalid('file', 'fileContent')
-
-    const key = `companies/${company.id}/hero/${slot}-${randomUUID()}.${real}`
-    await file.moveToDisk(key)
+    let key: string
+    if (def.kind === 'image') {
+      // Imagen: se gira, se reduce a 2000 px, se quitan los metadatos (GPS) y HEIC pasa a JPEG
+      const processed = await processUploadedImage(file.tmpPath!, file.extname ?? '', 'file')
+      key = `companies/${company.id}/hero/${slot}-${randomUUID()}.${processed.ext}`
+      await drive.use().put(key, processed.buffer, { contentType: processed.contentType })
+    } else {
+      // Vídeo: tipo real por la firma del archivo
+      const real = await sniffFile(file.tmpPath!)
+      if (!real || !['mp4', 'webm'].includes(real)) throw invalid('file', 'fileContent')
+      key = `companies/${company.id}/hero/${slot}-${randomUUID()}.${real}`
+      await file.moveToDisk(key)
+    }
     const previous = company[def.column]
     company[def.column] = key
     if (slot === 'bg-image') company.heroBgPhotoId = null

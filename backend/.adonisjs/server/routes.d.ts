@@ -45,6 +45,8 @@ export type ScannedRoutes = {
     'admin.superadmins.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.superadmins.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.superadmins.password': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.email_delivery.show': { paramsTuple?: []; params?: {} }
+    'admin.email_delivery.test': { paramsTuple?: []; params?: {} }
     'company.company.show': { paramsTuple?: []; params?: {} }
     'company.document_texts.index': { paramsTuple?: []; params?: {} }
     'company.document_texts.update': { paramsTuple?: []; params?: {} }
@@ -68,6 +70,9 @@ export type ScannedRoutes = {
     'jobs.store_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'jobs.update_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'jobs.destroy_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'jobs.replace_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'jobs.reorder_photos': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'jobs.destroy_photos': { paramsTuple?: []; params?: {} }
     'estimates.defaults': { paramsTuple?: []; params?: {} }
     'estimates.export_many': { paramsTuple?: []; params?: {} }
     'estimates.index': { paramsTuple?: []; params?: {} }
@@ -136,6 +141,7 @@ export type ScannedRoutes = {
     'admin.companies.users.index': { paramsTuple: [ParamValue]; params: {'companyId': ParamValue} }
     'admin.companies.users.show': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
     'admin.superadmins.index': { paramsTuple?: []; params?: {} }
+    'admin.email_delivery.show': { paramsTuple?: []; params?: {} }
     'company.company.show': { paramsTuple?: []; params?: {} }
     'company.document_texts.index': { paramsTuple?: []; params?: {} }
     'company.summary.show': { paramsTuple?: []; params?: {} }
@@ -182,6 +188,7 @@ export type ScannedRoutes = {
     'admin.companies.users.index': { paramsTuple: [ParamValue]; params: {'companyId': ParamValue} }
     'admin.companies.users.show': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
     'admin.superadmins.index': { paramsTuple?: []; params?: {} }
+    'admin.email_delivery.show': { paramsTuple?: []; params?: {} }
     'company.company.show': { paramsTuple?: []; params?: {} }
     'company.document_texts.index': { paramsTuple?: []; params?: {} }
     'company.summary.show': { paramsTuple?: []; params?: {} }
@@ -226,10 +233,14 @@ export type ScannedRoutes = {
     'admin.company_users.password': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
     'admin.superadmins.store': { paramsTuple?: []; params?: {} }
     'admin.superadmins.password': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.email_delivery.test': { paramsTuple?: []; params?: {} }
     'company.hero.upload': { paramsTuple: [ParamValue]; params: {'slot': ParamValue} }
     'customers.store': { paramsTuple?: []; params?: {} }
     'jobs.store': { paramsTuple?: []; params?: {} }
     'jobs.store_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'jobs.replace_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'jobs.reorder_photos': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'jobs.destroy_photos': { paramsTuple?: []; params?: {} }
     'estimates.export_many': { paramsTuple?: []; params?: {} }
     'estimates.store': { paramsTuple?: []; params?: {} }
     'estimates.status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

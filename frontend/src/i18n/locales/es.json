@@ -160,7 +160,8 @@
     "xlsxTemplate": "El archivo no tiene el formato de la plantilla (hoja con la tabla de líneas Date, Description, # of Men, Hours, Amount, Cost Code, Balance)",
     "confirmed": "Las contraseñas no coinciden",
     "currentPassword": "La contraseña actual no es correcta",
-    "passwordSameAsEmail": "La contraseña no puede ser igual al correo"
+    "passwordSameAsEmail": "La contraseña no puede ser igual al correo",
+    "heicUnsupported": "Las fotos HEIC/HEIF (iPhone) no se pueden convertir. En el iPhone: Ajustes → Cámara → Formatos → «Más compatible», o elige la foto desde la web en Safari (la convierte a JPEG)."
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -240,7 +241,8 @@
     "publicPage": "Página pública",
     "contracts": "Contratos",
     "companies": "Empresas",
-    "superadmins": "Superadmins"
+    "superadmins": "Superadmins",
+    "email": "Correo"
   },
   "status": {
     "estimate": {
@@ -615,7 +617,9 @@
     "updated_one": "Se actualizó {{count}} foto",
     "updated_other": "Se actualizaron {{count}} fotos",
     "shiftHint": "Consejo: con Mayús + clic seleccionas un rango. 🔒 = foto oculta de la página pública.",
-    "noPhotos": "No hay fotos con este filtro."
+    "noPhotos": "No hay fotos con este filtro.",
+    "deleted_one": "{{count}} foto eliminada",
+    "deleted_other": "{{count}} fotos eliminadas"
   },
   "ratings": {
     "title": "Calificaciones",
@@ -651,7 +655,7 @@
     "image": "Imagen",
     "posterImage": "Imagen de portada del video",
     "posterImageOptional": "Imagen de portada (opcional)",
-    "imageRules": "JPG, PNG o WEBP, hasta 5 MB",
+    "imageRules": "JPG, PNG, WEBP o HEIC · se comprime en el navegador · hasta 8 MB",
     "video": "Video",
     "bgVideoRules": "MP4 o WEBM, hasta 40 MB. Se reproduce sin sonido y en bucle.",
     "videoRules": "MP4 o WEBM, hasta 40 MB. El visitante lo reproduce con sus controles.",
@@ -680,7 +684,7 @@
     "fromPortfolio": "Foto del portafolio",
     "remove": "Quitar",
     "noPublicPhotos": "No hay fotos públicas en el portafolio.",
-    "tooBigImage": "La imagen supera 5 MB",
+    "tooBigImage": "La imagen supera 8 MB incluso después de comprimirla",
     "tooBigVideo": "El video supera 40 MB",
     "saved": "Guardado",
     "playVideo": "Reproducir video",
@@ -849,5 +853,68 @@
     "resetSubmit": "Guardar contraseña nueva",
     "done": "Tu contraseña se cambió. Ya puedes iniciar sesión.",
     "askAgain": "Pedir un enlace nuevo"
+  },
+  "emailDelivery": {
+    "title": "Envío de correo",
+    "subtitle": "Los enlaces para recuperar la contraseña y los avisos de contacto se envían con este proveedor.",
+    "provider": "Proveedor activo",
+    "configured": "Configurado",
+    "incomplete": "Incompleto",
+    "notSending": "No envía correos reales",
+    "from": "Remitente",
+    "missing": "Variables que faltan",
+    "howTo": "Para enviar correos reales, añade BREVO_API_KEY y MAIL_FROM_ADDRESS (un remitente verificado en Brevo) al servicio app en Railway. Mira el README.",
+    "sendTest": "Enviar correo de prueba",
+    "sending": "Enviando...",
+    "sent": "Correo de prueba enviado a {{to}}. Revisa la bandeja de entrada y la de spam."
+  },
+  "photos": {
+    "hint": "Las fotos se comprimen en el navegador (máx. 2000 px, sin datos de ubicación) · máx. 8 MB cada una después de comprimir",
+    "attach": "Adjuntar fotos",
+    "attachOne": "Adjuntar foto",
+    "takePhoto": "Tomar foto",
+    "dropHint": "o arrastra y suelta las fotos aquí",
+    "cameraDenied": "Se negó el acceso a la cámara. Permítelo en el navegador y vuelve a intentarlo.",
+    "cameraUnavailable": "Este dispositivo no tiene cámara disponible.",
+    "preview": "Vista previa",
+    "capture": "Capturar",
+    "retake": "Repetir",
+    "usePhoto": "Usar foto",
+    "tooBig": "Ocupa más de 8 MB incluso después de comprimir",
+    "cancelled": "Subida cancelada",
+    "cancel": "Cancelar subida",
+    "clearList": "Limpiar lista",
+    "status": {
+      "waiting": "En espera",
+      "compressing": "Comprimiendo...",
+      "uploading": "Subiendo",
+      "done": "Subida",
+      "error": "Error",
+      "cancelled": "Cancelada"
+    },
+    "insertingAt": "Insertar las fotos nuevas en la posición {{n}}",
+    "selectAll": "Seleccionar todas",
+    "selected": "{{count}} seleccionadas",
+    "select": "Seleccionar la foto {{n}}",
+    "deleteSelected": "Eliminar seleccionadas ({{count}})",
+    "confirmDeleteMany_one": "¿Eliminar {{count}} foto? Se borrará el archivo y no se puede deshacer.",
+    "confirmDeleteMany_other": "¿Eliminar {{count}} fotos? Se borrarán los archivos y no se puede deshacer.",
+    "dragHint": "Arrastra las fotos para cambiar el orden",
+    "cover": "Portada",
+    "setCover": "Usar de portada",
+    "removeCover": "Quitar portada",
+    "edit": "Pie de foto",
+    "insertBefore": "Insertar antes",
+    "replace": "Reemplazar",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "addAtEnd": "Añadir fotos al final",
+    "replaceTitle": "Reemplazar foto",
+    "replaceHint": "La foto nueva conserva la posición, el pie, la categoría y la visibilidad. El archivo anterior se borra.",
+    "editTitle": "Pie de foto",
+    "captionEn": "Pie (inglés)",
+    "captionEs": "Pie (español)",
+    "uploadTo": "Subir a la obra",
+    "chooseJob": "Elige una obra…"
   }
 }

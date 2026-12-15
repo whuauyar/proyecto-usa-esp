@@ -34,6 +34,7 @@ export function photoJson(p: JobPhoto) {
     url: p.url,
     categoryId: p.categoryId,
     caption: p.caption,
+    captionEs: p.captionEs,
     isPublic: p.isPublic,
     position: p.position,
   }
@@ -54,6 +55,7 @@ export function jobJson(j: Job) {
     categoryId: j.categoryId,
     status: j.status,
     description: j.description,
+    coverPhotoId: j.coverPhotoId,
     photos: j.$preloaded.photos ? j.photos.map(photoJson) : undefined,
     createdAt: j.createdAt,
   }
