@@ -14,3 +14,6 @@ export const contactLimiter = () => limiter.use({ requests: 5, duration: '1 hour
 
 /** Calificaciones públicas: 3 por día por IP */
 export const ratingLimiter = () => limiter.use({ requests: 3, duration: '1 day' })
+
+/** Recuperar contraseña: 3 por hora por IP y 3 por hora por correo */
+export const forgotPasswordLimiter = () => limiter.use({ requests: 3, duration: '1 hour' })

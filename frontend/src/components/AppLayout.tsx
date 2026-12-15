@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
 import LanguageSwitcher from './LanguageSwitcher'
@@ -19,6 +19,11 @@ const COMPANY_NAV = [
   { to: '/dashboard/document-texts', key: 'documentTexts' },
 ] as const
 
+const SUPERADMIN_NAV = [
+  { to: '/admin/companies', key: 'companies' },
+  { to: '/admin/superadmins', key: 'superadmins' },
+] as const
+
 const DEFAULT_PRIMARY = '#1F5C99'
 const DEFAULT_SECONDARY = '#F2A900'
 
@@ -36,6 +41,24 @@ export default function AppLayout() {
     root.style.setProperty('--brand-primary', company?.primaryColor ?? DEFAULT_PRIMARY)
     root.style.setProperty('--brand-secondary', company?.secondaryColor ?? DEFAULT_SECONDARY)
   }, [company])
+
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const location = useLocation()
+  useEffect(() => setMenuOpen(false), [location.pathname])
+  useEffect(() => {
+    if (!menuOpen) return
+    const close = (e: MouseEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false)
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [menuOpen])
 
   async function handleLogout() {
     await logout()
@@ -59,19 +82,59 @@ export default function AppLayout() {
           </div>
           <LanguageSwitcher />
           {user && (
-            <div className="flex items-center gap-2">
-              <span
-                className="hidden h-8 w-8 items-center justify-center rounded-full bg-slate-200 text-xs font-semibold text-slate-700 sm:flex"
+            <div className="relative" ref={menuRef}>
+              <button
+                type="button"
+                onClick={() => setMenuOpen((v) => !v)}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
                 title={user.fullName}
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-200 text-xs font-semibold text-slate-700 hover:ring-2 hover:ring-brand/40"
               >
                 {user.initials}
-              </span>
-              <button type="button" onClick={handleLogout} className="btn-secondary px-3 py-1.5">
-                {t('common.logout')}
               </button>
+              {menuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 z-30 mt-2 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg"
+                >
+                  <div className="border-b border-slate-100 px-4 py-2">
+                    <p className="truncate text-sm font-medium text-slate-900">{user.fullName}</p>
+                    <p className="truncate text-xs text-slate-500">{user.email}</p>
+                  </div>
+                  <Link role="menuitem" to="/account" className="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                    {t('account.title')}
+                  </Link>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleLogout}
+                    className="block w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+                  >
+                    {t('common.logout')}
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
+        {user?.role === 'superadmin' && (
+          <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 pb-2">
+            {SUPERADMIN_NAV.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  `whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                    isActive ? 'bg-brand text-white' : 'text-slate-600 hover:bg-slate-100'
+                  }`
+                }
+              >
+                {t(`nav.${item.key}`)}
+              </NavLink>
+            ))}
+          </nav>
+        )}
         {user?.role === 'company_admin' && (
           <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 pb-2">
             {COMPANY_NAV.map((item) => (

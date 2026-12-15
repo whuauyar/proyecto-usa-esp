@@ -112,10 +112,15 @@ test.group('Auth y multiempresa', (group) => {
     const user = await client
       .post(`/admin/companies/${companyId}/users`)
       .bearerToken(token)
-      .json({ fullName: 'Blue Admin', email: 'blue@homes.test', password: 'Secret123!' })
+      .json({
+        fullName: 'Blue Admin',
+        email: 'blue@homes.test',
+        password: 'Secret12345!',
+        passwordConfirmation: 'Secret12345!',
+      })
     user.assertStatus(201)
-    assert.equal(user.body().data.role, 'company_admin')
-    assert.equal(user.body().data.companyId, companyId)
+    assert.equal(user.body().data.user.role, 'company_admin')
+    assert.equal(user.body().data.user.companyId, companyId)
 
     const list = await client.get(`/admin/companies/${companyId}/users`).bearerToken(token)
     list.assertStatus(200)

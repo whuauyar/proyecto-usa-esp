@@ -62,6 +62,18 @@ const routes = {
     tokens: [[0,"auth"],[0,"login"]],
     types: placeholder as Registry['auth.login']['types'],
   },
+  'auth.forgot_password': {
+    methods: ["POST"],
+    pattern: '/auth/forgot-password',
+    tokens: [[0,"auth"],[0,"forgot-password"]],
+    types: placeholder as Registry['auth.forgot_password']['types'],
+  },
+  'auth.reset_password': {
+    methods: ["POST"],
+    pattern: '/auth/reset-password',
+    tokens: [[0,"auth"],[0,"reset-password"]],
+    types: placeholder as Registry['auth.reset_password']['types'],
+  },
   'auth.logout': {
     methods: ["POST"],
     pattern: '/auth/logout',
@@ -73,6 +85,24 @@ const routes = {
     pattern: '/auth/me',
     tokens: [[0,"auth"],[0,"me"]],
     types: placeholder as Registry['auth.me']['types'],
+  },
+  'account.update_profile': {
+    methods: ["PATCH"],
+    pattern: '/account/profile',
+    tokens: [[0,"account"],[0,"profile"]],
+    types: placeholder as Registry['account.update_profile']['types'],
+  },
+  'account.change_email': {
+    methods: ["PATCH"],
+    pattern: '/account/email',
+    tokens: [[0,"account"],[0,"email"]],
+    types: placeholder as Registry['account.change_email']['types'],
+  },
+  'account.change_password': {
+    methods: ["PATCH"],
+    pattern: '/account/password',
+    tokens: [[0,"account"],[0,"password"]],
+    types: placeholder as Registry['account.change_password']['types'],
   },
   'admin.companies.index': {
     methods: ["GET","HEAD"],
@@ -187,6 +217,42 @@ const routes = {
     pattern: '/admin/companies/:companyId/users/:id',
     tokens: [[0,"admin"],[0,"companies"],[1,"companyId"],[0,"users"],[1,"id"]],
     types: placeholder as Registry['admin.companies.users.destroy']['types'],
+  },
+  'admin.company_users.password': {
+    methods: ["POST"],
+    pattern: '/admin/companies/:companyId/users/:id/password',
+    tokens: [[0,"admin"],[0,"companies"],[1,"companyId"],[0,"users"],[1,"id"],[0,"password"]],
+    types: placeholder as Registry['admin.company_users.password']['types'],
+  },
+  'admin.superadmins.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/admin/superadmins',
+    tokens: [[0,"admin"],[0,"superadmins"]],
+    types: placeholder as Registry['admin.superadmins.index']['types'],
+  },
+  'admin.superadmins.store': {
+    methods: ["POST"],
+    pattern: '/admin/superadmins',
+    tokens: [[0,"admin"],[0,"superadmins"]],
+    types: placeholder as Registry['admin.superadmins.store']['types'],
+  },
+  'admin.superadmins.update': {
+    methods: ["PUT","PATCH"],
+    pattern: '/admin/superadmins/:id',
+    tokens: [[0,"admin"],[0,"superadmins"],[1,"id"]],
+    types: placeholder as Registry['admin.superadmins.update']['types'],
+  },
+  'admin.superadmins.destroy': {
+    methods: ["DELETE"],
+    pattern: '/admin/superadmins/:id',
+    tokens: [[0,"admin"],[0,"superadmins"],[1,"id"]],
+    types: placeholder as Registry['admin.superadmins.destroy']['types'],
+  },
+  'admin.superadmins.password': {
+    methods: ["POST"],
+    pattern: '/admin/superadmins/:id/password',
+    tokens: [[0,"admin"],[0,"superadmins"],[1,"id"],[0,"password"]],
+    types: placeholder as Registry['admin.superadmins.password']['types'],
   },
   'company.company.show': {
     methods: ["GET","HEAD"],

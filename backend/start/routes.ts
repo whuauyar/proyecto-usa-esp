@@ -16,6 +16,8 @@ const DocumentTextsController = () => import('#controllers/document_texts_contro
 const AdminDocumentTextsController = () =>
   import('#controllers/admin/company_document_texts_controller')
 const CompanyUsersController = () => import('#controllers/admin/company_users_controller')
+const SuperadminsController = () => import('#controllers/admin/superadmins_controller')
+const AccountController = () => import('#controllers/account_controller')
 const CustomersController = () => import('#controllers/customers_controller')
 const JobsController = () => import('#controllers/jobs_controller')
 const EstimatesController = () => import('#controllers/estimates_controller')
@@ -60,6 +62,8 @@ router
 router
   .group(() => {
     router.post('login', [AuthController, 'login'])
+    router.post('forgot-password', [AuthController, 'forgotPassword'])
+    router.post('reset-password', [AuthController, 'resetPassword'])
     router
       .group(() => {
         router.post('logout', [AuthController, 'logout'])
@@ -69,6 +73,16 @@ router
   })
   .prefix('/auth')
 
+// Mi cuenta (cualquier usuario conectado)
+router
+  .group(() => {
+    router.patch('profile', [AccountController, 'updateProfile'])
+    router.patch('email', [AccountController, 'changeEmail'])
+    router.patch('password', [AccountController, 'changePassword'])
+  })
+  .prefix('/account')
+  .use(middleware.auth())
+
 // Superadmin: empresas y sus administradores
 router
   .group(() => {
@@ -76,16 +90,33 @@ router
     router.post('companies/:id/logo', [LogosController, 'store'])
     router.delete('companies/:id/logo', [LogosController, 'destroy'])
     router.get('companies/:id/hero', [HeroController, 'show']).where('id', router.matchers.number())
-    router.get('companies/:id/hero/photos', [HeroController, 'photos']).where('id', router.matchers.number())
-    router.patch('companies/:id/hero', [HeroController, 'update']).where('id', router.matchers.number())
-    router.post('companies/:id/hero/:slot', [HeroController, 'upload']).where('id', router.matchers.number())
-    router.delete('companies/:id/hero/:slot', [HeroController, 'destroy']).where('id', router.matchers.number())
+    router
+      .get('companies/:id/hero/photos', [HeroController, 'photos'])
+      .where('id', router.matchers.number())
+    router
+      .patch('companies/:id/hero', [HeroController, 'update'])
+      .where('id', router.matchers.number())
+    router
+      .post('companies/:id/hero/:slot', [HeroController, 'upload'])
+      .where('id', router.matchers.number())
+    router
+      .delete('companies/:id/hero/:slot', [HeroController, 'destroy'])
+      .where('id', router.matchers.number())
     router.get('companies/:id/document-texts', [AdminDocumentTextsController, 'index'])
     router.put('companies/:id/document-texts', [AdminDocumentTextsController, 'update'])
     router
       .resource('companies.users', CompanyUsersController)
       .apiOnly()
       .params({ companies: 'companyId' })
+    router
+      .post('companies/:companyId/users/:id/password', [CompanyUsersController, 'password'])
+      .where('id', router.matchers.number())
+    router
+      .resource('superadmins', SuperadminsController)
+      .only(['index', 'store', 'update', 'destroy'])
+    router
+      .post('superadmins/:id/password', [SuperadminsController, 'password'])
+      .where('id', router.matchers.number())
   })
   .prefix('/admin')
   .as('admin')

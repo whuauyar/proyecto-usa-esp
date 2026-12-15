@@ -32,7 +32,8 @@
     "email": "Email",
     "password": "Password",
     "submit": "Sign in",
-    "submitting": "Signing in..."
+    "submitting": "Signing in...",
+    "forgot": "Forgot password?"
   },
   "roles": {
     "superadmin": "Super administrator",
@@ -76,7 +77,20 @@
       "passwordHelpEdit": "Leave empty to keep it unchanged",
       "locale": "Language",
       "isActive": "Active",
-      "confirmDelete": "Delete the administrator \"{{name}}\"?"
+      "confirmDelete": "Delete the administrator \"{{name}}\"?",
+      "emailHelpEdit": "Changing it signs the user out of all sessions",
+      "setPassword": "Set password",
+      "setPasswordFor": "Set password: {{name}}",
+      "setPasswordHelp": "The user will be signed out of all sessions.",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "you": "you"
+    },
+    "superadmins": {
+      "title": "Superadmins",
+      "subtitle": "People who manage every company. You cannot deactivate or delete yourself.",
+      "empty": "No superadmins",
+      "new": "New superadmin"
     }
   },
   "dashboard": {
@@ -118,7 +132,10 @@
     "E_ESTIMATE_NOT_DRAFT": "Only drafts can be deleted. Other estimates are voided.",
     "E_ESTIMATE_INVOICED": "The estimate is invoiced: void its invoice first.",
     "E_ALREADY_VOID": "The estimate is already void.",
-    "E_VOID_DRAFT": "A draft is not voided: delete it."
+    "E_VOID_DRAFT": "A draft is not voided: delete it.",
+    "E_RESET_TOKEN_INVALID": "The link is not valid or has expired. Ask for a new one.",
+    "E_CANNOT_CHANGE_SELF": "You cannot deactivate or delete your own account",
+    "E_LAST_SUPERADMIN": "At least one active superadmin must remain"
   },
   "validation": {
     "required": "This field is required",
@@ -140,7 +157,10 @@
     "fileContent": "The file content is not a supported format",
     "embedUrl": "Paste a valid YouTube or Vimeo link",
     "heroMissingFile": "Upload the file or pick a photo first",
-    "xlsxTemplate": "The file does not follow the template format (sheet with the Date, Description, # of Men, Hours, Amount, Cost Code, Balance line table)"
+    "xlsxTemplate": "The file does not follow the template format (sheet with the Date, Description, # of Men, Hours, Amount, Cost Code, Balance line table)",
+    "confirmed": "The passwords do not match",
+    "currentPassword": "The current password is not correct",
+    "passwordSameAsEmail": "The password cannot be the same as the email"
   },
   "notFound": {
     "title": "Page not found",
@@ -218,7 +238,9 @@
     "portfolio": "Portfolio",
     "ratings": "Ratings",
     "publicPage": "Public page",
-    "contracts": "Contracts"
+    "contracts": "Contracts",
+    "companies": "Companies",
+    "superadmins": "Superadmins"
   },
   "status": {
     "estimate": {
@@ -785,5 +807,47 @@
       "sum": "Payments: {{paid}} of {{total}}",
       "diff": "{{diff}} missing"
     }
+  },
+  "password": {
+    "new": "New password",
+    "confirm": "Confirm password",
+    "hint": "At least {{min}} characters, different from your email",
+    "strength": {
+      "0": "",
+      "1": "Too weak",
+      "2": "Fair",
+      "3": "Good",
+      "4": "Strong"
+    },
+    "generate": "Generate a random password",
+    "typeIt": "Type a password",
+    "generatedFor": "New password for {{email}}",
+    "generatedHelp": "Copy it now and send it to the person in a safe way: it will not be shown again.",
+    "copy": "Copy",
+    "copiedDone": "I copied it"
+  },
+  "account": {
+    "title": "My account",
+    "profile": "Name and language",
+    "saved": "Changes saved",
+    "email": "Email",
+    "emailHelp": "Enter your current password to change your email. Your other sessions will be signed out.",
+    "newEmail": "Email",
+    "currentPassword": "Current password",
+    "emailSaved": "Email updated",
+    "password": "Password",
+    "passwordHelp": "At least 10 characters. Your other sessions will be signed out.",
+    "passwordSaved": "Password updated. Other sessions were signed out."
+  },
+  "recovery": {
+    "forgotTitle": "Reset your password",
+    "forgotSubtitle": "Enter your email and we will send you a link to choose a new password.",
+    "sendLink": "Send link",
+    "sent": "If that email is registered, you will receive a link to reset your password in a few minutes. Check your spam folder too.",
+    "backToLogin": "Back to sign in",
+    "resetTitle": "Choose a new password",
+    "resetSubmit": "Save new password",
+    "done": "Your password was changed. You can sign in now.",
+    "askAgain": "Ask for a new link"
   }
 }

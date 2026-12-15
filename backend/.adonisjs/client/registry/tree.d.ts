@@ -22,8 +22,15 @@ export interface ApiDefinition {
   }
   auth: {
     login: typeof routes['auth.login']
+    forgotPassword: typeof routes['auth.forgot_password']
+    resetPassword: typeof routes['auth.reset_password']
     logout: typeof routes['auth.logout']
     me: typeof routes['auth.me']
+  }
+  account: {
+    updateProfile: typeof routes['account.update_profile']
+    changeEmail: typeof routes['account.change_email']
+    changePassword: typeof routes['account.change_password']
   }
   admin: {
     companies: {
@@ -54,6 +61,16 @@ export interface ApiDefinition {
     adminDocumentTexts: {
       index: typeof routes['admin.admin_document_texts.index']
       update: typeof routes['admin.admin_document_texts.update']
+    }
+    companyUsers: {
+      password: typeof routes['admin.company_users.password']
+    }
+    superadmins: {
+      index: typeof routes['admin.superadmins.index']
+      store: typeof routes['admin.superadmins.store']
+      update: typeof routes['admin.superadmins.update']
+      destroy: typeof routes['admin.superadmins.destroy']
+      password: typeof routes['admin.superadmins.password']
     }
   }
   company: {

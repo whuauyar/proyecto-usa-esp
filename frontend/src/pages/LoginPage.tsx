@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { homePathFor, useAuth } from '../auth/AuthContext'
 import { ApiError, errorMessage } from '../lib/api'
@@ -67,6 +67,7 @@ export default function LoginPage() {
                 required
               />
             </Field>
+            <div>
             <Field label={t('auth.password')} error={fieldErrors.password}>
               <input
                 type="password"
@@ -77,6 +78,12 @@ export default function LoginPage() {
                 required
               />
             </Field>
+            <p className="mt-1.5 text-right text-sm">
+              <Link to="/forgot-password" className="font-medium text-brand hover:underline">
+                {t('auth.forgot')}
+              </Link>
+            </p>
+            </div>
             <button type="submit" className="btn-primary w-full" disabled={submitting}>
               {submitting ? t('auth.submitting') : t('auth.submit')}
             </button>

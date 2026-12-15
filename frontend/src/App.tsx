@@ -5,6 +5,9 @@ import { homePathFor, useAuth } from './auth/AuthContext'
 import AppLayout from './components/AppLayout'
 import RequireRole from './components/RequireRole'
 import LoginPage from './pages/LoginPage'
+import { ForgotPasswordPage, ResetPasswordPage } from './pages/PasswordRecoveryPages'
+import AccountPage from './pages/AccountPage'
+import SuperadminsPage from './pages/admin/SuperadminsPage'
 import CompaniesPage from './pages/admin/CompaniesPage'
 import DashboardPage from './pages/company/DashboardPage'
 import DocumentTextsPage from './pages/company/DocumentTextsPage'
@@ -38,15 +41,19 @@ export default function App() {
     <Routes>
       <Route path="/" element={<HomeRedirect />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/c/:slug" element={<PublicCompanyPage />} />
       {/* Solo desarrollo: no se incluye en el build de producción */}
       {DevMailsPage && (
         <Route path="/dev/mails" element={<Suspense fallback={null}><DevMailsPage /></Suspense>} />
       )}
       <Route element={<AppLayout />}>
+        <Route path="/account" element={<AccountPage />} />
         <Route element={<RequireRole role="superadmin" />}>
           <Route path="/admin/companies" element={<CompaniesPage />} />
           <Route path="/admin/companies/:id/public-page" element={<AdminPublicPageSettings />} />
+          <Route path="/admin/superadmins" element={<SuperadminsPage />} />
         </Route>
         <Route element={<RequireRole role="company_admin" />}>
           <Route path="/dashboard" element={<DashboardPage />} />

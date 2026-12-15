@@ -32,7 +32,8 @@
     "email": "Correo electrónico",
     "password": "Contraseña",
     "submit": "Entrar",
-    "submitting": "Entrando..."
+    "submitting": "Entrando...",
+    "forgot": "¿Olvidaste tu contraseña?"
   },
   "roles": {
     "superadmin": "Superadministrador",
@@ -76,7 +77,20 @@
       "passwordHelpEdit": "Déjala vacía para no cambiarla",
       "locale": "Idioma",
       "isActive": "Activo",
-      "confirmDelete": "¿Eliminar al administrador \"{{name}}\"?"
+      "confirmDelete": "¿Eliminar al administrador \"{{name}}\"?",
+      "emailHelpEdit": "Si lo cambias, se cierran todas sus sesiones",
+      "setPassword": "Establecer contraseña",
+      "setPasswordFor": "Establecer contraseña: {{name}}",
+      "setPasswordHelp": "Se cerrarán todas las sesiones de esta persona.",
+      "activate": "Activar",
+      "deactivate": "Desactivar",
+      "you": "tú"
+    },
+    "superadmins": {
+      "title": "Superadmins",
+      "subtitle": "Personas que gestionan todas las empresas. No puedes desactivarte ni eliminarte a ti mismo.",
+      "empty": "No hay superadmins",
+      "new": "Nuevo superadmin"
     }
   },
   "dashboard": {
@@ -118,7 +132,10 @@
     "E_ESTIMATE_NOT_DRAFT": "Solo se eliminan los borradores. Los demás presupuestos se anulan.",
     "E_ESTIMATE_INVOICED": "El presupuesto está facturado: anula primero su invoice.",
     "E_ALREADY_VOID": "El presupuesto ya está anulado.",
-    "E_VOID_DRAFT": "Un borrador no se anula: elimínalo."
+    "E_VOID_DRAFT": "Un borrador no se anula: elimínalo.",
+    "E_RESET_TOKEN_INVALID": "El enlace no es válido o ya caducó. Pide uno nuevo.",
+    "E_CANNOT_CHANGE_SELF": "No puedes desactivar ni eliminar tu propia cuenta",
+    "E_LAST_SUPERADMIN": "Debe quedar al menos un superadmin activo"
   },
   "validation": {
     "required": "Este campo es obligatorio",
@@ -140,7 +157,10 @@
     "fileContent": "El contenido del archivo no corresponde a un formato admitido",
     "embedUrl": "Pega un enlace válido de YouTube o Vimeo",
     "heroMissingFile": "Primero sube el archivo o elige una foto",
-    "xlsxTemplate": "El archivo no tiene el formato de la plantilla (hoja con la tabla de líneas Date, Description, # of Men, Hours, Amount, Cost Code, Balance)"
+    "xlsxTemplate": "El archivo no tiene el formato de la plantilla (hoja con la tabla de líneas Date, Description, # of Men, Hours, Amount, Cost Code, Balance)",
+    "confirmed": "Las contraseñas no coinciden",
+    "currentPassword": "La contraseña actual no es correcta",
+    "passwordSameAsEmail": "La contraseña no puede ser igual al correo"
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -218,7 +238,9 @@
     "portfolio": "Portafolio",
     "ratings": "Calificaciones",
     "publicPage": "Página pública",
-    "contracts": "Contratos"
+    "contracts": "Contratos",
+    "companies": "Empresas",
+    "superadmins": "Superadmins"
   },
   "status": {
     "estimate": {
@@ -785,5 +807,47 @@
       "sum": "Pagos: {{paid}} de {{total}}",
       "diff": "faltan {{diff}}"
     }
+  },
+  "password": {
+    "new": "Contraseña nueva",
+    "confirm": "Confirmar contraseña",
+    "hint": "Mínimo {{min}} caracteres y distinta de tu correo",
+    "strength": {
+      "0": "",
+      "1": "Muy débil",
+      "2": "Aceptable",
+      "3": "Buena",
+      "4": "Fuerte"
+    },
+    "generate": "Generar una contraseña aleatoria",
+    "typeIt": "Escribir una contraseña",
+    "generatedFor": "Contraseña nueva para {{email}}",
+    "generatedHelp": "Cópiala ahora y envíasela a la persona de forma segura: no se volverá a mostrar.",
+    "copy": "Copiar",
+    "copiedDone": "Ya la copié"
+  },
+  "account": {
+    "title": "Mi cuenta",
+    "profile": "Nombre e idioma",
+    "saved": "Cambios guardados",
+    "email": "Correo",
+    "emailHelp": "Escribe tu contraseña actual para cambiar el correo. Se cerrarán tus otras sesiones.",
+    "newEmail": "Correo",
+    "currentPassword": "Contraseña actual",
+    "emailSaved": "Correo actualizado",
+    "password": "Contraseña",
+    "passwordHelp": "Mínimo 10 caracteres. Se cerrarán tus otras sesiones.",
+    "passwordSaved": "Contraseña actualizada. Se cerraron las otras sesiones."
+  },
+  "recovery": {
+    "forgotTitle": "Restablece tu contraseña",
+    "forgotSubtitle": "Escribe tu correo y te enviaremos un enlace para elegir una contraseña nueva.",
+    "sendLink": "Enviar enlace",
+    "sent": "Si ese correo está registrado, en unos minutos recibirás un enlace para restablecer la contraseña. Revisa también la carpeta de spam.",
+    "backToLogin": "Volver a iniciar sesión",
+    "resetTitle": "Elige una contraseña nueva",
+    "resetSubmit": "Guardar contraseña nueva",
+    "done": "Tu contraseña se cambió. Ya puedes iniciar sesión.",
+    "askAgain": "Pedir un enlace nuevo"
   }
 }

@@ -476,6 +476,23 @@ export class JobSchema extends BaseModel {
   declare workType: string
 }
 
+export class PasswordResetTokenSchema extends BaseModel {
+  static $columns = ['createdAt', 'expiresAt', 'id', 'tokenHash', 'usedAt', 'userId'] as const
+  $columns = PasswordResetTokenSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime()
+  declare expiresAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare tokenHash: string
+  @column.dateTime()
+  declare usedAt: DateTime | null
+  @column()
+  declare userId: number
+}
+
 export class PortfolioCategorySchema extends BaseModel {
   static $columns = ['companyId', 'createdAt', 'id', 'isActive', 'nameEn', 'nameEs', 'position', 'slug', 'updatedAt'] as const
   $columns = PortfolioCategorySchema.$columns

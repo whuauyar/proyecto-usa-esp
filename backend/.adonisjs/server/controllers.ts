@@ -4,10 +4,12 @@
  */
 
 export const controllers = {
+  Account: () => import('#controllers/account_controller'),
   admin: {
     Companies: () => import('#controllers/admin/companies_controller'),
     CompanyDocumentTexts: () => import('#controllers/admin/company_document_texts_controller'),
     CompanyUsers: () => import('#controllers/admin/company_users_controller'),
+    Superadmins: () => import('#controllers/admin/superadmins_controller'),
   },
   Auth: () => import('#controllers/auth_controller'),
   Company: () => import('#controllers/company_controller'),

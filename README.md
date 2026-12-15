@@ -350,6 +350,25 @@ Menú **Contratos** con dos pestañas, **Pre-contratos** y **Contratos**. El dis
 - **Cláusulas:** se editan por empresa e idioma en *Textos de documentos* (tipo Pre-contrato o Contrato). Un campo vacío usa el texto del modelo, y `{days}` se reemplaza por los días de aviso. Al enviar o firmar, las cláusulas se copian al documento, así que los cambios posteriores no lo afectan. "Avisos legales" viene vacío: conviene añadir los avisos que exija la ley del estado.
 - **PDF:** logo y datos de la empresa (incluido el **N.º de registro de contratista**, que se configura en la ficha de la empresa), las líneas en blanco para lo que esté vacío y el pie "Página X de Y" con el número. Se descarga como `MM-DD-YYYY-PreContrato-PC-0001.pdf` / `MM-DD-YYYY-Contrato-C-0001.pdf`, o en un zip si se seleccionan varios. Hay muestras en `docs/muestra-contrato.pdf` y `docs/muestra-pre-contrato.pdf`.
 
+## Cuentas y contraseñas
+
+- **Superadmin → Empresas → Administradores** y **Superadmins** (menú superior): editar nombre,
+  correo e idioma, **Establecer contraseña** (escrita con confirmación o generada; la generada se
+  muestra una sola vez), activar/desactivar y eliminar. Al cambiar el correo o la contraseña, o al
+  desactivar, se cierran las sesiones de esa persona. Nadie puede desactivarse ni eliminarse a sí
+  mismo y siempre queda al menos un superadmin activo.
+- **Mi cuenta** (menú del avatar, para todos): nombre e idioma; correo (pide la contraseña
+  actual); contraseña (actual + nueva + confirmación). Se cierran las demás sesiones.
+- Política: mínimo 10 caracteres y distinta del correo (con medidor en pantalla).
+- **¿Olvidaste tu contraseña?** en el login: `POST /auth/forgot-password` responde siempre lo
+  mismo (no revela si el correo existe), con límite de 3 por hora por IP y por correo. Envía un
+  enlace `FRONTEND_URL/reset-password?token=…` de un solo uso que caduca en 60 minutos (en la base
+  solo se guarda su hash). Necesita el correo configurado (`RESEND_API_KEY` o SMTP); si no lo
+  está, el servidor registra un aviso y no llega nada.
+- Sin correo: `node ace user:reset-password <email>` pide la contraseña nueva (oculta) o, con
+  `--generate`, genera una y la muestra una vez. En Railway, ejecútalo con `railway ssh` en el
+  servicio app.
+
 ## Despliegue en Railway
 
 Un solo servicio construido con el [`Dockerfile`](Dockerfile) de la raíz de este repositorio. El backend AdonisJS sirve la API bajo `/api` y el build del frontend React; cualquier otra ruta (`/c/:slug`, `/estimates`, `/contracts/12`…) devuelve `index.html` y la resuelve React Router. Al ser un solo dominio no hace falta CORS.
