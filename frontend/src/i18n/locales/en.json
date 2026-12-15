@@ -451,7 +451,11 @@
     "section": "Section title",
     "rateHint": "If you leave the amount at 0 and enter hours, it is calculated at ${{rate}}/hour.",
     "total": "Total",
-    "empty": "No lines. Add the first one."
+    "empty": "No lines. Add the first one.",
+    "duplicate": "Duplicate line",
+    "duplicateSelected": "Duplicate selected ({{count}})",
+    "clearSelection": "Clear selection",
+    "select": "Select line"
   },
   "doc": {
     "pdf": "View PDF",

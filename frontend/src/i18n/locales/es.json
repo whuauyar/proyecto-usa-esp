@@ -451,7 +451,11 @@
     "section": "Subtítulo de sección",
     "rateHint": "Si dejas el importe en 0 e ingresas horas, se calcula a {{rate}} $/hora.",
     "total": "Total",
-    "empty": "Sin líneas. Añade la primera."
+    "empty": "Sin líneas. Añade la primera.",
+    "duplicate": "Duplicar línea",
+    "duplicateSelected": "Duplicar seleccionadas ({{count}})",
+    "clearSelection": "Quitar selección",
+    "select": "Seleccionar línea"
   },
   "doc": {
     "pdf": "Ver PDF",
