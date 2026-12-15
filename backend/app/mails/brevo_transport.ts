@@ -22,6 +22,19 @@ export function toAddresses(value: unknown): Address[] {
     })
 }
 
+/** Adjuntos de nodemailer → { name, content (base64) } de Brevo */
+function brevoAttachments(list: unknown): { name: string; content: string }[] {
+  if (!Array.isArray(list)) return []
+  return list.map((a: { filename?: string; content?: unknown; encoding?: string }, i) => {
+    const content = Buffer.isBuffer(a.content)
+      ? a.content.toString('base64')
+      : a.encoding === 'base64'
+        ? String(a.content ?? '')
+        : Buffer.from(String(a.content ?? '')).toString('base64')
+    return { name: a.filename || `attachment-${i + 1}`, content }
+  })
+}
+
 /**
  * Brevo (API HTTP v3, /smtp/email). Railway bloquea SMTP en el plan Hobby, así que se usa la API.
  * Brevo permite enviar desde un remitente individual verificado (p. ej. un Gmail) sin dominio propio.
@@ -38,6 +51,7 @@ export class BrevoTransport implements MailTransportContract {
     if (!sender) throw new Error('Brevo: falta el remitente (MAIL_FROM_ADDRESS)')
     const to = toAddresses(message.to)
     const [replyTo] = toAddresses(message.replyTo)
+    const attachments = brevoAttachments(message.attachments)
     const body = {
       sender,
       to,
@@ -47,6 +61,7 @@ export class BrevoTransport implements MailTransportContract {
       subject: String(message.subject ?? ''),
       ...(typeof message.html === 'string' ? { htmlContent: message.html } : {}),
       ...(typeof message.text === 'string' ? { textContent: message.text } : {}),
+      ...(attachments.length ? { attachment: attachments } : {}),
     }
     const response = await fetch(this.endpoint, {
       method: 'POST',

@@ -135,7 +135,11 @@
     "E_VOID_DRAFT": "A draft is not voided: delete it.",
     "E_RESET_TOKEN_INVALID": "The link is not valid or has expired. Ask for a new one.",
     "E_CANNOT_CHANGE_SELF": "You cannot deactivate or delete your own account",
-    "E_LAST_SUPERADMIN": "At least one active superadmin must remain"
+    "E_LAST_SUPERADMIN": "At least one active superadmin must remain",
+    "E_MAIL_NOT_CONFIGURED": "Email delivery is not configured",
+    "E_RECIPIENT_REQUIRED": "Enter at least one recipient for each customer",
+    "E_PHONE_REQUIRED": "Enter a valid phone number for each customer",
+    "E_LINK_EXPIRED": "This link has expired"
   },
   "validation": {
     "required": "This field is required",
@@ -161,7 +165,8 @@
     "confirmed": "The passwords do not match",
     "currentPassword": "The current password is not correct",
     "passwordSameAsEmail": "The password cannot be the same as the email",
-    "heicUnsupported": "HEIC/HEIF photos (iPhone) cannot be converted. On the iPhone: Settings → Camera → Formats → \"Most Compatible\", or choose the photo from the website in Safari (it converts it to JPEG)."
+    "heicUnsupported": "HEIC/HEIF photos (iPhone) cannot be converted. On the iPhone: Settings → Camera → Formats → \"Most Compatible\", or choose the photo from the website in Safari (it converts it to JPEG).",
+    "emailListMax": "You can enter at most {{max}} emails, separated by commas"
   },
   "notFound": {
     "title": "Page not found",
@@ -209,7 +214,10 @@
       "responsibilities_contractor": "4. Contractor responsibilities",
       "termination": "5. Termination ({days} = notice days)",
       "legal_notices": "Legal notices",
-      "signature_note": "6. Signature note"
+      "signature_note": "6. Signature note",
+      "email_subject": "Email subject",
+      "email_body": "Email message",
+      "whatsapp_body": "WhatsApp message"
     },
     "placeholders": {
       "header_note": "E.g. Thank you for your business",
@@ -225,7 +233,10 @@
       "responsibilities_contractor": "",
       "termination": "",
       "legal_notices": "E.g. notices required by your state law",
-      "signature_note": ""
+      "signature_note": "",
+      "email_subject": "{Document} {numbers} – {company}",
+      "email_body": "Hello {customer},\n\nPlease find attached {document} {numbers} for a total of {total}.\n\nThank you,\n{company}",
+      "whatsapp_body": "Hello {customer}, this is {company}. Here is {document} {numbers} for a total of {total}:\n{links}"
     }
   },
   "nav": {
@@ -920,5 +931,71 @@
     "captionEs": "Caption (Spanish)",
     "uploadTo": "Upload to job",
     "chooseJob": "Choose a job…"
+  },
+  "sending": {
+    "convertShort": "Convert to invoice",
+    "emailShort": "Send by email",
+    "whatsappShort": "Send by WhatsApp",
+    "convertTitle": "Convert {{count}} estimate(s) to invoice",
+    "convertHelp": "An invoice is created for each approved estimate. Estimates that are not approved are skipped.",
+    "issueDirectly": "Issue directly (status Issued instead of Draft)",
+    "convert": "Create invoices",
+    "convertSummary": "{{created}} created, {{skipped}} skipped",
+    "invoiceN": "Invoice #{{number}}",
+    "skip": {
+      "not_approved": "not approved ({{status}})",
+      "invoiced": "already has an invoice"
+    },
+    "emailTitle": "Send by email",
+    "whatsappTitle": "Send by WhatsApp",
+    "mailNotConfigured": "Email delivery is not configured",
+    "openEmailDelivery": "Open Email delivery to set it up",
+    "askAdmin": "Ask the platform administrator to configure email delivery.",
+    "to": "To",
+    "subject": "Subject",
+    "message": "Message",
+    "optional": "Optional",
+    "saveEmail": "Save this email in the customer's record",
+    "oneEmailPerCustomer": "The selection has {{count}} customers: one email is sent to each, with their PDFs attached.",
+    "variables": "Variables: {customer}, {numbers}, {total}, {company}, {document}, {links} (WhatsApp)",
+    "estimateHint": "PDFs are attached. Draft estimates change to Sent (and get their final number) when the email goes out. Replies go to the company notification email.",
+    "invoiceHint": "PDFs are attached. Replies go to the company notification email.",
+    "send": "Send",
+    "sending": "Sending…",
+    "sentTo": "Sent to {{to}}",
+    "docs": {
+      "estimate_one": "{{count}} estimate",
+      "estimate_other": "{{count}} estimates",
+      "invoice_one": "{{count}} invoice",
+      "invoice_other": "{{count}} invoices"
+    },
+    "noCustomer": "No customer",
+    "skippedVoid": "Void documents are not sent: {{list}}",
+    "phone": "WhatsApp number",
+    "phoneHint": "With country code; 10 digits are treated as US (+1).",
+    "savePhone": "Save this number in the customer's record",
+    "whatsappHint": "WhatsApp opens with the message ready; you press Send. The PDF links are public, read-only and expire in 30 days.",
+    "prepareWhatsApp": "Prepare WhatsApp",
+    "whatsappReady_one": "Ready. Open WhatsApp to send the message.",
+    "whatsappReady_other": "Ready: {{count}} customers. Open each chat (browsers block opening several at once).",
+    "openWhatsApp": "Open WhatsApp",
+    "openAgain": "Open again",
+    "linksExpire": "Links expire in 30 days; you can revoke them from the document's history.",
+    "markSent": "Mark as sent",
+    "markSentHint_one": "{{count}} draft estimate: mark it as sent once you send the message?",
+    "markSentHint_other": "{{count}} draft estimates: mark them as sent once you send the message?",
+    "markedSent": "Marked as sent.",
+    "history": "Sending history",
+    "publicLinks": "Active public PDF links",
+    "linkInfo": "Created {{created}} · expires {{expires}}",
+    "revoke": "Revoke",
+    "revokeConfirm": "Revoke this link? The customer will no longer be able to open the PDF with it.",
+    "withOthers_one": "with {{count}} more document",
+    "withOthers_other": "with {{count}} more documents",
+    "status": {
+      "sent": "Sent",
+      "failed": "Failed",
+      "prepared": "WhatsApp prepared"
+    }
   }
 }

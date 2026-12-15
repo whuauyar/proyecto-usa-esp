@@ -8,6 +8,8 @@ import { formatDate } from '../../lib/format'
 import Field from '../../components/Field'
 import LinesEditor from '../../components/LinesEditor'
 import StatusBadge from '../../components/StatusBadge'
+import WhatsAppIcon from '../../components/WhatsAppIcon'
+import { SendHistory, useDocumentSending } from '../../components/documents/DocumentSending'
 
 /** Debe coincidir con TRANSITIONS de invoices_controller.ts */
 const TRANSITIONS: Record<InvoiceStatus, InvoiceStatus[]> = {
@@ -115,6 +117,9 @@ export default function InvoiceEditorPage() {
     }
   }
 
+  const [sentKey, setSentKey] = useState(0)
+  const sending = useDocumentSending('invoice', () => setSentKey((n) => n + 1))
+
   async function showPdf() {
     if (!invoice) return
     try {
@@ -169,9 +174,21 @@ export default function InvoiceEditorPage() {
             </p>
           )}
         </div>
-        <button type="button" className="btn-secondary" onClick={showPdf}>
-          {t('doc.pdf')}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" className="btn-secondary" onClick={showPdf}>
+            {t('doc.pdf')}
+          </button>
+          {invoice.status !== 'void' && (
+            <>
+              <button type="button" className="btn-secondary" onClick={() => sending.open.email([invoice.id])}>
+                ✉ {t('sending.emailShort')}
+              </button>
+              <button type="button" className="btn-secondary inline-flex items-center gap-1.5" onClick={() => sending.open.whatsapp([invoice.id])}>
+                <WhatsAppIcon className="size-4 text-[#25D366]" /> {t('sending.whatsappShort')}
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {TRANSITIONS[invoice.status].length > 0 && (
@@ -221,6 +238,8 @@ export default function InvoiceEditorPage() {
 
       {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
+      <SendHistory type="invoice" documentId={invoice.id} refreshKey={sentKey} />
+
       {editable && (
         <div className="sticky bottom-0 -mx-4 flex items-center justify-between gap-2 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border">
           <button type="button" className="btn-danger" onClick={handleDelete}>
@@ -234,6 +253,7 @@ export default function InvoiceEditorPage() {
           </div>
         </div>
       )}
+      {sending.dialogs}
     </form>
   )
 }

@@ -284,6 +284,60 @@ export class CustomerSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class DocumentLinkSchema extends BaseModel {
+  static $columns = ['companyId', 'createdAt', 'createdBy', 'documentId', 'documentType', 'expiresAt', 'id', 'revokedAt', 'tokenHash'] as const
+  $columns = DocumentLinkSchema.$columns
+  @column()
+  declare companyId: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare createdBy: number | null
+  @column()
+  declare documentId: number
+  @column()
+  declare documentType: string
+  @column.dateTime()
+  declare expiresAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column.dateTime()
+  declare revokedAt: DateTime | null
+  @column()
+  declare tokenHash: string
+}
+
+export class DocumentSendSchema extends BaseModel {
+  static $columns = ['cc', 'channel', 'companyId', 'createdAt', 'customerId', 'documentIds', 'documentType', 'error', 'id', 'recipients', 'status', 'subject', 'userId'] as const
+  $columns = DocumentSendSchema.$columns
+  @column()
+  declare cc: any | null
+  @column()
+  declare channel: string
+  @column()
+  declare companyId: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare customerId: number | null
+  @column()
+  declare documentIds: any
+  @column()
+  declare documentType: string
+  @column()
+  declare error: string | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare recipients: any
+  @column()
+  declare status: string
+  @column()
+  declare subject: string | null
+  @column()
+  declare userId: number | null
+}
+
 export class EstimateLineSchema extends BaseModel {
   static $columns = ['amount', 'costCode', 'description', 'estimateId', 'hours', 'id', 'isSectionHeader', 'lineDate', 'men', 'position', 'unitLabel'] as const
   $columns = EstimateLineSchema.$columns

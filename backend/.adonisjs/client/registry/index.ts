@@ -56,6 +56,12 @@ const routes = {
     tokens: [[0,"public"],[0,"companies"],[1,"slug"],[0,"hero"],[1,"slot"]],
     types: placeholder as Registry['public.hero.file']['types'],
   },
+  'public.document_sends.public_pdf': {
+    methods: ["GET","HEAD"],
+    pattern: '/public/documents/:token',
+    tokens: [[0,"public"],[0,"documents"],[1,"token"]],
+    types: placeholder as Registry['public.document_sends.public_pdf']['types'],
+  },
   'auth.login': {
     methods: ["POST"],
     pattern: '/auth/login',
@@ -433,6 +439,48 @@ const routes = {
     pattern: '/estimates/export',
     tokens: [[0,"estimates"],[0,"export"]],
     types: placeholder as Registry['estimates.export_many']['types'],
+  },
+  'estimates.invoice_batch': {
+    methods: ["POST"],
+    pattern: '/estimates/invoice-batch',
+    tokens: [[0,"estimates"],[0,"invoice-batch"]],
+    types: placeholder as Registry['estimates.invoice_batch']['types'],
+  },
+  'estimates.mark_sent': {
+    methods: ["POST"],
+    pattern: '/estimates/mark-sent',
+    tokens: [[0,"estimates"],[0,"mark-sent"]],
+    types: placeholder as Registry['estimates.mark_sent']['types'],
+  },
+  'document_sends.setup': {
+    methods: ["POST"],
+    pattern: '/document-sends/setup',
+    tokens: [[0,"document-sends"],[0,"setup"]],
+    types: placeholder as Registry['document_sends.setup']['types'],
+  },
+  'document_sends.email': {
+    methods: ["POST"],
+    pattern: '/document-sends/email',
+    tokens: [[0,"document-sends"],[0,"email"]],
+    types: placeholder as Registry['document_sends.email']['types'],
+  },
+  'document_sends.whatsapp': {
+    methods: ["POST"],
+    pattern: '/document-sends/whatsapp',
+    tokens: [[0,"document-sends"],[0,"whatsapp"]],
+    types: placeholder as Registry['document_sends.whatsapp']['types'],
+  },
+  'document_sends.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/document-sends',
+    tokens: [[0,"document-sends"]],
+    types: placeholder as Registry['document_sends.index']['types'],
+  },
+  'document_sends.revoke_link': {
+    methods: ["POST"],
+    pattern: '/document-links/:id/revoke',
+    tokens: [[0,"document-links"],[1,"id"],[0,"revoke"]],
+    types: placeholder as Registry['document_sends.revoke_link']['types'],
   },
   'estimates.index': {
     methods: ["GET","HEAD"],

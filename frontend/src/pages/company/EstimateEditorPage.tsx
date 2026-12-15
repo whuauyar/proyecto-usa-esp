@@ -9,6 +9,8 @@ import Field from '../../components/Field'
 import LinesEditor, { emptyLine } from '../../components/LinesEditor'
 import StatusBadge from '../../components/StatusBadge'
 import ActionsMenu from '../../components/estimates/ActionsMenu'
+import { SendHistory, useDocumentSending } from '../../components/documents/DocumentSending'
+import WhatsAppIcon from '../../components/WhatsAppIcon'
 import { NumberDialog } from '../../components/estimates/EstimateDialogs'
 import { canDelete, canEdit, canVoid, needsNumber, TRANSITIONS } from '../../components/estimates/estimateRules'
 import { useEstimateActions } from '../../components/estimates/useEstimateActions'
@@ -109,12 +111,26 @@ export default function EstimateEditorPage() {
   }
 
   const [numberFor, setNumberFor] = useState<EstimateStatus | null>(null)
+  const [sentKey, setSentKey] = useState(0)
+  const sending = useDocumentSending('estimate', () => {
+    setSentKey((n) => n + 1)
+    if (estimate) {
+      api<Estimate>(`/estimates/${estimate.id}`)
+        .then((e) => {
+          // Solo cambian el estado y el número: no se pierden cambios sin guardar
+          setEstimate(e)
+          setForm((f) => (f ? { ...f, number: e.number ?? f.number } : f))
+        })
+        .catch(() => undefined)
+    }
+  })
   const { actions, itemsFor, dialogs, error: actionError } = useEstimateActions({
     onChanged: (e) => {
       setEstimate(e)
       setForm(fromEstimate(e))
     },
     onDeleted: () => navigate('/estimates'),
+    send: sending.open,
   })
   // Solo borradores y enviados se editan; el resto, en solo lectura
   const locked = estimate !== null && !canEdit(estimate)
@@ -240,6 +256,16 @@ export default function EstimateEditorPage() {
               <button type="button" className="btn-danger" onClick={() => actions.void(estimate)}>
                 {t('estimates.actions.void')}
               </button>
+            )}
+            {estimate.status !== 'void' && (
+              <>
+                <button type="button" className="btn-secondary" onClick={() => sending.open.email([estimate.id])}>
+                  ✉ {t('sending.emailShort')}
+                </button>
+                <button type="button" className="btn-secondary inline-flex items-center gap-1.5" onClick={() => sending.open.whatsapp([estimate.id])}>
+                  <WhatsAppIcon className="size-4 text-[#25D366]" /> {t('sending.whatsappShort')}
+                </button>
+              </>
             )}
             <ActionsMenu items={itemsFor(estimate, { inDetail: true })} />
             {(estimate.status === 'approved' || estimate.status === 'invoiced') && (
@@ -378,6 +404,8 @@ export default function EstimateEditorPage() {
 
       {(error ?? actionError) && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error ?? actionError}</p>}
 
+      {estimate && <SendHistory type="estimate" documentId={estimate.id} refreshKey={sentKey} />}
+
       {!locked && (
         <div className="sticky bottom-0 -mx-4 flex items-center justify-between gap-2 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border">
           <div>
@@ -396,6 +424,7 @@ export default function EstimateEditorPage() {
         </div>
       )}
       {dialogs}
+      {sending.dialogs}
       {numberFor && estimate && (
         <NumberDialog
           estimate={estimate}

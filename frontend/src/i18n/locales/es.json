@@ -135,7 +135,11 @@
     "E_VOID_DRAFT": "Un borrador no se anula: elimínalo.",
     "E_RESET_TOKEN_INVALID": "El enlace no es válido o ya caducó. Pide uno nuevo.",
     "E_CANNOT_CHANGE_SELF": "No puedes desactivar ni eliminar tu propia cuenta",
-    "E_LAST_SUPERADMIN": "Debe quedar al menos un superadmin activo"
+    "E_LAST_SUPERADMIN": "Debe quedar al menos un superadmin activo",
+    "E_MAIL_NOT_CONFIGURED": "El envío de correo no está configurado",
+    "E_RECIPIENT_REQUIRED": "Indica al menos un destinatario para cada cliente",
+    "E_PHONE_REQUIRED": "Indica un teléfono válido para cada cliente",
+    "E_LINK_EXPIRED": "Este enlace ha caducado"
   },
   "validation": {
     "required": "Este campo es obligatorio",
@@ -161,7 +165,8 @@
     "confirmed": "Las contraseñas no coinciden",
     "currentPassword": "La contraseña actual no es correcta",
     "passwordSameAsEmail": "La contraseña no puede ser igual al correo",
-    "heicUnsupported": "Las fotos HEIC/HEIF (iPhone) no se pueden convertir. En el iPhone: Ajustes → Cámara → Formatos → «Más compatible», o elige la foto desde la web en Safari (la convierte a JPEG)."
+    "heicUnsupported": "Las fotos HEIC/HEIF (iPhone) no se pueden convertir. En el iPhone: Ajustes → Cámara → Formatos → «Más compatible», o elige la foto desde la web en Safari (la convierte a JPEG).",
+    "emailListMax": "Puedes poner como máximo {{max}} correos, separados por comas"
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -209,7 +214,10 @@
       "responsibilities_contractor": "4. Responsabilidades del contratista",
       "termination": "5. Terminación ({days} = días de aviso)",
       "legal_notices": "Avisos legales",
-      "signature_note": "6. Nota sobre las firmas"
+      "signature_note": "6. Nota sobre las firmas",
+      "email_subject": "Asunto del correo",
+      "email_body": "Mensaje del correo",
+      "whatsapp_body": "Mensaje de WhatsApp"
     },
     "placeholders": {
       "header_note": "Ej.: Gracias por confiar en nosotros",
@@ -225,7 +233,10 @@
       "responsibilities_contractor": "",
       "termination": "",
       "legal_notices": "Ej.: avisos que exige la ley de tu estado",
-      "signature_note": ""
+      "signature_note": "",
+      "email_subject": "{Document} {numbers} – {company}",
+      "email_body": "Hola {customer}:\n\nLe adjuntamos {document} {numbers} por un total de {total}.\n\nGracias,\n{company}",
+      "whatsapp_body": "Hola {customer}, le escribe {company}. Aquí tiene {document} {numbers} por un total de {total}:\n{links}"
     }
   },
   "nav": {
@@ -920,5 +931,71 @@
     "captionEs": "Pie (español)",
     "uploadTo": "Subir a la obra",
     "chooseJob": "Elige una obra…"
+  },
+  "sending": {
+    "convertShort": "Convertir a invoice",
+    "emailShort": "Enviar por correo",
+    "whatsappShort": "Enviar por WhatsApp",
+    "convertTitle": "Convertir {{count}} presupuesto(s) a invoice",
+    "convertHelp": "Se crea un invoice por cada presupuesto aprobado. Los que no estén aprobados se omiten.",
+    "issueDirectly": "Emitir directamente (estado Emitido en lugar de Borrador)",
+    "convert": "Crear invoices",
+    "convertSummary": "{{created}} creados, {{skipped}} omitidos",
+    "invoiceN": "Invoice #{{number}}",
+    "skip": {
+      "not_approved": "no está aprobado ({{status}})",
+      "invoiced": "ya tiene invoice"
+    },
+    "emailTitle": "Enviar por correo",
+    "whatsappTitle": "Enviar por WhatsApp",
+    "mailNotConfigured": "El envío de correo no está configurado",
+    "openEmailDelivery": "Abrir Email delivery para configurarlo",
+    "askAdmin": "Pide al administrador de la plataforma que configure el envío de correo.",
+    "to": "Para",
+    "subject": "Asunto",
+    "message": "Mensaje",
+    "optional": "Opcional",
+    "saveEmail": "Guardar este correo en la ficha del cliente",
+    "oneEmailPerCustomer": "La selección tiene {{count}} clientes: se envía un correo a cada uno con sus PDF adjuntos.",
+    "variables": "Variables: {customer}, {numbers}, {total}, {company}, {document}, {links} (WhatsApp)",
+    "estimateHint": "Se adjuntan los PDF. Los presupuestos en borrador pasan a Enviado (y reciben su número definitivo) al salir el correo. Las respuestas llegan al correo de avisos de la empresa.",
+    "invoiceHint": "Se adjuntan los PDF. Las respuestas llegan al correo de avisos de la empresa.",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "sentTo": "Enviado a {{to}}",
+    "docs": {
+      "estimate_one": "{{count}} presupuesto",
+      "estimate_other": "{{count}} presupuestos",
+      "invoice_one": "{{count}} invoice",
+      "invoice_other": "{{count}} invoices"
+    },
+    "noCustomer": "Sin cliente",
+    "skippedVoid": "Los documentos anulados no se envían: {{list}}",
+    "phone": "Número de WhatsApp",
+    "phoneHint": "Con código de país; 10 dígitos se toman como EE. UU. (+1).",
+    "savePhone": "Guardar este número en la ficha del cliente",
+    "whatsappHint": "WhatsApp se abre con el mensaje listo; tú pulsas Enviar. Los enlaces a los PDF son públicos, de solo lectura y caducan en 30 días.",
+    "prepareWhatsApp": "Preparar WhatsApp",
+    "whatsappReady_one": "Listo. Abre WhatsApp para enviar el mensaje.",
+    "whatsappReady_other": "Listo: {{count}} clientes. Abre cada chat (los navegadores no dejan abrir varios a la vez).",
+    "openWhatsApp": "Abrir WhatsApp",
+    "openAgain": "Abrir de nuevo",
+    "linksExpire": "Los enlaces caducan en 30 días; puedes revocarlos desde el historial del documento.",
+    "markSent": "Marcar como enviado",
+    "markSentHint_one": "{{count}} presupuesto en borrador: ¿marcarlo como enviado al mandar el mensaje?",
+    "markSentHint_other": "{{count}} presupuestos en borrador: ¿marcarlos como enviados al mandar el mensaje?",
+    "markedSent": "Marcados como enviados.",
+    "history": "Historial de envíos",
+    "publicLinks": "Enlaces públicos activos al PDF",
+    "linkInfo": "Creado {{created}} · caduca {{expires}}",
+    "revoke": "Revocar",
+    "revokeConfirm": "¿Revocar este enlace? El cliente ya no podrá abrir el PDF con él.",
+    "withOthers_one": "junto con {{count}} documento más",
+    "withOthers_other": "junto con {{count}} documentos más",
+    "status": {
+      "sent": "Enviado",
+      "failed": "Fallido",
+      "prepared": "WhatsApp preparado"
+    }
   }
 }

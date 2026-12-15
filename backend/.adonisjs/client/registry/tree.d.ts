@@ -19,6 +19,9 @@ export interface ApiDefinition {
     hero: {
       file: typeof routes['public.hero.file']
     }
+    documentSends: {
+      publicPdf: typeof routes['public.document_sends.public_pdf']
+    }
   }
   auth: {
     login: typeof routes['auth.login']
@@ -120,6 +123,8 @@ export interface ApiDefinition {
   estimates: {
     defaults: typeof routes['estimates.defaults']
     exportMany: typeof routes['estimates.export_many']
+    invoiceBatch: typeof routes['estimates.invoice_batch']
+    markSent: typeof routes['estimates.mark_sent']
     index: typeof routes['estimates.index']
     store: typeof routes['estimates.store']
     show: typeof routes['estimates.show']
@@ -131,6 +136,13 @@ export interface ApiDefinition {
     xlsx: typeof routes['estimates.xlsx']
     copy: typeof routes['estimates.copy']
     void: typeof routes['estimates.void']
+  }
+  documentSends: {
+    setup: typeof routes['document_sends.setup']
+    email: typeof routes['document_sends.email']
+    whatsapp: typeof routes['document_sends.whatsapp']
+    index: typeof routes['document_sends.index']
+    revokeLink: typeof routes['document_sends.revoke_link']
   }
   contracts: {
     fromEstimate: typeof routes['contracts.from_estimate']

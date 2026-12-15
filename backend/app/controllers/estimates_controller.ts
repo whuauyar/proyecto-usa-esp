@@ -26,6 +26,8 @@ import { documentDefaults } from '#services/document_defaults'
 import { generateInvoiceFromEstimate, nextEstimateNumber } from '#services/invoice_service'
 import { renderEstimatePdf } from '#services/pdf_service'
 import { requestLocale, t } from '#i18n/index'
+import { estimateIdsValidator, invoiceBatchValidator } from '#validators/document_send'
+import { markEstimatesSent } from '#services/document_delivery'
 
 /** Cambios de estado manuales permitidos ('invoiced' solo al generar el invoice) */
 const TRANSITIONS: Record<EstimateStatus, EstimateStatus[]> = {
@@ -191,6 +193,71 @@ export default class EstimatesController {
     return { data: invoiceJson(invoice) }
   }
 
+  /**
+   * POST /estimates/invoice-batch { ids, issue?, dueDate? } → un invoice por cada presupuesto
+   * aprobado; los demás se omiten con el motivo. issue=true lo emite directamente.
+   */
+  async invoiceBatch(ctx: HttpContext) {
+    const { ids, issue, dueDate } = await ctx.request.validateUsing(invoiceBatchValidator)
+    const estimates = await forTenant(Estimate.query(), ctx)
+      .whereIn('id', ids)
+      .orderBy('issue_date')
+      .orderBy('id')
+    if (estimates.length !== ids.length) throw new AppError('E_ROW_NOT_FOUND', 404)
+    const issueDate = DateTime.now().startOf('day')
+    const due = dueDate ? dueDate.startOf('day') : issueDate.plus({ days: 15 })
+    const created = []
+    const skipped = []
+    for (const estimate of estimates) {
+      const label = estimateJson(estimate).label
+      if (estimate.status !== 'approved') {
+        skipped.push({
+          estimateId: estimate.id,
+          label,
+          reason: estimate.status === 'invoiced' ? 'invoiced' : 'not_approved',
+          status: estimate.status,
+        })
+        continue
+      }
+      try {
+        const invoice = await generateInvoiceFromEstimate(estimate, {
+          status: issue ? 'issued' : 'draft',
+          issueDate,
+          dueDate: due,
+        })
+        created.push({
+          estimateId: estimate.id,
+          label,
+          invoiceId: invoice.id,
+          invoiceNumber: invoice.number,
+          status: invoice.status,
+        })
+      } catch (err) {
+        if (!(err instanceof AppError)) throw err
+        skipped.push({
+          estimateId: estimate.id,
+          label,
+          reason: 'invoiced',
+          status: estimate.status,
+        })
+      }
+    }
+    return { data: { created, skipped } }
+  }
+
+  /** POST /estimates/mark-sent { ids } → los borradores pasan a enviados (con número definitivo) */
+  async markSent(ctx: HttpContext) {
+    const { ids } = await ctx.request.validateUsing(estimateIdsValidator)
+    const estimates = await forTenant(Estimate.query(), ctx).whereIn('id', ids).orderBy('id')
+    if (estimates.length !== ids.length) throw new AppError('E_ROW_NOT_FOUND', 404)
+    const changed = await markEstimatesSent(estimates)
+    return {
+      data: {
+        changed: changed.map((e) => ({ id: e.id, label: estimateJson(e).label, status: e.status })),
+      },
+    }
+  }
+
   /** Borrado físico: solo borradores. Los demás se anulan (POST /estimates/:id/void) */
   async destroy(ctx: HttpContext) {
     const estimate = await findForTenant(Estimate, ctx, ctx.params.id)
@@ -271,7 +338,10 @@ export default class EstimatesController {
     const pdf = await renderEstimatePdf(ctx.tenant.company, estimate)
     const download = ['1', 'true'].includes(String(ctx.request.input('download', '')))
     ctx.response.header('Content-Type', 'application/pdf')
-    ctx.response.header('Content-Disposition', attachment(estimateFileName(estimate, 'pdf'), !download))
+    ctx.response.header(
+      'Content-Disposition',
+      attachment(estimateFileName(estimate, 'pdf'), !download)
+    )
     ctx.response.header('Cache-Control', 'no-store')
     return ctx.response.send(pdf)
   }
@@ -280,7 +350,10 @@ export default class EstimatesController {
   async xlsx(ctx: HttpContext) {
     const estimate = await this.load(ctx)
     const file = await renderEstimateXlsx(ctx.tenant.company, estimate)
-    ctx.response.header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    ctx.response.header(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
     ctx.response.header('Content-Disposition', attachment(estimateFileName(estimate, 'xlsx')))
     ctx.response.header('Cache-Control', 'no-store')
     return ctx.response.send(file)
@@ -303,17 +376,23 @@ export default class EstimatesController {
     const used = new Set<string>()
     for (const estimate of estimates) {
       let name = estimateFileName(estimate, format)
-      for (let i = 2; used.has(name); i++) name = estimateFileName(estimate, format).replace(/\.(\w+)$/, ` (${i}).$1`)
+      for (let i = 2; used.has(name); i++)
+        name = estimateFileName(estimate, format).replace(/\.(\w+)$/, ` (${i}).$1`)
       used.add(name)
       zip.file(
         name,
-        format === 'pdf' ? await renderEstimatePdf(company, estimate) : await renderEstimateXlsx(company, estimate, template)
+        format === 'pdf'
+          ? await renderEstimatePdf(company, estimate)
+          : await renderEstimateXlsx(company, estimate, template)
       )
     }
     const bytes = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
     const stamp = DateTime.now().toFormat('MM-dd-yyyy')
     ctx.response.header('Content-Type', 'application/zip')
-    ctx.response.header('Content-Disposition', attachment(`Presupuestos-${stamp}-${format.toUpperCase()}.zip`))
+    ctx.response.header(
+      'Content-Disposition',
+      attachment(`Presupuestos-${stamp}-${format.toUpperCase()}.zip`)
+    )
     ctx.response.header('Cache-Control', 'no-store')
     return ctx.response.send(bytes)
   }

@@ -12,6 +12,7 @@ export type ScannedRoutes = {
     'public.public.rate': { paramsTuple: [ParamValue,ParamValue]; params: {'slug': ParamValue,'jobId': ParamValue} }
     'public.public.photo_file': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'public.hero.file': { paramsTuple: [ParamValue,ParamValue]; params: {'slug': ParamValue,'slot': ParamValue} }
+    'public.document_sends.public_pdf': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'auth.login': { paramsTuple?: []; params?: {} }
     'auth.forgot_password': { paramsTuple?: []; params?: {} }
     'auth.reset_password': { paramsTuple?: []; params?: {} }
@@ -75,6 +76,13 @@ export type ScannedRoutes = {
     'jobs.destroy_photos': { paramsTuple?: []; params?: {} }
     'estimates.defaults': { paramsTuple?: []; params?: {} }
     'estimates.export_many': { paramsTuple?: []; params?: {} }
+    'estimates.invoice_batch': { paramsTuple?: []; params?: {} }
+    'estimates.mark_sent': { paramsTuple?: []; params?: {} }
+    'document_sends.setup': { paramsTuple?: []; params?: {} }
+    'document_sends.email': { paramsTuple?: []; params?: {} }
+    'document_sends.whatsapp': { paramsTuple?: []; params?: {} }
+    'document_sends.index': { paramsTuple?: []; params?: {} }
+    'document_sends.revoke_link': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimates.index': { paramsTuple?: []; params?: {} }
     'estimates.store': { paramsTuple?: []; params?: {} }
     'estimates.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -132,6 +140,7 @@ export type ScannedRoutes = {
     'public.public.photos': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'public.public.photo_file': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'public.hero.file': { paramsTuple: [ParamValue,ParamValue]; params: {'slug': ParamValue,'slot': ParamValue} }
+    'public.document_sends.public_pdf': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'auth.me': { paramsTuple?: []; params?: {} }
     'admin.companies.index': { paramsTuple?: []; params?: {} }
     'admin.companies.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -152,6 +161,7 @@ export type ScannedRoutes = {
     'jobs.index': { paramsTuple?: []; params?: {} }
     'jobs.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimates.defaults': { paramsTuple?: []; params?: {} }
+    'document_sends.index': { paramsTuple?: []; params?: {} }
     'estimates.index': { paramsTuple?: []; params?: {} }
     'estimates.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimates.pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -179,6 +189,7 @@ export type ScannedRoutes = {
     'public.public.photos': { paramsTuple: [ParamValue]; params: {'slug': ParamValue} }
     'public.public.photo_file': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'public.hero.file': { paramsTuple: [ParamValue,ParamValue]; params: {'slug': ParamValue,'slot': ParamValue} }
+    'public.document_sends.public_pdf': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'auth.me': { paramsTuple?: []; params?: {} }
     'admin.companies.index': { paramsTuple?: []; params?: {} }
     'admin.companies.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -199,6 +210,7 @@ export type ScannedRoutes = {
     'jobs.index': { paramsTuple?: []; params?: {} }
     'jobs.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimates.defaults': { paramsTuple?: []; params?: {} }
+    'document_sends.index': { paramsTuple?: []; params?: {} }
     'estimates.index': { paramsTuple?: []; params?: {} }
     'estimates.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimates.pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -242,6 +254,12 @@ export type ScannedRoutes = {
     'jobs.reorder_photos': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'jobs.destroy_photos': { paramsTuple?: []; params?: {} }
     'estimates.export_many': { paramsTuple?: []; params?: {} }
+    'estimates.invoice_batch': { paramsTuple?: []; params?: {} }
+    'estimates.mark_sent': { paramsTuple?: []; params?: {} }
+    'document_sends.setup': { paramsTuple?: []; params?: {} }
+    'document_sends.email': { paramsTuple?: []; params?: {} }
+    'document_sends.whatsapp': { paramsTuple?: []; params?: {} }
+    'document_sends.revoke_link': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimates.store': { paramsTuple?: []; params?: {} }
     'estimates.status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimates.generate_invoice': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

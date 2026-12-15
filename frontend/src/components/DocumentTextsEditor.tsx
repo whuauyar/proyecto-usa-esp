@@ -16,12 +16,15 @@ export const CLAUSE_KEYS = [
   'signature_note',
   'footer',
 ] as const
-const keysFor = (type: string) => (type === 'pre_contract' || type === 'contract' ? CLAUSE_KEYS : TEXT_KEYS)
+/** Plantillas para enviar presupuestos e invoices por correo y WhatsApp */
+export const SEND_KEYS = ['email_subject', 'email_body', 'whatsapp_body'] as const
+const keysFor = (type: string) =>
+  type === 'pre_contract' || type === 'contract' ? CLAUSE_KEYS : [...TEXT_KEYS, ...SEND_KEYS]
 export const CONTENT_LOCALES = ['en', 'es'] as const
 export const MAX_LENGTH = 5000
 
 type DocType = (typeof DOCUMENT_TYPES)[number]
-type TextKey = (typeof TEXT_KEYS)[number] | (typeof CLAUSE_KEYS)[number]
+type TextKey = (typeof TEXT_KEYS)[number] | (typeof CLAUSE_KEYS)[number] | (typeof SEND_KEYS)[number]
 type ClauseDefaults = Record<'pre_contract' | 'contract', Record<ContentLocale, Record<string, string>>>
 type ContentLocale = (typeof CONTENT_LOCALES)[number]
 
@@ -162,8 +165,11 @@ export default function DocumentTextsEditor({
                   setValues((v) => ({ ...v, [fieldId]: e.target.value }))
                 }}
               />
-              <span className="mt-1 block text-right text-[11px] text-slate-400">
-                {value.length} / {MAX_LENGTH}
+              <span className="mt-1 flex justify-between gap-2 text-[11px] text-slate-400">
+                <span>{(SEND_KEYS as readonly string[]).includes(key) ? t('sending.variables') : ''}</span>
+                <span className="shrink-0">
+                  {value.length} / {MAX_LENGTH}
+                </span>
               </span>
             </label>
           )

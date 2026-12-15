@@ -17,6 +17,10 @@ export const DOCUMENT_TEXT_KEYS = [
   'timeline_note',
   'legal_notices',
   'signature_note',
+  // Plantillas para enviar presupuestos e invoices
+  'email_subject',
+  'email_body',
+  'whatsapp_body',
 ] as const
 export const DOCUMENT_TEXT_MAX_LENGTH = 5000
 

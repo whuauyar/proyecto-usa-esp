@@ -112,6 +112,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['file']>>>
     }
   }
+  'public.document_sends.public_pdf': {
+    methods: ["GET","HEAD"]
+    pattern: '/public/documents/:token'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { token: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/document_sends_controller').default['publicPdf']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/document_sends_controller').default['publicPdf']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/document_sends_controller').default['publicPdf']>>>
+    }
+  }
   'auth.login': {
     methods: ["POST"]
     pattern: '/auth/login'
@@ -929,6 +942,97 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['exportMany']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['exportMany']>>> | { status: 422; response: { errors: SimpleError[] } }
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['exportMany']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'estimates.invoice_batch': {
+    methods: ["POST"]
+    pattern: '/estimates/invoice-batch'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/document_send').invoiceBatchValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/document_send').invoiceBatchValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['invoiceBatch']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['invoiceBatch']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['invoiceBatch']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'estimates.mark_sent': {
+    methods: ["POST"]
+    pattern: '/estimates/mark-sent'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/document_send').estimateIdsValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/document_send').estimateIdsValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['markSent']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['markSent']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/estimates_controller').default['markSent']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'document_sends.setup': {
+    methods: ["POST"]
+    pattern: '/document-sends/setup'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/document_send').sendSetupValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/document_send').sendSetupValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/document_sends_controller').default['setup']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/document_sends_controller').default['setup']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/document_sends_controller').default['setup']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'document_sends.email': {
+    methods: ["POST"]
+    pattern: '/document-sends/email'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/document_send').sendEmailValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/document_send').sendEmailValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/document_sends_controller').default['email']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/document_sends_controller').default['email']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/document_sends_controller').default['email']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'document_sends.whatsapp': {
+    methods: ["POST"]
+    pattern: '/document-sends/whatsapp'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/document_send').sendWhatsAppValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/document_send').sendWhatsAppValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/document_sends_controller').default['whatsapp']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/document_sends_controller').default['whatsapp']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/document_sends_controller').default['whatsapp']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'document_sends.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/document-sends'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/document_send').sendHistoryValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/document_sends_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/document_sends_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/document_sends_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'document_sends.revoke_link': {
+    methods: ["POST"]
+    pattern: '/document-links/:id/revoke'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/document_sends_controller').default['revokeLink']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/document_sends_controller').default['revokeLink']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/document_sends_controller').default['revokeLink']>>>
     }
   }
   'estimates.index': {

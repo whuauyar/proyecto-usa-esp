@@ -8,6 +8,7 @@ import PageHeader from '../../components/PageHeader'
 import StatusBadge from '../../components/StatusBadge'
 import ActionsMenu from '../../components/estimates/ActionsMenu'
 import { useEstimateActions } from '../../components/estimates/useEstimateActions'
+import { SendButtons, useDocumentSending } from '../../components/documents/DocumentSending'
 
 export const ESTIMATE_STATUSES: EstimateStatus[] = ['draft', 'sent', 'approved', 'rejected', 'invoiced', 'void']
 const MAX_BATCH = 50
@@ -35,8 +36,11 @@ export default function EstimatesPage() {
   const [error, setError] = useState<string | null>(null)
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [exporting, setExporting] = useState<'pdf' | 'xlsx' | null>(null)
+  const [reload, setReload] = useState(0)
+  const sending = useDocumentSending('estimate', () => setReload((n) => n + 1))
 
   const { itemsFor, dialogs, error: actionError, notice } = useEstimateActions({
+    send: sending.open,
     onChanged: (e) => setEstimates((list) => list.map((x) => (x.id === e.id ? { ...x, ...e } : x))),
     onDeleted: (e) => {
       setEstimates((list) => list.filter((x) => x.id !== e.id))
@@ -50,7 +54,6 @@ export default function EstimatesPage() {
 
   useEffect(() => {
     setLoading(true)
-    setSelected(new Set())
     api<Estimate[]>(`/estimates${status ? `?status=${status}` : ''}`)
       .then((data) => {
         setEstimates(data)
@@ -58,7 +61,9 @@ export default function EstimatesPage() {
       })
       .catch((err) => setError(errorMessage(err)))
       .finally(() => setLoading(false))
-  }, [status])
+  }, [status, reload])
+  // La selección se limpia al cambiar de filtro, no al recargar tras enviar
+  useEffect(() => setSelected(new Set()), [status])
 
   const total = estimates.filter((e) => e.status !== 'void').reduce((s, e) => s + e.total, 0)
   const allSelected = estimates.length > 0 && estimates.every((e) => selected.has(e.id))
@@ -125,6 +130,7 @@ export default function EstimatesPage() {
           <button type="button" className="btn-secondary px-3 py-1.5" disabled={exporting !== null} onClick={() => exportSelected('xlsx')}>
             ⬇ {exporting === 'xlsx' ? t('common.loading') : t('estimates.zipXlsx')}
           </button>
+          <SendButtons type="estimate" ids={[...selected]} open={sending.open} compact />
           <button type="button" className="ml-auto px-2 text-sm text-slate-500 hover:text-slate-900" onClick={() => setSelected(new Set())}>
             {t('estimates.clearSelection')}
           </button>
@@ -235,6 +241,7 @@ export default function EstimatesPage() {
         </>
       )}
       {dialogs}
+      {sending.dialogs}
     </div>
   )
 }

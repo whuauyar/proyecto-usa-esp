@@ -14,9 +14,12 @@ import { canDelete, canEdit, canVoid } from './estimateRules'
 export function useEstimateActions({
   onChanged,
   onDeleted,
+  send,
 }: {
   onChanged: (e: Estimate) => void
   onDeleted: (e: Estimate) => void
+  /** Convertir a invoice / enviar por correo o WhatsApp (diálogos de useDocumentSending) */
+  send?: { convert: (ids: number[]) => void; email: (ids: number[]) => void; whatsapp: (ids: number[]) => void }
 }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -61,6 +64,9 @@ export function useEstimateActions({
       hidden: inDetail,
     },
     { key: 'copy', label: t('estimates.actions.copy'), onClick: () => actions.copy(e) },
+    { key: 'convert', label: t('sending.convertShort'), onClick: () => send?.convert([e.id]), hidden: !send || e.status !== 'approved' || inDetail, divider: true },
+    { key: 'email', label: t('sending.emailShort'), onClick: () => send?.email([e.id]), hidden: !send || e.status === 'void', divider: !send || e.status !== 'approved' || inDetail },
+    { key: 'whatsapp', label: t('sending.whatsappShort'), onClick: () => send?.whatsapp([e.id]), hidden: !send || e.status === 'void' },
     { key: 'print', label: t('estimates.actions.printPdf'), onClick: () => actions.printPdf(e), divider: true },
     { key: 'pdf', label: t('estimates.actions.downloadPdf'), onClick: () => actions.downloadPdf(e) },
     { key: 'xlsx', label: t('estimates.actions.downloadXlsx'), onClick: () => actions.downloadXlsx(e) },
