@@ -80,6 +80,24 @@ test.group('Fotos: versiones reducidas (WebP)', (group) => {
     assert.isAbove(Number(full.header('content-length')), Number(small.header('content-length')))
   })
 
+  test('las verticales quedan en 1280 px de alto en la variante grande', async ({
+    client,
+    assert,
+  }) => {
+    const { job } = await seed()
+    const token = await login(client)
+    const res = await client
+      .post(`/jobs/${job.id}/photos`)
+      .bearerToken(token)
+      .file('photo', await jpeg(1500, 2000), { filename: 'tall.jpg' })
+    const photo = await JobPhoto.findOrFail(res.body().data.id)
+    const lg = await sharp(
+      Buffer.from(await drive.use().getBytes(variantKey(photo.path, 'lg')))
+    ).metadata()
+    assert.equal(lg.height, 1280)
+    assert.equal(lg.width, 960)
+  })
+
   test('no agranda fotos pequeñas', async ({ client, assert }) => {
     const { job } = await seed()
     const token = await login(client)

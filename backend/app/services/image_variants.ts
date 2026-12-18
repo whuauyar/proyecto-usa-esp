@@ -5,12 +5,12 @@ import sharp from 'sharp'
  * Versiones reducidas (WebP) de las fotos de trabajos, para que la página
  * pública cargue rápido en el celular:
  * - sm (640 px de ancho): miniaturas de la grilla y del cuaderno
- * - lg (1920 px de ancho): fondo rotativo del hero
+ * - lg (dentro de 1920×1280): fondo rotativo del hero; las verticales quedan en 1280 px de alto
  * El original se conserva para el visor ampliado. Nunca se agrandan fotos pequeñas.
  */
 export const VARIANTS = {
-  sm: { width: 640, quality: 72 },
-  lg: { width: 1920, quality: 78 },
+  sm: { width: 640, height: undefined, quality: 72 },
+  lg: { width: 1920, height: 1280, quality: 75 },
 } as const
 export type VariantName = keyof typeof VARIANTS
 export const VARIANT_NAMES = Object.keys(VARIANTS) as VariantName[]
@@ -27,10 +27,10 @@ export async function generateVariants(path: string, original?: Buffer | Uint8Ar
   const input = Buffer.from(original ?? (await drive.use().getBytes(path)))
   const sizes: Record<VariantName, number> = { sm: 0, lg: 0 }
   for (const name of VARIANT_NAMES) {
-    const { width, quality } = VARIANTS[name]
+    const { width, height, quality } = VARIANTS[name]
     const buffer = await sharp(input, { failOn: 'error' })
       .rotate()
-      .resize({ width, withoutEnlargement: true })
+      .resize({ width, height, fit: 'inside', withoutEnlargement: true })
       .webp({ quality })
       .toBuffer()
     await drive.use().put(variantKey(path, name), buffer, { contentType: 'image/webp' })
