@@ -9,15 +9,15 @@ const categories = [
   { id: 4, slug: 'cat-4', nameEs: 'Pintura Interior', nameEn: 'Interior painting' },
 ]
 
-test('isHeroCategory matches Interior/Exterior in any case or language', () => {
-  assert.equal(isHeroCategory(categories[0]), true)
+test('isHeroCategory matches only Exterior, in any case or language', () => {
+  assert.equal(isHeroCategory(categories[0]), false)
   assert.equal(isHeroCategory(categories[1]), true)
-  assert.equal(isHeroCategory({ id: 9, slug: 'x', nameEs: 'Ínterior ', nameEn: 'x' }), true)
+  assert.equal(isHeroCategory({ id: 9, slug: 'x', nameEs: 'Éxterior ', nameEn: 'x' }), true)
   assert.equal(isHeroCategory(categories[2]), false)
   assert.equal(isHeroCategory(categories[3]), false)
 })
 
-test('heroPhotoUrls keeps only Interior/Exterior photos, prefers the large variant, no duplicates', () => {
+test('heroPhotoUrls keeps only Exterior photos, prefers the large variant, no duplicates', () => {
   const gallery = [
     {
       photos: [
@@ -29,11 +29,12 @@ test('heroPhotoUrls keeps only Interior/Exterior photos, prefers the large varia
     {
       photos: [
         { id: 4, url: '/p/4', largeUrl: '/p/4?size=lg', categoryId: 2 },
-        { id: 1, url: '/p/1', categoryId: 1 },
+        { id: 5, url: '/p/5', categoryId: 2 },
+        { id: 5, url: '/p/5', categoryId: 2 },
       ],
     },
   ]
-  assert.deepEqual(heroPhotoUrls(gallery, categories), ['/p/1', '/p/4?size=lg'])
+  assert.deepEqual(heroPhotoUrls(gallery, categories), ['/p/4?size=lg', '/p/5'])
   assert.deepEqual(heroPhotoUrls(gallery, [categories[2]]), [])
   assert.deepEqual(heroPhotoUrls([], categories), [])
 })

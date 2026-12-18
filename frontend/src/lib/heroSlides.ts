@@ -1,6 +1,6 @@
 /**
  * Fotos de fondo rotativas del hero de la página pública: las del portafolio
- * cuya categoría es Interior o Exterior (por slug o nombre, en ES o EN).
+ * cuya categoría es Exterior (por slug o nombre, en ES o EN).
  */
 
 interface CategoryLike {
@@ -14,7 +14,7 @@ interface JobLike {
   photos: { id: number; url: string; largeUrl?: string; categoryId: number | null }[]
 }
 
-const HERO_CATEGORY_WORDS = new Set(['interior', 'exterior', 'interiores', 'exteriores'])
+const HERO_CATEGORY_WORDS = new Set(['exterior', 'exteriores'])
 
 function normalize(text: string) {
   return text
@@ -24,12 +24,12 @@ function normalize(text: string) {
     .toLowerCase()
 }
 
-/** ¿La categoría es Interior o Exterior? (sin importar mayúsculas, acentos ni idioma) */
+/** ¿La categoría es Exterior? (sin importar mayúsculas, acentos ni idioma) */
 export function isHeroCategory(c: CategoryLike) {
   return [c.slug, c.nameEs, c.nameEn].some((v) => HERO_CATEGORY_WORDS.has(normalize(v ?? '')))
 }
 
-/** URLs (sin repetir, en su versión grande reducida) de las fotos públicas de categorías Interior/Exterior */
+/** URLs (sin repetir, en su versión grande reducida) de las fotos públicas de la categoría Exterior */
 export function heroPhotoUrls(gallery: JobLike[], categories: CategoryLike[]): string[] {
   const ids = new Set(categories.filter(isHeroCategory).map((c) => c.id))
   const urls = new Set<string>()

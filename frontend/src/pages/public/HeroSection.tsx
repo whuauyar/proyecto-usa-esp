@@ -114,7 +114,7 @@ export default function HeroSection({
   company: PublicCompany
   hero: PublicHero
   actions?: ReactNode
-  /** Fotos de trabajos (Interior/Exterior) que rotan como fondo; el video configurado tiene prioridad */
+  /** Fotos de trabajos (Exterior) que rotan como fondo; el video configurado tiene prioridad */
   slides?: string[]
   /** En la vista previa del panel se muestra siempre en formato de escritorio */
   preview?: boolean

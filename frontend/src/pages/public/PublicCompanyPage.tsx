@@ -36,7 +36,7 @@ export default function PublicCompanyPage() {
   const [gallery, setGallery] = useState<PublicJobGallery[]>([])
   const [categories, setCategories] = useState<PublicCategory[]>([])
   const [notFound, setNotFound] = useState(false)
-  // Fotos de Interior/Exterior que rotan como fondo de la cabecera
+  // Fotos de Exterior que rotan como fondo de la cabecera
   const heroSlides = useMemo(() => heroPhotoUrls(gallery, categories), [gallery, categories])
 
   useEffect(() => {
