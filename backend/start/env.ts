@@ -69,7 +69,7 @@ export default await Env.create(new URL('../', import.meta.url), {
   LIMITER_STORE: Env.schema.enum(['database', 'memory'] as const),
 
   // Correo. MAIL_MAILER=file guarda los correos en tmp/mails (desarrollo);
-  // MAIL_MAILER=smtp los envía por SMTP (pruebas reales desde tu PC, p. ej. Gmail);
+  // MAIL_MAILER=smtp los envía por SMTP (p. ej. Gmail con contraseña de aplicación; en Railway requiere plan Pro);
   // MAIL_MAILER=resend los envía por la API HTTP de Resend (producción).
   // MAIL_MAILER=brevo usa la API HTTP de Brevo (BREVO_API_KEY). MAIL_MAILER=log solo registra.
   // Sin MAIL_MAILER: brevo, resend o smtp según la clave que haya; si no, 'file' en desarrollo y 'none' en producción
@@ -84,6 +84,8 @@ export default await Env.create(new URL('../', import.meta.url), {
   SMTP_PORT: Env.schema.number.optional(),
   SMTP_USER: Env.schema.string.optional(),
   SMTP_PASSWORD: Env.schema.string.optional(),
+  // Fuerza TLS directo (true) o STARTTLS (false); por defecto true solo con el puerto 465
+  SMTP_SECURE: Env.schema.boolean.optional(),
 
   // URL pública del frontend (para el link de la página pública en los correos)
   FRONTEND_URL: Env.schema.string.optional({ format: 'url', tld: false }),

@@ -877,8 +877,9 @@
     "incomplete": "Incomplete",
     "notSending": "Not sending real email",
     "from": "Sender",
+    "server": "SMTP server",
     "missing": "Missing variables",
-    "howTo": "To send real email, add BREVO_API_KEY and MAIL_FROM_ADDRESS (a sender verified in Brevo) to the app service in Railway. See the README.",
+    "howTo": "To send real email, add SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD to the app service in Railway (for example, Gmail with an app password). See the README.",
     "sendTest": "Send test email",
     "sending": "Sending...",
     "sent": "Test email sent to {{to}}. Check the inbox and the spam folder."

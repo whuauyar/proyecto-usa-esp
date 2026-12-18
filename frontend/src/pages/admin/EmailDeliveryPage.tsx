@@ -10,6 +10,8 @@ interface Status {
   missing: string[]
   fromAddress: string | null
   fromName: string | null
+  smtpHost?: string | null
+  smtpPort?: number
 }
 
 /** Superadmin: proveedor de correo activo y botón para enviar un correo de prueba */
@@ -63,6 +65,12 @@ export default function EmailDeliveryPage() {
           <dl className="grid gap-2 text-sm sm:grid-cols-[10rem_1fr]">
             <dt className="text-slate-500">{t('emailDelivery.from')}</dt>
             <dd>{status.fromAddress ? `${status.fromName ? `${status.fromName} ` : ''}<${status.fromAddress}>` : '—'}</dd>
+            {status.provider === 'smtp' && (
+              <>
+                <dt className="text-slate-500">{t('emailDelivery.server')}</dt>
+                <dd className="font-mono text-xs">{status.smtpHost ? `${status.smtpHost}:${status.smtpPort}` : '—'}</dd>
+              </>
+            )}
             {status.missing.length > 0 && (
               <>
                 <dt className="text-slate-500">{t('emailDelivery.missing')}</dt>

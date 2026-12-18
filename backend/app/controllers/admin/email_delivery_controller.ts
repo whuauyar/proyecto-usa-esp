@@ -3,24 +3,36 @@ import mail from '@adonisjs/mail/services/main'
 import { BaseMail } from '@adonisjs/mail'
 import env from '#start/env'
 import { detectMailer } from '#config/mail'
+import { resolveFromAddress } from '#mails/smtp_options'
 
 /** Qué proveedor se usa y si tiene lo necesario (sin mostrar claves) */
 export function emailDeliveryStatus() {
   const provider = detectMailer()
-  const from = env.get('MAIL_FROM_ADDRESS') ?? null
+  const from = resolveFromAddress(provider, {
+    MAIL_FROM_ADDRESS: env.get('MAIL_FROM_ADDRESS'),
+    SMTP_USER: env.get('SMTP_USER'),
+  })
   const missing: string[] = []
   if (provider === 'brevo' && !env.get('BREVO_API_KEY')) missing.push('BREVO_API_KEY')
   if (provider === 'resend' && !env.get('RESEND_API_KEY')) missing.push('RESEND_API_KEY')
-  if (provider === 'smtp' && !env.get('SMTP_HOST')) missing.push('SMTP_HOST')
+  if (provider === 'smtp') {
+    if (!env.get('SMTP_HOST')) missing.push('SMTP_HOST')
+    if (!env.get('SMTP_USER')) missing.push('SMTP_USER')
+    if (env.get('SMTP_USER') && !env.get('SMTP_PASSWORD')) missing.push('SMTP_PASSWORD')
+  }
   if (['brevo', 'resend', 'smtp'].includes(provider) && !from) missing.push('MAIL_FROM_ADDRESS')
   const sends = ['brevo', 'resend', 'smtp'].includes(provider)
   return {
     provider,
     sendsRealEmail: sends,
     configured: sends && missing.length === 0,
-    missing: provider === 'none' ? ['BREVO_API_KEY', 'MAIL_FROM_ADDRESS'] : missing,
+    missing:
+      provider === 'none' ? ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'MAIL_FROM_ADDRESS'] : missing,
     fromAddress: from,
     fromName: env.get('MAIL_FROM_NAME') ?? null,
+    ...(provider === 'smtp'
+      ? { smtpHost: env.get('SMTP_HOST') ?? null, smtpPort: env.get('SMTP_PORT') ?? 587 }
+      : {}),
   }
 }
 

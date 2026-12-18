@@ -36,7 +36,7 @@ function brevoAttachments(list: unknown): { name: string; content: string }[] {
 }
 
 /**
- * Brevo (API HTTP v3, /smtp/email). Railway bloquea SMTP en el plan Hobby, así que se usa la API.
+ * Brevo (API HTTP v3, /smtp/email). Útil en planes de Railway sin SMTP saliente (Free, Trial, Hobby).
  * Brevo permite enviar desde un remitente individual verificado (p. ej. un Gmail) sin dominio propio.
  */
 export class BrevoTransport implements MailTransportContract {

@@ -877,8 +877,9 @@
     "incomplete": "Incompleto",
     "notSending": "No envía correos reales",
     "from": "Remitente",
+    "server": "Servidor SMTP",
     "missing": "Variables que faltan",
-    "howTo": "Para enviar correos reales, añade BREVO_API_KEY y MAIL_FROM_ADDRESS (un remitente verificado en Brevo) al servicio app en Railway. Mira el README.",
+    "howTo": "Para enviar correos reales, añade al servicio app en Railway SMTP_HOST, SMTP_PORT, SMTP_USER y SMTP_PASSWORD (por ejemplo, Gmail con una contraseña de aplicación). Mira el README.",
     "sendTest": "Enviar correo de prueba",
     "sending": "Enviando...",
     "sent": "Correo de prueba enviado a {{to}}. Revisa la bandeja de entrada y la de spam."

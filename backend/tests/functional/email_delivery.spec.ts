@@ -4,6 +4,7 @@ import mail from '@adonisjs/mail/services/main'
 import Company from '#models/company'
 import User from '#models/user'
 import { BrevoTransport, toAddresses } from '#mails/brevo_transport'
+import { resolveFromAddress, smtpOptions } from '#mails/smtp_options'
 
 const SUPER = { email: 'super@test.local', password: 'Secret12345!' }
 const ADMIN = { email: 'admin@acme.test', password: 'Secret12345!' }
@@ -65,6 +66,40 @@ test.group('Correo: Brevo', () => {
     } finally {
       globalThis.fetch = original
     }
+  })
+})
+
+test.group('Correo: SMTP', () => {
+  test('587 usa STARTTLS obligatorio y 465 TLS directo, con tiempos de espera cortos', ({ assert }) => {
+    const gmail = smtpOptions({
+      SMTP_HOST: 'smtp.gmail.com',
+      SMTP_PORT: 587,
+      SMTP_USER: 'bbb@gmail.com',
+      SMTP_PASSWORD: 'app-pass',
+    })
+    assert.include(gmail, { host: 'smtp.gmail.com', port: 587, secure: false, requireTLS: true })
+    assert.deepEqual(gmail.auth, { type: 'login', user: 'bbb@gmail.com', pass: 'app-pass' })
+    assert.isAtMost(gmail.connectionTimeout, 15_000)
+
+    assert.include(smtpOptions({ SMTP_HOST: 'smtp.zoho.com', SMTP_PORT: 465 }), {
+      secure: true,
+      requireTLS: false,
+    })
+    assert.include(smtpOptions({ SMTP_HOST: 'x', SMTP_PORT: 2525, SMTP_SECURE: true }), {
+      secure: true,
+    })
+    assert.notProperty(smtpOptions({ SMTP_HOST: 'x' }), 'auth')
+    assert.equal(smtpOptions({}).port, 587)
+  })
+
+  test('sin MAIL_FROM_ADDRESS, SMTP usa la cuenta autenticada como remitente', ({ assert }) => {
+    assert.equal(resolveFromAddress('smtp', { SMTP_USER: 'bbb@gmail.com' }), 'bbb@gmail.com')
+    assert.equal(
+      resolveFromAddress('smtp', { SMTP_USER: 'bbb@gmail.com', MAIL_FROM_ADDRESS: 'a@b.com' }),
+      'a@b.com'
+    )
+    assert.isNull(resolveFromAddress('smtp', { SMTP_USER: 'apikey' }))
+    assert.isNull(resolveFromAddress('brevo', { SMTP_USER: 'bbb@gmail.com' }))
   })
 })
 

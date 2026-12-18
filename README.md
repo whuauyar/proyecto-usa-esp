@@ -281,9 +281,42 @@ Con Gmail hace falta la verificación en dos pasos y una **contraseña de aplica
 (Cuenta de Google → Seguridad → Contraseñas de aplicaciones). El puerto 465 usa TLS directo; 587, STARTTLS.
 Reinicia el backend después de cambiar el `.env`. Vuelve a `MAIL_MAILER=file` al terminar.
 
+#### Producción por SMTP (Railway Pro + Gmail)
+
+Railway solo permite SMTP saliente en el plan **Pro** o superior (en Free, Trial y Hobby está bloqueado y
+hay que usar Brevo o Resend, más abajo). Con Pro, lo más simple sin dominio propio es la cuenta de Gmail
+de la empresa:
+
+1. En esa cuenta de Google activa la **verificación en dos pasos** y crea una **contraseña de aplicación**
+   (Cuenta de Google → Seguridad → Contraseñas de aplicaciones). Son 16 letras; la contraseña normal no sirve.
+2. Variables del servicio **app** en Railway:
+
+   ```
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=587
+   SMTP_USER=cuenta@gmail.com
+   SMTP_PASSWORD=la-contraseña-de-aplicación
+   MAIL_FROM_NAME=BBB Quality Painting
+   ```
+
+   `MAIL_MAILER` puede quedar vacío (se detecta `smtp` por `SMTP_HOST`) salvo que también haya
+   `BREVO_API_KEY` o `RESEND_API_KEY`, que tienen prioridad: en ese caso pon `MAIL_MAILER=smtp`.
+   `MAIL_FROM_ADDRESS` es opcional: si falta se usa `SMTP_USER`. Con Gmail tiene que ser la misma cuenta
+   (o un alias "Enviar como" verificado); si no, Gmail lo reemplaza.
+3. Superadmin → **Email delivery** (`/admin/email`) → **Send test email**. Si falla, muestra el error del
+   servidor SMTP (por ejemplo `Invalid login` = contraseña de aplicación mal copiada).
+
+Otros proveedores funcionan igual cambiando `SMTP_HOST` y el puerto: Outlook/Microsoft 365
+`smtp.office365.com:587`, Brevo `smtp-relay.brevo.com:587`, Zoho `smtp.zoho.com:465`. El puerto 465 usa TLS
+directo y 587 STARTTLS obligatorio; `SMTP_SECURE=true|false` fuerza el modo si el proveedor usa otro puerto.
+Si no conecta, el envío falla a los 10 segundos con el motivo, sin colgar el formulario de contacto.
+
+> **Límites de Gmail:** unos 500 destinatarios al día en una cuenta gratuita (2.000 en Google Workspace).
+> Para más volumen, o para enviar como `no-reply@tudominio.com`, usa un dominio propio con Resend o Brevo.
+
 #### Producción sin dominio propio (Railway + Brevo)
 
-Railway bloquea SMTP en el plan Hobby, así que el envío va por la **API HTTP**. Sin dominio propio, la
+En los planes de Railway sin SMTP (Free, Trial, Hobby) el envío va por la **API HTTP**. Sin dominio propio, la
 opción es **Brevo** (plan gratuito, unos 300 correos al día) con un remitente Gmail verificado:
 
 1. Crea la cuenta en brevo.com.
@@ -303,7 +336,7 @@ opción es **Brevo** (plan gratuito, unos 300 correos al día) con un remitente 
 
 #### Producción con dominio propio (Railway + Resend)
 
-Railway puede bloquear SMTP, así que en producción se usa la API HTTP de Resend:
+Sin SMTP (planes de Railway por debajo de Pro) se usa la API HTTP de Resend:
 
 1. Crea la cuenta en resend.com y una API key con permiso de envío.
 2. **Domains → Add domain** (por ejemplo `avisos.tudominio.com`) y crea en tu DNS los registros que indica
