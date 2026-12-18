@@ -228,7 +228,18 @@ export interface PublicJobGallery {
   workType: WorkType
   categoryId: number | null
   rating: RatingSummary
-  photos: { id: number; url: string; caption: string | null; captionEs?: string | null; categoryId: number | null }[]
+  photos: {
+    id: number
+    /** Original (visor ampliado) */
+    url: string
+    /** Miniatura WebP de 640 px (o el original si aún no existe) */
+    thumbUrl?: string
+    /** Versión WebP de 1920 px para el fondo del hero (o el original) */
+    largeUrl?: string
+    caption: string | null
+    captionEs?: string | null
+    categoryId: number | null
+  }[]
 }
 
 export interface PublicCategory {

@@ -18,6 +18,8 @@ import {
   updateJobValidator,
 } from '#validators/business'
 import { processUploadedImage } from '#services/image_processing'
+import { deletePhotoFiles, generateVariants } from '#services/image_variants'
+import logger from '@adonisjs/core/services/logger'
 import { fieldError } from '#services/account_service'
 import { requestLocale, t } from '#i18n/index'
 
@@ -68,11 +70,7 @@ export default class JobsController {
     const job = await findForTenant(Job, ctx, ctx.params.id)
     if (await Estimate.query().where('job_id', job.id).first()) throw new AppError('E_IN_USE', 409)
     await job.load('photos')
-    for (const photo of job.photos)
-      await drive
-        .use()
-        .delete(photo.path)
-        .catch(() => {})
+    for (const photo of job.photos) await deletePhotoFiles(photo.path)
     await job.delete()
     return { message: t(requestLocale(ctx), 'DELETED') }
   }
@@ -86,12 +84,22 @@ export default class JobsController {
       .firstOrFail()
   }
 
-  /** Procesa la foto (sharp) y la guarda en el almacenamiento; devuelve la clave */
+  /**
+   * Procesa la foto (sharp), la guarda en el almacenamiento con sus versiones reducidas
+   * y devuelve la clave. Si las variantes fallan, la foto se guarda igual (se sirve el original).
+   */
   private async savePhotoFile(job: Job, file: { tmpPath?: string; extname?: string }) {
     const processed = await processUploadedImage(file.tmpPath!, file.extname ?? '')
     const key = `companies/${job.companyId}/jobs/${job.id}/photo-${randomUUID()}.${processed.ext}`
     await drive.use().put(key, processed.buffer, { contentType: processed.contentType })
-    return key
+    let hasVariants = false
+    try {
+      await generateVariants(key, processed.buffer)
+      hasVariants = true
+    } catch (error) {
+      logger.warn({ err: error, key }, 'no se pudieron generar las variantes de la foto')
+    }
+    return { key, hasVariants }
   }
 
   /**
@@ -102,7 +110,7 @@ export default class JobsController {
     const job = await findForTenant(Job, ctx, ctx.params.id)
     const { photo, caption, captionEs, isPublic, position } =
       await ctx.request.validateUsing(jobPhotoValidator)
-    const key = await this.savePhotoFile(job, photo)
+    const { key, hasVariants } = await this.savePhotoFile(job, photo)
     try {
       const created = await db.transaction(async (trx) => {
         const last = await trx
@@ -124,6 +132,7 @@ export default class JobsController {
             companyId: job.companyId,
             jobId: job.id,
             path: key,
+            hasVariants,
             caption: caption ?? null,
             captionEs: captionEs ?? null,
             isPublic: isPublic ?? false,
@@ -135,10 +144,7 @@ export default class JobsController {
       ctx.response.status(201)
       return { data: photoJson(created) }
     } catch (error) {
-      await drive
-        .use()
-        .delete(key)
-        .catch(() => {})
+      await deletePhotoFiles(key)
       throw error
     }
   }
@@ -151,14 +157,12 @@ export default class JobsController {
     const photo = await this.findPhoto(ctx)
     const job = await findForTenant(Job, ctx, ctx.params.id)
     const { photo: file } = await ctx.request.validateUsing(replacePhotoValidator)
-    const key = await this.savePhotoFile(job, file)
+    const { key, hasVariants } = await this.savePhotoFile(job, file)
     const previous = photo.path
     photo.path = key
+    photo.hasVariants = hasVariants
     await photo.save()
-    await drive
-      .use()
-      .delete(previous)
-      .catch(() => {})
+    await deletePhotoFiles(previous)
     return { data: photoJson(photo) }
   }
 
@@ -206,10 +210,7 @@ export default class JobsController {
 
   async destroyPhoto(ctx: HttpContext) {
     const photo = await this.findPhoto(ctx)
-    await drive
-      .use()
-      .delete(photo.path)
-      .catch(() => {})
+    await deletePhotoFiles(photo.path)
     await photo.delete()
     return { message: t(requestLocale(ctx), 'DELETED') }
   }
@@ -224,11 +225,7 @@ export default class JobsController {
       .where('company_id', ctx.tenant.companyId)
       .whereIn('id', photoIds)
       .delete()
-    for (const photo of photos)
-      await drive
-        .use()
-        .delete(photo.path)
-        .catch(() => {})
+    for (const photo of photos) await deletePhotoFiles(photo.path)
     return { data: { deleted: photos.length }, message: t(requestLocale(ctx), 'DELETED') }
   }
 

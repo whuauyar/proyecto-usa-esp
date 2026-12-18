@@ -1,6 +1,7 @@
 import { JobPhotoSchema } from '#database/schema'
 import router from '@adonisjs/core/services/router'
 import env from '#start/env'
+import type { VariantName } from '#services/image_variants'
 
 const CONTENT_TYPES: Record<string, string> = {
   jpg: 'image/jpeg',
@@ -18,6 +19,11 @@ export default class JobPhoto extends JobPhotoSchema {
   /** URL pública estable (solo responde si la foto está marcada como pública) */
   get publicUrl() {
     return `${env.get('APP_URL')}/public/photos/${this.id}`
+  }
+
+  /** URL pública de una versión reducida; sin variantes generadas, la del original */
+  publicVariantUrl(size: VariantName) {
+    return this.hasVariants ? `${this.publicUrl}?size=${size}` : this.publicUrl
   }
 
   /**

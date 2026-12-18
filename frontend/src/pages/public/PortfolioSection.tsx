@@ -53,6 +53,7 @@ export default function PortfolioSection({
         job.photos.map((p) => ({
           id: p.id,
           url: p.url,
+          thumbUrl: p.thumbUrl ?? p.url,
           // Pie en el idioma de la página (español si lo hay; si no, el general)
           caption: (i18n.resolvedLanguage === 'es' ? p.captionEs || p.caption : p.caption || p.captionEs) ?? null,
           jobId: job.id,
@@ -228,7 +229,7 @@ function PortfolioGrid({
                           style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }}
                         >
                           <img
-                            src={p.url}
+                            src={p.thumbUrl}
                             alt={p.caption ?? p.jobName}
                             loading="lazy"
                             decoding="async"

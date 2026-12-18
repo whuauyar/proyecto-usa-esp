@@ -17,7 +17,7 @@ test('isHeroCategory matches Interior/Exterior in any case or language', () => {
   assert.equal(isHeroCategory(categories[3]), false)
 })
 
-test('heroPhotoUrls keeps only Interior/Exterior photos, without duplicates', () => {
+test('heroPhotoUrls keeps only Interior/Exterior photos, prefers the large variant, no duplicates', () => {
   const gallery = [
     {
       photos: [
@@ -28,12 +28,12 @@ test('heroPhotoUrls keeps only Interior/Exterior photos, without duplicates', ()
     },
     {
       photos: [
-        { id: 4, url: '/p/4', categoryId: 2 },
+        { id: 4, url: '/p/4', largeUrl: '/p/4?size=lg', categoryId: 2 },
         { id: 1, url: '/p/1', categoryId: 1 },
       ],
     },
   ]
-  assert.deepEqual(heroPhotoUrls(gallery, categories), ['/p/1', '/p/4'])
+  assert.deepEqual(heroPhotoUrls(gallery, categories), ['/p/1', '/p/4?size=lg'])
   assert.deepEqual(heroPhotoUrls(gallery, [categories[2]]), [])
   assert.deepEqual(heroPhotoUrls([], categories), [])
 })

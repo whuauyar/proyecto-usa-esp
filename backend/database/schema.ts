@@ -477,7 +477,7 @@ export class InvoiceSchema extends BaseModel {
 }
 
 export class JobPhotoSchema extends BaseModel {
-  static $columns = ['caption', 'captionEs', 'categoryId', 'companyId', 'createdAt', 'id', 'isPublic', 'jobId', 'path', 'position', 'sourceName', 'updatedAt'] as const
+  static $columns = ['caption', 'captionEs', 'categoryId', 'companyId', 'createdAt', 'hasVariants', 'id', 'isPublic', 'jobId', 'path', 'position', 'sourceName', 'updatedAt'] as const
   $columns = JobPhotoSchema.$columns
   @column()
   declare caption: string | null
@@ -489,6 +489,8 @@ export class JobPhotoSchema extends BaseModel {
   declare companyId: number
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
+  @column()
+  declare hasVariants: boolean
   @column({ isPrimary: true })
   declare id: number
   @column()

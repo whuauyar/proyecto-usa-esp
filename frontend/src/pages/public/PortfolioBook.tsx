@@ -6,7 +6,10 @@ import { RatingLine } from './Stars'
 
 export interface BookPhoto {
   id: number
+  /** Original, para el visor ampliado */
   url: string
+  /** Miniatura liviana para la grilla y el cuaderno */
+  thumbUrl: string
   caption: string | null
   jobId: number
   jobName: string
@@ -318,7 +321,7 @@ function PageView({
         style={{ background: 'linear-gradient(150deg, var(--brand-primary), color-mix(in srgb, var(--brand-primary) 50%, black))' }}
       >
         {preview && load && (
-          <img src={preview.url} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-20" />
+          <img src={preview.thumbUrl} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-20" />
         )}
         <div className="relative">
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-white/70">{companyName}</p>
@@ -368,7 +371,7 @@ function PageView({
         style={{ background: 'linear-gradient(160deg, var(--brand-primary), color-mix(in srgb, var(--brand-primary) 55%, black))' }}
       >
         {preview && load && (
-          <img src={preview.url} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-25" />
+          <img src={preview.thumbUrl} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-25" />
         )}
         <div className="relative p-6 sm:p-8">
           <p className="font-serif text-6xl text-white/30">{String(page.number).padStart(2, '0')}</p>
@@ -394,7 +397,7 @@ function PageView({
             aria-label={photo.caption ?? photo.jobName}
           >
             {load && (
-              <img src={photo.url} alt={photo.caption ?? photo.jobName} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+              <img src={photo.thumbUrl} alt={photo.caption ?? photo.jobName} loading="lazy" decoding="async" className="h-full w-full object-cover" />
             )}
           </button>
           <div className="mt-2 flex items-start justify-between gap-2">

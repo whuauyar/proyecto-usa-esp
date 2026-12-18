@@ -128,7 +128,8 @@ export async function heroPublicJson(company: Company) {
     portfolioPhoto(company, company.heroBgPhotoId),
     portfolioPhoto(company, company.heroMediaPhotoId),
   ])
-  const bgImage = bgPhoto?.publicUrl ?? fileUrl(company, 'bg-image', company.heroBgImagePath)
+  // Foto del portafolio como fondo: su versión grande reducida (la misma URL que usa el carrusel)
+  const bgImage = bgPhoto?.publicVariantUrl('lg') ?? fileUrl(company, 'bg-image', company.heroBgImagePath)
   const bgVideo = fileUrl(company, 'bg-video', company.heroBgVideoPath)
 
   let background: { type: 'none' } | { type: 'image'; imageUrl: string } | { type: 'video'; videoUrl: string; posterUrl: string | null }

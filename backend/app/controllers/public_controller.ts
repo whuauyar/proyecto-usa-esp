@@ -5,6 +5,7 @@ import env from '#start/env'
 import Company from '#models/company'
 import Job from '#models/job'
 import JobPhoto from '#models/job_photo'
+import { isVariantName, variantKey } from '#services/image_variants'
 import ContactRequest from '#models/contact_request'
 import PortfolioCategory from '#models/portfolio_category'
 import Rating from '#models/rating'
@@ -47,7 +48,9 @@ export function publicCompanyJson(c: Company) {
 
 /** Hash con la APP_KEY: no se guarda la IP ni el navegador en claro */
 function hashValue(value: string) {
-  return createHash('sha256').update(`${env.get('APP_KEY').release()}:${value}`).digest('hex')
+  return createHash('sha256')
+    .update(`${env.get('APP_KEY').release()}:${value}`)
+    .digest('hex')
 }
 
 /** Promedio y número de calificaciones APROBADAS por obra */
@@ -119,17 +122,25 @@ export default class PublicController {
         photos: [...job.photos]
           .sort((a, b) => Number(b.id === job.coverPhotoId) - Number(a.id === job.coverPhotoId))
           .map((p) => {
-          const categoryId = p.categoryId ?? jobCategory(job)
-          return {
-            id: p.id,
-            url: p.publicUrl,
-            caption: p.caption,
-            captionEs: p.captionEs,
-            categoryId: visible(categoryId),
-          }
-        }),
+            const categoryId = p.categoryId ?? jobCategory(job)
+            return {
+              id: p.id,
+              url: p.publicUrl,
+              // Versiones reducidas (WebP): miniatura para la galería y grande para el hero
+              thumbUrl: p.publicVariantUrl('sm'),
+              largeUrl: p.publicVariantUrl('lg'),
+              caption: p.caption,
+              captionEs: p.captionEs,
+              categoryId: visible(categoryId),
+            }
+          }),
       })),
-      categories: categories.map((c) => ({ id: c.id, slug: c.slug, nameEs: c.nameEs, nameEn: c.nameEn })),
+      categories: categories.map((c) => ({
+        id: c.id,
+        slug: c.slug,
+        nameEs: c.nameEs,
+        nameEn: c.nameEn,
+      })),
     }
   }
 
@@ -170,7 +181,9 @@ export default class PublicController {
         comment: data.comment || null,
         authorName: data.authorName || null,
         ipHash,
-        userAgentHash: request.header('user-agent') ? hashValue(request.header('user-agent')!) : null,
+        userAgentHash: request.header('user-agent')
+          ? hashValue(request.header('user-agent')!)
+          : null,
         status,
       })
     } catch (error: any) {
@@ -182,14 +195,25 @@ export default class PublicController {
   }
 
   /** GET /public/photos//:id → archivo, solo si la foto es pública y la empresa está activa */
-  async photoFile({ params, response }: HttpContext) {
+  async photoFile({ params, request, response }: HttpContext) {
     const photo = await JobPhoto.query()
       .where('id', params.id)
       .where('is_public', true)
       .whereIn('company_id', (q) => q.from('companies').select('id').where('is_active', true))
       .firstOrFail()
-    const bytes = await drive.use().getBytes(photo.path)
-    response.header('Content-Type', photo.contentType)
+    // ?size=sm|lg → versión reducida; si no existe, el original
+    const size = request.input('size')
+    let bytes: Uint8Array | null = null
+    let contentType = photo.contentType
+    if (isVariantName(size) && photo.hasVariants) {
+      bytes = await drive
+        .use()
+        .getBytes(variantKey(photo.path, size))
+        .catch(() => null)
+      if (bytes) contentType = 'image/webp'
+    }
+    bytes ??= await drive.use().getBytes(photo.path)
+    response.header('Content-Type', contentType)
     response.header('Cache-Control', 'public, max-age=3600')
     response.header('X-Content-Type-Options', 'nosniff')
     response.header('Content-Security-Policy', "default-src 'none'; sandbox")

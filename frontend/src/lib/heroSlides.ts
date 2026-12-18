@@ -11,7 +11,7 @@ interface CategoryLike {
 }
 
 interface JobLike {
-  photos: { id: number; url: string; categoryId: number | null }[]
+  photos: { id: number; url: string; largeUrl?: string; categoryId: number | null }[]
 }
 
 const HERO_CATEGORY_WORDS = new Set(['interior', 'exterior', 'interiores', 'exteriores'])
@@ -29,13 +29,14 @@ export function isHeroCategory(c: CategoryLike) {
   return [c.slug, c.nameEs, c.nameEn].some((v) => HERO_CATEGORY_WORDS.has(normalize(v ?? '')))
 }
 
-/** URLs (sin repetir) de las fotos públicas de categorías Interior/Exterior */
+/** URLs (sin repetir, en su versión grande reducida) de las fotos públicas de categorías Interior/Exterior */
 export function heroPhotoUrls(gallery: JobLike[], categories: CategoryLike[]): string[] {
   const ids = new Set(categories.filter(isHeroCategory).map((c) => c.id))
   const urls = new Set<string>()
   for (const job of gallery) {
     for (const p of job.photos) {
-      if (p.categoryId !== null && ids.has(p.categoryId)) urls.add(p.url)
+      // Versión grande reducida si existe; si no, el original
+      if (p.categoryId !== null && ids.has(p.categoryId)) urls.add(p.largeUrl ?? p.url)
     }
   }
   return [...urls]
