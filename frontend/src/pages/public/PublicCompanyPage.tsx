@@ -12,6 +12,7 @@ import { heroPhotoUrls } from '../../lib/heroSlides'
 import LanguageSwitcher from '../../components/LanguageSwitcher'
 import { savedLanguage } from '../../i18n'
 import CompanyLogo from '../../components/CompanyLogo'
+import { useCompanyFavicon } from '../../lib/favicon'
 import WhatsAppIcon from '../../components/WhatsAppIcon'
 import ChatWidget from './ChatWidget'
 import RememberMe from './RememberMe'
@@ -69,6 +70,9 @@ export default function PublicCompanyPage() {
     root.style.setProperty('--brand-primary', company.primaryColor)
     root.style.setProperty('--brand-secondary', company.secondaryColor ?? company.primaryColor)
   }, [company])
+
+  // Logo de la empresa como icono de la pestaña
+  useCompanyFavicon(company?.logoUrl, company?.hero?.logoBackground ?? 'white')
 
 
   if (notFound) {

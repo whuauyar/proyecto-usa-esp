@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
 import LanguageSwitcher from './LanguageSwitcher'
 import CompanyLogo from './CompanyLogo'
+import { useCompanyFavicon } from '../lib/favicon'
 
 const COMPANY_NAV = [
   { to: '/dashboard', key: 'dashboard', end: true },
@@ -42,6 +43,8 @@ export default function AppLayout() {
     root.style.setProperty('--brand-primary', company?.primaryColor ?? DEFAULT_PRIMARY)
     root.style.setProperty('--brand-secondary', company?.secondaryColor ?? DEFAULT_SECONDARY)
   }, [company])
+  // Logo de la empresa del usuario como icono de la pestaña
+  useCompanyFavicon(company?.logoUrl)
 
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
