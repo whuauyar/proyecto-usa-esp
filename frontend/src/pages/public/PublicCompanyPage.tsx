@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -8,6 +8,7 @@ import PortfolioSection from './PortfolioSection'
 import HeroSection from './HeroSection'
 import type { PublicHero } from '../../lib/types'
 import { waLink } from '../../lib/whatsapp'
+import { heroPhotoUrls } from '../../lib/heroSlides'
 import LanguageSwitcher from '../../components/LanguageSwitcher'
 import { savedLanguage } from '../../i18n'
 import CompanyLogo from '../../components/CompanyLogo'
@@ -35,6 +36,8 @@ export default function PublicCompanyPage() {
   const [gallery, setGallery] = useState<PublicJobGallery[]>([])
   const [categories, setCategories] = useState<PublicCategory[]>([])
   const [notFound, setNotFound] = useState(false)
+  // Fotos de Interior/Exterior que rotan como fondo de la cabecera
+  const heroSlides = useMemo(() => heroPhotoUrls(gallery, categories), [gallery, categories])
 
   useEffect(() => {
     let cancelled = false
@@ -125,6 +128,7 @@ export default function PublicCompanyPage() {
       <HeroSection
         company={company}
         hero={company.hero ?? DEFAULT_HERO}
+        slides={heroSlides}
         actions={
           <>
               {whatsapp && (
