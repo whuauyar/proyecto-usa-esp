@@ -97,6 +97,28 @@ test.group('Portafolio: categorías y calificaciones', (group) => {
     assert.isUndefined(pub.data.find((j: any) => j.id === jobs[0].id))
   })
 
+  test('obra sin categoría usa la de su tipo de trabajo (no cae en "Otros trabajos")', async ({ assert, client }) => {
+    const { a, interior, exterior } = await seed()
+    const inside = await Job.create({ companyId: a.id, name: 'Apartamentos – Interior', workType: 'interior' })
+    await JobPhoto.create({ companyId: a.id, jobId: inside.id, path: 'a/in.jpg', isPublic: true, position: 1 })
+    // Foto con categoría propia: manda la de la foto
+    await JobPhoto.create({ companyId: a.id, jobId: inside.id, path: 'a/in2.jpg', isPublic: true, position: 2, categoryId: exterior.id })
+    const other = await Job.create({ companyId: a.id, name: 'Varios', workType: 'other' })
+    await JobPhoto.create({ companyId: a.id, jobId: other.id, path: 'a/o.jpg', isPublic: true, position: 1 })
+
+    const pub = (await client.get('/public/companies/acme/photos')).body()
+    const pubInside = pub.data.find((j: any) => j.id === inside.id)
+    assert.equal(pubInside.categoryId, interior.id)
+    assert.deepEqual(pubInside.photos.map((p: any) => p.categoryId).sort(), [interior.id, exterior.id].sort())
+    // Tipo "other" sin categoría con ese slug: sigue sin categoría
+    assert.isNull(pub.data.find((j: any) => j.id === other.id).categoryId)
+
+    // Categoría del tipo oculta: no se muestra
+    await interior.merge({ isActive: false }).save()
+    const pub2 = (await client.get('/public/companies/acme/photos')).body()
+    assert.isNull(pub2.data.find((j: any) => j.id === inside.id).categoryId)
+  })
+
   test('calificación pública: validación, honeypot, obra no visible y duplicado por IP', async ({ client, assert }) => {
     const { jobs, hiddenJob, jobB } = await seed()
     ;(await rate(client, jobs[0].id, { stars: 6 })).assertStatus(422)

@@ -99,6 +99,11 @@ export default class PublicController {
         .orderBy('id'),
     ])
     const active = new Set(categories.map((c) => c.id))
+    // Obra sin categoría: se usa la que coincide con su tipo de trabajo
+    // (interior → "interior", exterior → "exterior") para no caer en "Otros trabajos"
+    const bySlug = new Map(categories.map((c) => [c.slug, c.id]))
+    const jobCategory = (job: Job) => job.categoryId ?? bySlug.get(job.workType) ?? null
+    const visible = (id: number | null) => (id && active.has(id) ? id : null)
     const ratings = await ratingSummaries(
       company.id,
       jobs.map((j) => j.id)
@@ -108,19 +113,19 @@ export default class PublicController {
         id: job.id,
         name: job.name,
         workType: job.workType,
-        categoryId: job.categoryId && active.has(job.categoryId) ? job.categoryId : null,
+        categoryId: visible(jobCategory(job)),
         rating: ratings.get(job.id) ?? { average: 0, count: 0 },
         // La portada de la obra va primero
         photos: [...job.photos]
           .sort((a, b) => Number(b.id === job.coverPhotoId) - Number(a.id === job.coverPhotoId))
           .map((p) => {
-          const categoryId = p.categoryId ?? job.categoryId
+          const categoryId = p.categoryId ?? jobCategory(job)
           return {
             id: p.id,
             url: p.publicUrl,
             caption: p.caption,
             captionEs: p.captionEs,
-            categoryId: categoryId && active.has(categoryId) ? categoryId : null,
+            categoryId: visible(categoryId),
           }
         }),
       })),
