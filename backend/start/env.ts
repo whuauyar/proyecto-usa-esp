@@ -87,6 +87,10 @@ export default await Env.create(new URL('../', import.meta.url), {
   // Fuerza TLS directo (true) o STARTTLS (false); por defecto true solo con el puerto 465
   SMTP_SECURE: Env.schema.boolean.optional(),
 
+  // Botón de traducir ES⇄EN: API de Anthropic. Sin clave, la traducción responde 503 y el resto funciona.
+  ANTHROPIC_API_KEY: Env.schema.string.optional(),
+  TRANSLATE_MODEL: Env.schema.string.optional(),
+
   // URL pública del frontend (para el link de la página pública en los correos)
   FRONTEND_URL: Env.schema.string.optional({ format: 'url', tld: false }),
 })

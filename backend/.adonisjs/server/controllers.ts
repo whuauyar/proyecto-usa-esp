@@ -30,4 +30,5 @@ export const controllers = {
   Public: () => import('#controllers/public_controller'),
   Ratings: () => import('#controllers/ratings_controller'),
   Summary: () => import('#controllers/summary_controller'),
+  Translate: () => import('#controllers/translate_controller'),
 }

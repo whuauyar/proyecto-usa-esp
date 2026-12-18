@@ -44,6 +44,8 @@ const messages: Record<Locale, Record<string, string>> = {
     'E_RECIPIENT_REQUIRED': 'Indica al menos un destinatario para cada cliente',
     'E_PHONE_REQUIRED': 'Indica un teléfono válido para cada cliente',
     'E_LINK_EXPIRED': 'Este enlace ha caducado',
+    'E_TRANSLATE_NOT_CONFIGURED': 'La traducción automática no está configurada (falta ANTHROPIC_API_KEY)',
+    'E_TRANSLATE_FAILED': 'No se pudo traducir el texto. Inténtalo de nuevo',
     'validation.notificationEmailsMax':
       'Puedes poner como máximo {max} correos, separados por coma',
     'validation.timezone': 'Zona horaria no válida (ej.: America/New_York)',
@@ -114,6 +116,8 @@ const messages: Record<Locale, Record<string, string>> = {
     'E_RECIPIENT_REQUIRED': 'Enter at least one recipient for each customer',
     'E_PHONE_REQUIRED': 'Enter a valid phone number for each customer',
     'E_LINK_EXPIRED': 'This link has expired',
+    'E_TRANSLATE_NOT_CONFIGURED': 'Automatic translation is not configured (ANTHROPIC_API_KEY is missing)',
+    'E_TRANSLATE_FAILED': 'The text could not be translated. Please try again',
     'validation.notificationEmailsMax': 'You can enter at most {max} emails, separated by commas',
     'validation.timezone': 'Invalid time zone (e.g. America/New_York)',
     'validation.minLength': 'The {field} field must have at least {min} characters',

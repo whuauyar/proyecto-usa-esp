@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import TranslateButton from './TranslateButton'
 import { api, errorMessage } from '../lib/api'
 
 export const DOCUMENT_TYPES = ['estimate', 'invoice', 'pre_contract', 'contract'] as const
@@ -163,6 +164,14 @@ export default function DocumentTextsEditor({
                 onChange={(e) => {
                   setNotice(false)
                   setValues((v) => ({ ...v, [fieldId]: e.target.value }))
+                }}
+              />
+              <TranslateButton
+                className="mt-1"
+                value={value}
+                onChange={(text) => {
+                  setNotice(false)
+                  setValues((v) => ({ ...v, [fieldId]: text.slice(0, MAX_LENGTH) }))
                 }}
               />
               <span className="mt-1 flex justify-between gap-2 text-[11px] text-slate-400">

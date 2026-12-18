@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import TranslateButton from './TranslateButton'
 import type { DocLine } from '../lib/types'
 import { money, round2 } from '../lib/format'
 
@@ -120,6 +121,11 @@ export default function LinesEditor({
                 disabled={readOnly}
                 onChange={(e) => update(index, { description: e.target.value })}
               />
+              <TranslateButton
+                value={line.description}
+                disabled={readOnly}
+                onChange={(text) => update(index, { description: text })}
+              />
               {!readOnly && (
                 <RowButtons index={index} count={lines.length} move={move} remove={remove} duplicate={duplicate} />
               )}
@@ -145,16 +151,24 @@ export default function LinesEditor({
                 disabled={readOnly}
                 onChange={(e) => update(index, { unitLabel: strOrNull(e.target.value) })}
               />
-              <textarea
-                ref={(el) => setRef(descRefs.current, index, el)}
-                className="input col-span-2 min-h-[2.5rem] md:order-last md:col-span-7"
-                rows={Math.min(6, Math.max(1, (line.description ?? '').split('\n').length))}
-                aria-label={t('lines.description')}
-                placeholder={t('lines.description')}
-                value={line.description ?? ''}
-                disabled={readOnly}
-                onChange={(e) => update(index, { description: strOrNull(e.target.value) })}
-              />
+              <div className="col-span-2 md:order-last md:col-span-7">
+                <textarea
+                  ref={(el) => setRef(descRefs.current, index, el)}
+                  className="input min-h-[2.5rem]"
+                  rows={Math.min(6, Math.max(1, (line.description ?? '').split('\n').length))}
+                  aria-label={t('lines.description')}
+                  placeholder={t('lines.description')}
+                  value={line.description ?? ''}
+                  disabled={readOnly}
+                  onChange={(e) => update(index, { description: strOrNull(e.target.value) })}
+                />
+                <TranslateButton
+                  className="mt-1"
+                  value={line.description}
+                  disabled={readOnly}
+                  onChange={(text) => update(index, { description: strOrNull(text) })}
+                />
+              </div>
               <input
                 type="number"
                 min={0}

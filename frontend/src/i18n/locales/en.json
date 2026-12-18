@@ -139,7 +139,9 @@
     "E_MAIL_NOT_CONFIGURED": "Email delivery is not configured",
     "E_RECIPIENT_REQUIRED": "Enter at least one recipient for each customer",
     "E_PHONE_REQUIRED": "Enter a valid phone number for each customer",
-    "E_LINK_EXPIRED": "This link has expired"
+    "E_LINK_EXPIRED": "This link has expired",
+    "E_TRANSLATE_NOT_CONFIGURED": "Automatic translation is not configured yet",
+    "E_TRANSLATE_FAILED": "The text could not be translated. Please try again"
   },
   "validation": {
     "required": "This field is required",
@@ -997,6 +999,22 @@
       "sent": "Sent",
       "failed": "Failed",
       "prepared": "WhatsApp prepared"
+    }
+  },
+  "translate": {
+    "button": "EN⇄ES",
+    "tooltip": "Translate this text between English and Spanish",
+    "tooltipTo": {
+      "en": "Translate this text to English",
+      "es": "Translate this text to Spanish"
+    },
+    "working": "Translating…",
+    "undo": "Undo",
+    "undoTooltip": "Restore the text before the translation",
+    "done": "Translated to {{lang}}",
+    "lang": {
+      "en": "English",
+      "es": "Spanish"
     }
   }
 }

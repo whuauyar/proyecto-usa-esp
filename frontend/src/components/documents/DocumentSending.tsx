@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import Modal from '../Modal'
 import WhatsAppIcon from '../WhatsAppIcon'
+import TranslateButton from '../TranslateButton'
 import { api, errorMessage } from '../../lib/api'
 import { formatDate, money } from '../../lib/format'
 import { useAuth } from '../../auth/AuthContext'
@@ -222,10 +223,12 @@ export function EmailDialog({
           <label className="block">
             <span className="label">{t('sending.subject')}</span>
             <input className="input" maxLength={300} value={subject} onChange={(e) => setSubject(e.target.value)} />
+            <TranslateButton className="mt-1" value={subject} onChange={(text) => setSubject(text.slice(0, 300))} />
           </label>
           <label className="block">
             <span className="label">{t('sending.message')}</span>
             <textarea className="input min-h-40" maxLength={10000} value={body} onChange={(e) => setBody(e.target.value)} />
+            <TranslateButton className="mt-1" value={body} onChange={(text) => setBody(text.slice(0, 10000))} />
           </label>
           <Variables />
           <p className="text-xs text-slate-500">{t(type === 'estimate' ? 'sending.estimateHint' : 'sending.invoiceHint')}</p>

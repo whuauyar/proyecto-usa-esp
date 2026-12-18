@@ -32,6 +32,7 @@ const ContactsController = () => import('#controllers/contacts_controller')
 const HeroController = () => import('#controllers/hero_controller')
 const PortfolioController = () => import('#controllers/portfolio_controller')
 const RatingsController = () => import('#controllers/ratings_controller')
+const TranslateController = () => import('#controllers/translate_controller')
 
 router.get('/', () => ({ name: 'proyecto-usa-esp-api', status: 'ok' }))
 router.get('/health', () => ({ status: 'ok' }))
@@ -216,6 +217,11 @@ router
   })
   .where('id', router.matchers.number())
   .use([middleware.auth(), middleware.role({ roles: ['company_admin'] }), middleware.tenant()])
+
+// Traducir textos libres ES⇄EN (botón de los formularios de presupuestos y contratos)
+router
+  .post('/translate', [TranslateController, 'translate'])
+  .use([middleware.auth(), middleware.role({ roles: ['company_admin', 'superadmin'] })])
 
 /*
 | Solo desarrollo: bandeja de correos generados (MAIL_MAILER=file → tmp/mails).

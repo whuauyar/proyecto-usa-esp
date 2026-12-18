@@ -130,6 +130,7 @@ export type ScannedRoutes = {
     'ratings.approve': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'ratings.hide': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'ratings.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'translate.translate': { paramsTuple?: []; params?: {} }
     'dev_mails.index': { paramsTuple?: []; params?: {} }
     'dev_mails.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
@@ -280,6 +281,7 @@ export type ScannedRoutes = {
     'portfolio.bulk': { paramsTuple?: []; params?: {} }
     'ratings.approve': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'ratings.hide': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'translate.translate': { paramsTuple?: []; params?: {} }
   }
   PATCH: {
     'account.update_profile': { paramsTuple?: []; params?: {} }

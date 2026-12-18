@@ -6,6 +6,7 @@ import { api, ApiError, errorMessage } from '../../lib/api'
 import type { Contract, ContractKind, ContractPayment, ContractStatus, Customer, Job, PaymentKind } from '../../lib/types'
 import { formatDate, money, round2, today } from '../../lib/format'
 import { useAuth } from '../../auth/AuthContext'
+import TranslateButton from '../../components/TranslateButton'
 import Field from '../../components/Field'
 import StatusBadge from '../../components/StatusBadge'
 import ActionsMenu from '../../components/estimates/ActionsMenu'
@@ -402,6 +403,7 @@ export default function ContractEditorPage() {
         <h2 className="mb-3 font-semibold text-slate-900">1. {t('contracts.scope')}</h2>
         <Field label={t('contracts.fields.scopeDescription')} error={fieldErrors.scopeDescription} help={t('contracts.blankHint')}>
           <textarea className="input min-h-32" maxLength={10000} value={form.scopeDescription} disabled={locked} onChange={(e) => set('scopeDescription', e.target.value)} />
+          <TranslateButton className="mt-1" value={form.scopeDescription} disabled={locked} onChange={(text) => set('scopeDescription', text)} />
         </Field>
       </section>
 
@@ -453,9 +455,11 @@ export default function ContractEditorPage() {
                   </td>
                   <td className="py-1 pr-2">
                     <input className="input" maxLength={200} value={p.milestone ?? ''} disabled={locked || p.kind !== 'progress'} placeholder={p.kind === 'progress' ? t('contracts.payments.milestonePh') : ''} onChange={(e) => setPayment(i, { milestone: e.target.value })} />
+                    <TranslateButton className="mt-1" value={p.milestone} disabled={locked || p.kind !== 'progress'} onChange={(text) => setPayment(i, { milestone: text.slice(0, 200) })} />
                   </td>
                   <td className="py-1 pr-2">
                     <input className="input" maxLength={200} value={p.dueCondition ?? ''} disabled={locked} placeholder={t(`contracts.payments.due.${p.kind}`)} onChange={(e) => setPayment(i, { dueCondition: e.target.value })} />
+                    <TranslateButton className="mt-1" value={p.dueCondition} disabled={locked} onChange={(text) => setPayment(i, { dueCondition: text.slice(0, 200) })} />
                   </td>
                   <td className="py-1 text-right">
                     {!locked && (
@@ -517,6 +521,7 @@ export default function ContractEditorPage() {
       <section className="card p-5">
         <Field label={t('estimates.fields.notes')} error={fieldErrors.notes}>
           <textarea className="input" rows={2} maxLength={5000} value={form.notes} disabled={locked} onChange={(e) => set('notes', e.target.value)} />
+          <TranslateButton className="mt-1" value={form.notes} disabled={locked} onChange={(text) => set('notes', text)} />
         </Field>
       </section>
 

@@ -139,7 +139,9 @@
     "E_MAIL_NOT_CONFIGURED": "El envío de correo no está configurado",
     "E_RECIPIENT_REQUIRED": "Indica al menos un destinatario para cada cliente",
     "E_PHONE_REQUIRED": "Indica un teléfono válido para cada cliente",
-    "E_LINK_EXPIRED": "Este enlace ha caducado"
+    "E_LINK_EXPIRED": "Este enlace ha caducado",
+    "E_TRANSLATE_NOT_CONFIGURED": "La traducción automática aún no está configurada",
+    "E_TRANSLATE_FAILED": "No se pudo traducir el texto. Inténtalo de nuevo"
   },
   "validation": {
     "required": "Este campo es obligatorio",
@@ -997,6 +999,22 @@
       "sent": "Enviado",
       "failed": "Fallido",
       "prepared": "WhatsApp preparado"
+    }
+  },
+  "translate": {
+    "button": "EN⇄ES",
+    "tooltip": "Traducir este texto entre inglés y español",
+    "tooltipTo": {
+      "en": "Traducir este texto al inglés",
+      "es": "Traducir este texto al español"
+    },
+    "working": "Traduciendo…",
+    "undo": "Deshacer",
+    "undoTooltip": "Restaurar el texto anterior a la traducción",
+    "done": "Traducido al {{lang}}",
+    "lang": {
+      "en": "inglés",
+      "es": "español"
     }
   }
 }

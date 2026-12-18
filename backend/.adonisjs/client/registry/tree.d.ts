@@ -192,6 +192,9 @@ export interface ApiDefinition {
     hide: typeof routes['ratings.hide']
     destroy: typeof routes['ratings.destroy']
   }
+  translate: {
+    translate: typeof routes['translate.translate']
+  }
   devMails: {
     index: typeof routes['dev_mails.index']
     show: typeof routes['dev_mails.show']

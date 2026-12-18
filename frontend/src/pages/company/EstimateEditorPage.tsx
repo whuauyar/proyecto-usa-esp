@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { api, ApiError, errorMessage } from '../../lib/api'
 import type { DocLine, Estimate, EstimateStatus, Invoice, Job } from '../../lib/types'
 import { formatDate, today } from '../../lib/format'
+import TranslateButton from '../../components/TranslateButton'
 import Field from '../../components/Field'
 import LinesEditor, { emptyLine } from '../../components/LinesEditor'
 import StatusBadge from '../../components/StatusBadge'
@@ -393,12 +394,15 @@ export default function EstimateEditorPage() {
       <section className="card grid gap-4 p-5 md:grid-cols-2">
         <Field label={t('estimates.fields.termsText')} error={fieldErrors.termsText}>
           <textarea className="input" rows={2} value={form.termsText} disabled={locked} onChange={(e) => set('termsText', e.target.value)} />
+          <TranslateButton className="mt-1" value={form.termsText} disabled={locked} onChange={(text) => set('termsText', text)} />
         </Field>
         <Field label={t('estimates.fields.reminderText')} error={fieldErrors.reminderText}>
           <textarea className="input" rows={2} value={form.reminderText} disabled={locked} onChange={(e) => set('reminderText', e.target.value)} />
+          <TranslateButton className="mt-1" value={form.reminderText} disabled={locked} onChange={(text) => set('reminderText', text)} />
         </Field>
         <Field label={t('estimates.fields.notes')} error={fieldErrors.notes} className="md:col-span-2">
           <textarea className="input" rows={3} value={form.notes} disabled={locked} onChange={(e) => set('notes', e.target.value)} />
+          <TranslateButton className="mt-1" value={form.notes} disabled={locked} onChange={(text) => set('notes', text)} />
         </Field>
       </section>
 

@@ -764,6 +764,12 @@ const routes = {
     tokens: [[0,"ratings"],[1,"id"]],
     types: placeholder as Registry['ratings.destroy']['types'],
   },
+  'translate.translate': {
+    methods: ["POST"],
+    pattern: '/translate',
+    tokens: [[0,"translate"]],
+    types: placeholder as Registry['translate.translate']['types'],
+  },
   'dev_mails.index': {
     methods: ["GET","HEAD"],
     pattern: '/dev/mails',

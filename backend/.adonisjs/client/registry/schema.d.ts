@@ -1646,6 +1646,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/ratings_controller').default['destroy']>>>
     }
   }
+  'translate.translate': {
+    methods: ["POST"]
+    pattern: '/translate'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/translate').translateValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/translate').translateValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/translate_controller').default['translate']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/translate_controller').default['translate']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/translate_controller').default['translate']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'dev_mails.index': {
     methods: ["GET","HEAD"]
     pattern: '/dev/mails'
