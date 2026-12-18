@@ -208,6 +208,10 @@ router
     router.delete('portfolio/categories/:id', [PortfolioController, 'destroyCategory'])
     router.get('portfolio/photos', [PortfolioController, 'photos'])
     router.post('portfolio/photos/bulk', [PortfolioController, 'bulk'])
+    router.post('portfolio/photos', [PortfolioController, 'storePhoto'])
+    router
+      .patch('portfolio/photos/:id', [PortfolioController, 'updatePhoto'])
+      .where('id', router.matchers.number())
 
     // Moderación: no hay ruta para editar estrellas ni comentarios
     router.get('ratings', [RatingsController, 'index'])

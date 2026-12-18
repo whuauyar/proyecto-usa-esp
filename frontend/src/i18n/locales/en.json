@@ -614,6 +614,9 @@
     "moveUp": "Move up",
     "moveDown": "Move down",
     "confirmDeleteCategory": "Delete the category \"{{name}}\"? Its photos will have no category (they are not deleted).",
+    "uploadHelp": "Photos are shown on the public page. Each photo's text is what appears on its page of the book: edit it with ✎.",
+    "editText": "Edit text",
+    "noText": "No text",
     "assignTitle": "Assign photos",
     "assignHelp": "Select several photos and pick their category or job. A photo's own category wins over its job's (in italics: inherited from the job).",
     "filterJob": "Filter by job",
@@ -933,8 +936,8 @@
     "editTitle": "Photo caption",
     "captionEn": "Caption (English)",
     "captionEs": "Caption (Spanish)",
-    "uploadTo": "Upload to job",
-    "chooseJob": "Choose a job…"
+    "uploadTo": "Upload to category",
+    "chooseCategory": "Choose a category…"
   },
   "sending": {
     "convertShort": "Convert to invoice",

@@ -60,7 +60,7 @@ export const updateJobValidator = vine.withMetaData<Meta>().create({
   ...jobFields,
 })
 /** Formatos que se aceptan al subir; HEIC/HEIF se convierte a JPEG si el servidor puede */
-const PHOTO_EXTNAMES = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif']
+export const PHOTO_EXTNAMES = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif']
 /** Límite de subida; después de procesar la foto debe ocupar como máximo 8 MB */
 const photoFile = () => vine.file({ size: '20mb', extnames: PHOTO_EXTNAMES })
 

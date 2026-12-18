@@ -368,7 +368,7 @@ function SmallButton({ onClick, danger, children }: { onClick: () => void; dange
 }
 
 /** Pie de foto en inglés y en español */
-function CaptionModal({
+export function CaptionModal({
   photo,
   onClose,
   onSave,

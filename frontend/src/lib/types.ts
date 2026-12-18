@@ -58,7 +58,8 @@ export type JobStatus = 'active' | 'on_hold' | 'completed'
 
 export interface JobPhoto {
   id: number
-  jobId: number
+  /** null: foto subida al portafolio por categoría, sin obra */
+  jobId: number | null
   url: string
   caption: string | null
   captionEs: string | null
@@ -222,12 +223,13 @@ export interface RatingSummary {
   count: number
 }
 
+/** Obra con sus fotos públicas. id null: fotos subidas por categoría, sin obra ni calificación */
 export interface PublicJobGallery {
-  id: number
-  name: string
-  workType: WorkType
+  id: number | null
+  name: string | null
+  workType: WorkType | null
   categoryId: number | null
-  rating: RatingSummary
+  rating: RatingSummary | null
   photos: {
     id: number
     /** Original (visor ampliado) */

@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto'
 import db from '@adonisjs/lucid/services/db'
 import type { HttpContext } from '@adonisjs/core/http'
 import drive from '@adonisjs/drive/services/main'
@@ -17,9 +16,8 @@ import {
   updateJobPhotoValidator,
   updateJobValidator,
 } from '#validators/business'
-import { processUploadedImage } from '#services/image_processing'
-import { deletePhotoFiles, generateVariants } from '#services/image_variants'
-import logger from '@adonisjs/core/services/logger'
+import { deletePhotoFiles } from '#services/image_variants'
+import { savePhotoFile } from '#services/photo_storage'
 import { fieldError } from '#services/account_service'
 import { requestLocale, t } from '#i18n/index'
 
@@ -85,24 +83,6 @@ export default class JobsController {
   }
 
   /**
-   * Procesa la foto (sharp), la guarda en el almacenamiento con sus versiones reducidas
-   * y devuelve la clave. Si las variantes fallan, la foto se guarda igual (se sirve el original).
-   */
-  private async savePhotoFile(job: Job, file: { tmpPath?: string; extname?: string }) {
-    const processed = await processUploadedImage(file.tmpPath!, file.extname ?? '')
-    const key = `companies/${job.companyId}/jobs/${job.id}/photo-${randomUUID()}.${processed.ext}`
-    await drive.use().put(key, processed.buffer, { contentType: processed.contentType })
-    let hasVariants = false
-    try {
-      await generateVariants(key, processed.buffer)
-      hasVariants = true
-    } catch (error) {
-      logger.warn({ err: error, key }, 'no se pudieron generar las variantes de la foto')
-    }
-    return { key, hasVariants }
-  }
-
-  /**
    * POST /jobs/:id/photos (una foto por petición, para mostrar el progreso de cada una).
    * Con `position` se inserta ahí y las siguientes se desplazan; sin ella va al final.
    */
@@ -110,7 +90,7 @@ export default class JobsController {
     const job = await findForTenant(Job, ctx, ctx.params.id)
     const { photo, caption, captionEs, isPublic, position } =
       await ctx.request.validateUsing(jobPhotoValidator)
-    const { key, hasVariants } = await this.savePhotoFile(job, photo)
+    const { key, hasVariants } = await savePhotoFile(job.companyId, `jobs/${job.id}`, photo)
     try {
       const created = await db.transaction(async (trx) => {
         const last = await trx
@@ -157,7 +137,7 @@ export default class JobsController {
     const photo = await this.findPhoto(ctx)
     const job = await findForTenant(Job, ctx, ctx.params.id)
     const { photo: file } = await ctx.request.validateUsing(replacePhotoValidator)
-    const { key, hasVariants } = await this.savePhotoFile(job, file)
+    const { key, hasVariants } = await savePhotoFile(job.companyId, `jobs/${job.id}`, file)
     const previous = photo.path
     photo.path = key
     photo.hasVariants = hasVariants

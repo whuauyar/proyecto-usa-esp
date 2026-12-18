@@ -1,4 +1,5 @@
 import vine from '@vinejs/vine'
+import { PHOTO_EXTNAMES } from '#validators/business'
 
 type Meta = { companyId: number; id?: number }
 
@@ -36,6 +37,25 @@ export const reorderCategoriesValidator = vine.withMetaData<Meta>().create({
 export const bulkPhotosValidator = vine.withMetaData<Meta>().create({
   photoIds: vine.array(ownedBy('job_photos')).minLength(1).maxLength(500),
   jobId: ownedBy('jobs').optional(),
+  categoryId: ownedBy('portfolio_categories').nullable().optional(),
+  isPublic: vine.boolean().optional(),
+})
+
+const caption = () => vine.string().trim().maxLength(300).nullable().optional()
+
+/** Subida al portafolio eligiendo solo la categoría (sin obra) */
+export const portfolioPhotoValidator = vine.withMetaData<Meta>().create({
+  photo: vine.file({ size: '20mb', extnames: PHOTO_EXTNAMES }),
+  categoryId: ownedBy('portfolio_categories'),
+  caption: caption(),
+  captionEs: caption(),
+  isPublic: vine.boolean().optional(),
+})
+
+/** Texto de la foto (lo que se ve en la hoja del cuaderno), categoría y visibilidad */
+export const updatePortfolioPhotoValidator = vine.withMetaData<Meta>().create({
+  caption: caption(),
+  captionEs: caption(),
   categoryId: ownedBy('portfolio_categories').nullable().optional(),
   isPublic: vine.boolean().optional(),
 })

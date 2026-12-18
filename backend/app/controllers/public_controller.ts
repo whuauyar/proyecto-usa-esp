@@ -85,11 +85,12 @@ export default class PublicController {
   /**
    * GET /public/companies/:slug/photos → fotos públicas agrupadas por obra,
    * con la categoría efectiva de cada foto, las categorías activas y las
-   * calificaciones aprobadas de cada obra.
+   * calificaciones aprobadas de cada obra. Las fotos subidas por categoría (sin obra)
+   * van al final en un grupo con id null, sin nombre ni calificación.
    */
   async photos({ params }: HttpContext) {
     const company = await activeCompany(params.slug)
-    const [jobs, categories] = await Promise.all([
+    const [jobs, categories, loose] = await Promise.all([
       Job.query()
         .where('company_id', company.id)
         .whereHas('photos', (q) => q.where('is_public', true))
@@ -98,6 +99,12 @@ export default class PublicController {
       PortfolioCategory.query()
         .where('company_id', company.id)
         .where('is_active', true)
+        .orderBy('position')
+        .orderBy('id'),
+      JobPhoto.query()
+        .where('company_id', company.id)
+        .whereNull('job_id')
+        .where('is_public', true)
         .orderBy('position')
         .orderBy('id'),
     ])
@@ -111,30 +118,43 @@ export default class PublicController {
       company.id,
       jobs.map((j) => j.id)
     )
+    const photoJson = (p: JobPhoto, categoryId: number | null) => ({
+      id: p.id,
+      url: p.publicUrl,
+      // Versiones reducidas (WebP): miniatura para la galería y grande para el hero
+      thumbUrl: p.publicVariantUrl('sm'),
+      largeUrl: p.publicVariantUrl('lg'),
+      caption: p.caption,
+      captionEs: p.captionEs,
+      categoryId: visible(categoryId),
+    })
+    const gallery = jobs.map((job) => ({
+      id: job.id,
+      name: job.name,
+      workType: job.workType,
+      categoryId: visible(jobCategory(job)),
+      rating: ratings.get(job.id) ?? { average: 0, count: 0 },
+      // La portada de la obra va primero
+      photos: [...job.photos]
+        .sort((a, b) => Number(b.id === job.coverPhotoId) - Number(a.id === job.coverPhotoId))
+        .map((p) => photoJson(p, p.categoryId ?? jobCategory(job))),
+    }))
     return {
-      data: jobs.map((job) => ({
-        id: job.id,
-        name: job.name,
-        workType: job.workType,
-        categoryId: visible(jobCategory(job)),
-        rating: ratings.get(job.id) ?? { average: 0, count: 0 },
-        // La portada de la obra va primero
-        photos: [...job.photos]
-          .sort((a, b) => Number(b.id === job.coverPhotoId) - Number(a.id === job.coverPhotoId))
-          .map((p) => {
-            const categoryId = p.categoryId ?? jobCategory(job)
-            return {
-              id: p.id,
-              url: p.publicUrl,
-              // Versiones reducidas (WebP): miniatura para la galería y grande para el hero
-              thumbUrl: p.publicVariantUrl('sm'),
-              largeUrl: p.publicVariantUrl('lg'),
-              caption: p.caption,
-              captionEs: p.captionEs,
-              categoryId: visible(categoryId),
-            }
-          }),
-      })),
+      data: [
+        ...gallery,
+        ...(loose.length
+          ? [
+              {
+                id: null,
+                name: null,
+                workType: null,
+                categoryId: null,
+                rating: null,
+                photos: loose.map((p) => photoJson(p, p.categoryId)),
+              },
+            ]
+          : []),
+      ],
       categories: categories.map((c) => ({
         id: c.id,
         slug: c.slug,

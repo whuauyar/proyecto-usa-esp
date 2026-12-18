@@ -10,10 +10,12 @@ export interface BookPhoto {
   url: string
   /** Miniatura liviana para la grilla y el cuaderno */
   thumbUrl: string
+  /** Texto de la foto: es lo que se ve en su hoja del cuaderno */
   caption: string | null
-  jobId: number
-  jobName: string
-  rating: RatingSummary
+  /** null: foto subida por categoría, sin obra (no se califica) */
+  jobId: number | null
+  jobName: string | null
+  rating: RatingSummary | null
 }
 
 export interface Chapter {
@@ -138,7 +140,7 @@ export default function PortfolioBook({
         onChapter={(i) => goTo(chapterStart[i])}
         onOpenPhoto={onOpenPhoto}
         onRate={onRate}
-        rated={p.kind === 'photo' && ratedJobs.has(p.photo.jobId)}
+        rated={p.kind === 'photo' && p.photo.jobId !== null && ratedJobs.has(p.photo.jobId)}
       />
     )
   }
@@ -394,26 +396,32 @@ function PageView({
             type="button"
             onClick={() => onOpenPhoto(photo.id)}
             className="pointer-events-auto relative min-h-0 flex-1 overflow-hidden rounded-md bg-slate-200 shadow-inner focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/40"
-            aria-label={photo.caption ?? photo.jobName}
+            aria-label={photo.caption ?? page.chapter.title}
           >
             {load && (
-              <img src={photo.thumbUrl} alt={photo.caption ?? photo.jobName} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+              <img src={photo.thumbUrl} alt={photo.caption ?? ''} loading="lazy" decoding="async" className="h-full w-full object-cover" />
             )}
           </button>
-          <div className="mt-2 flex items-start justify-between gap-2">
+          {/* Pie de la hoja: el texto de la foto (sin el nombre de la obra) */}
+          <div className="mt-2 flex min-h-[1.75rem] items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="truncate font-serif text-base text-slate-900">{photo.jobName}</p>
-              {photo.caption && <p className="truncate text-xs text-slate-500">{photo.caption}</p>}
-              <RatingLine rating={photo.rating} size={13} />
+              {photo.caption && (
+                <p className="line-clamp-2 font-serif text-base leading-snug text-slate-900" title={photo.caption}>
+                  {photo.caption}
+                </p>
+              )}
+              {photo.rating && photo.rating.count > 0 && <RatingLine rating={photo.rating} size={13} />}
             </div>
-            <button
-              type="button"
-              onClick={() => onRate(photo)}
-              disabled={rated}
-              className="pointer-events-auto shrink-0 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 hover:bg-amber-100 disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-400"
-            >
-              {rated ? `✓ ${t('public.portfolio.rated')}` : `★ ${t('public.portfolio.rate')}`}
-            </button>
+            {photo.jobId !== null && (
+              <button
+                type="button"
+                onClick={() => onRate(photo)}
+                disabled={rated}
+                className="pointer-events-auto shrink-0 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 hover:bg-amber-100 disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-400"
+              >
+                {rated ? `✓ ${t('public.portfolio.rated')}` : `★ ${t('public.portfolio.rate')}`}
+              </button>
+            )}
           </div>
         </div>
         {folio}

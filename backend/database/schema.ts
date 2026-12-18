@@ -496,7 +496,7 @@ export class JobPhotoSchema extends BaseModel {
   @column()
   declare isPublic: boolean
   @column()
-  declare jobId: number
+  declare jobId: number | null
   @column()
   declare path: string
   @column()

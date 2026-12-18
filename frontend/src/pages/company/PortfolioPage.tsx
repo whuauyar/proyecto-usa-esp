@@ -8,6 +8,7 @@ import { publicPageUrl } from '../../lib/whatsapp'
 import PageHeader from '../../components/PageHeader'
 import PhotoPicker from '../../components/photos/PhotoPicker'
 import { UploadQueueList, useUploadQueue } from '../../components/photos/useUploadQueue'
+import { CaptionModal } from '../../components/photos/JobPhotoManager'
 
 /**
  * Portafolio público: categorías (capítulos del cuaderno) y asignación
@@ -211,7 +212,8 @@ function BulkPhotos({ categories, jobs, run }: { categories: PortfolioCategory[]
   const [targetCategory, setTargetCategory] = useState('')
   const [targetJob, setTargetJob] = useState('')
   const [lastClicked, setLastClicked] = useState<number | null>(null)
-  const [uploadJob, setUploadJob] = useState('')
+  const [uploadCategory, setUploadCategory] = useState('')
+  const [editing, setEditing] = useState<JobPhoto | null>(null)
   const queue = useUploadQueue<JobPhoto>()
 
   const load = useCallback(async () => {
@@ -227,6 +229,8 @@ function BulkPhotos({ categories, jobs, run }: { categories: PortfolioCategory[]
     load().catch(() => {})
   }, [load])
 
+  // Categoría de destino de la subida: la elegida o, si no, la del filtro
+  const uploadTarget = uploadCategory || (catFilter && catFilter !== 'none' ? catFilter : '')
   const jobById = useMemo(() => new Map(jobs.map((j) => [j.id, j])), [jobs])
   const catById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories])
 
@@ -255,13 +259,20 @@ function BulkPhotos({ categories, jobs, run }: { categories: PortfolioCategory[]
       return res
     }, t('portfolio.updated', { count: selected.size }))
 
-  /** Sube fotos al final de la obra elegida (por defecto, la del filtro) */
+  /** Sube fotos a la categoría elegida (por defecto, la del filtro), sin obra */
   async function upload(files: File[]) {
-    const jobId = uploadJob || jobFilter
-    if (!jobId) return
-    await queue.run(files, () => ({ path: `/jobs/${jobId}/photos`, field: 'photo' }))
+    const categoryId = uploadTarget
+    if (!categoryId) return
+    await queue.run(files, () => ({ path: '/portfolio/photos', field: 'photo', fields: { categoryId } }))
     await load()
   }
+
+  const saveText = (photo: JobPhoto, body: { caption: string | null; captionEs: string | null }) =>
+    run(async () => {
+      await api(`/portfolio/photos/${photo.id}`, { method: 'PATCH', body })
+      setEditing(null)
+      await load()
+    })
 
   const removeSelected = () => {
     if (!confirm(t('photos.confirmDeleteMany', { count: selected.size }))) return
@@ -272,25 +283,25 @@ function BulkPhotos({ categories, jobs, run }: { categories: PortfolioCategory[]
   }
 
   const count = selected.size
-  const uploadTarget = uploadJob || jobFilter
   return (
     <section className="card p-5">
       <h2 className="font-semibold text-slate-900">{t('portfolio.assignTitle')}</h2>
       <p className="mt-1 text-sm text-slate-500">{t('portfolio.assignHelp')}</p>
 
-      {/* Subir fotos a una obra */}
+      {/* Subir fotos a una categoría (sin obra) */}
       <div className="mt-4 rounded-lg bg-slate-50 p-3">
-        <label className="mb-2 flex flex-wrap items-center gap-2 text-sm text-slate-700">
+        <label className="mb-1 flex flex-wrap items-center gap-2 text-sm text-slate-700">
           <span className="font-medium">{t('photos.uploadTo')}</span>
-          <select className="input max-w-64" value={uploadTarget} onChange={(e) => setUploadJob(e.target.value)}>
-            <option value="">{t('photos.chooseJob')}</option>
-            {jobs.map((j) => (
-              <option key={j.id} value={j.id}>
-                {j.name}
+          <select className="input max-w-64" value={uploadTarget} onChange={(e) => setUploadCategory(e.target.value)}>
+            <option value="">{t('photos.chooseCategory')}</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.nameEs}
               </option>
             ))}
           </select>
         </label>
+        <p className="mb-2 text-xs text-slate-500">{t('portfolio.uploadHelp')}</p>
         <PhotoPicker onFiles={upload} disabled={!uploadTarget || queue.busy} />
         <UploadQueueList items={queue.items} onCancel={queue.cancel} onClear={queue.clearFinished} />
       </div>
@@ -374,16 +385,16 @@ function BulkPhotos({ categories, jobs, run }: { categories: PortfolioCategory[]
       <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
         {photos.map((p, i) => {
           const isSel = selected.has(p.id)
-          const job = jobById.get(p.jobId)
+          const job = p.jobId ? jobById.get(p.jobId) : undefined
           const own = p.categoryId ? catById.get(p.categoryId) : null
           const inherited = !own && job?.categoryId ? catById.get(job.categoryId) : null
           return (
+            <div key={p.id} className="relative">
             <button
-              key={p.id}
               type="button"
               onClick={(e) => toggle(i, e.shiftKey)}
               aria-pressed={isSel}
-              title={job?.name}
+              title={[p.captionEs || p.caption, job?.name].filter(Boolean).join(' · ') || undefined}
               className={`relative overflow-hidden rounded-lg text-left ring-offset-2 transition ${isSel ? 'ring-4 ring-brand' : 'ring-1 ring-slate-200 hover:ring-brand/50'}`}
             >
               <img src={p.url} alt={p.caption ?? ''} loading="lazy" className={`aspect-square w-full object-cover ${p.isPublic ? '' : 'opacity-40'}`} />
@@ -395,10 +406,21 @@ function BulkPhotos({ categories, jobs, run }: { categories: PortfolioCategory[]
                 {own ? own.nameEs : inherited ? <i>{inherited.nameEs}</i> : '—'}
               </span>
             </button>
+            <button
+              type="button"
+              onClick={() => setEditing(p)}
+              title={p.captionEs || p.caption || t('portfolio.noText')}
+              aria-label={t('portfolio.editText')}
+              className={`absolute right-1 bottom-6 rounded px-1.5 py-0.5 text-xs shadow ${p.caption || p.captionEs ? 'bg-brand text-white' : 'bg-white/90 text-slate-700'}`}
+            >
+              ✎
+            </button>
+            </div>
           )
         })}
       </div>
       {photos.length === 0 && <p className="py-6 text-center text-sm text-slate-500">{t('portfolio.noPhotos')}</p>}
+      {editing && <CaptionModal photo={editing} onClose={() => setEditing(null)} onSave={(body) => saveText(editing, body)} />}
     </section>
   )
 }

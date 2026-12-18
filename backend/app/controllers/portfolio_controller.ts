@@ -9,8 +9,12 @@ import {
   bulkPhotosValidator,
   createCategoryValidator,
   reorderCategoriesValidator,
+  portfolioPhotoValidator,
   updateCategoryValidator,
+  updatePortfolioPhotoValidator,
 } from '#validators/portfolio'
+import { deletePhotoFiles } from '#services/image_variants'
+import { savePhotoFile } from '#services/photo_storage'
 import { requestLocale, t } from '#i18n/index'
 
 export function categoryJson(c: PortfolioCategory) {
@@ -98,10 +102,12 @@ export default class PortfolioController {
     if (jobId) query.where('job_id', jobId)
     if (categoryId) query.where('category_id', categoryId)
     if (uncategorized) {
-      // Sin categoría propia ni de su obra
+      // Sin categoría propia ni de su obra (o sin obra)
       query
         .whereNull('category_id')
-        .whereIn('job_id', (q) => q.from('jobs').select('id').whereNull('category_id'))
+        .where((q) =>
+          q.whereNull('job_id').orWhereIn('job_id', (sub) => sub.from('jobs').select('id').whereNull('category_id'))
+        )
     }
     return { data: (await query.limit(2000)).map(photoJson) }
   }
@@ -121,5 +127,54 @@ export default class PortfolioController {
       .whereIn('id', photoIds)
       .update(changes)
     return { data: { updated: Array.isArray(updated) ? updated.length : Number(updated) } }
+  }
+
+  /**
+   * POST /portfolio/photos (multipart: photo, categoryId, caption?, captionEs?, isPublic?)
+   * Sube una foto al portafolio eligiendo solo la categoría, sin obra. Por defecto queda
+   * visible en la página pública, al final de su categoría.
+   */
+  async storePhoto(ctx: HttpContext) {
+    const companyId = ctx.tenant.companyId
+    const { photo, categoryId, caption, captionEs, isPublic } = await ctx.request.validateUsing(
+      portfolioPhotoValidator,
+      { meta: { companyId } }
+    )
+    const { key, hasVariants } = await savePhotoFile(companyId, 'portfolio', photo)
+    try {
+      const last = await JobPhoto.query()
+        .where('company_id', companyId)
+        .whereNull('job_id')
+        .max('position as max')
+        .first()
+      const created = await JobPhoto.create({
+        companyId,
+        jobId: null,
+        categoryId,
+        path: key,
+        hasVariants,
+        caption: caption ?? null,
+        captionEs: captionEs ?? null,
+        isPublic: isPublic ?? true,
+        position: Number(last?.$extras.max ?? 0) + 1,
+      })
+      ctx.response.status(201)
+      return { data: photoJson(created) }
+    } catch (error) {
+      await deletePhotoFiles(key)
+      throw error
+    }
+  }
+
+  /** PATCH /portfolio/photos/:id { caption?, captionEs?, categoryId?, isPublic? } */
+  async updatePhoto(ctx: HttpContext) {
+    const photo = await findForTenant(JobPhoto, ctx, ctx.params.id)
+    photo.merge(
+      await ctx.request.validateUsing(updatePortfolioPhotoValidator, {
+        meta: { companyId: ctx.tenant.companyId },
+      })
+    )
+    await photo.save()
+    return { data: photoJson(photo) }
   }
 }

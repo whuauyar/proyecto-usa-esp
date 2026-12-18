@@ -614,6 +614,9 @@
     "moveUp": "Subir",
     "moveDown": "Bajar",
     "confirmDeleteCategory": "¿Eliminar la categoría \"{{name}}\"? Sus fotos quedarán sin categoría (no se borran).",
+    "uploadHelp": "Las fotos quedan visibles en la página pública. El texto de cada foto es el que se ve en su hoja del cuaderno: edítalo con ✎.",
+    "editText": "Editar texto",
+    "noText": "Sin texto",
     "assignTitle": "Asignar fotos",
     "assignHelp": "Selecciona varias fotos y elige su categoría u obra. La categoría de la foto manda sobre la de su obra (en cursiva: la heredada de la obra).",
     "filterJob": "Filtrar por obra",
@@ -933,8 +936,8 @@
     "editTitle": "Pie de foto",
     "captionEn": "Pie (inglés)",
     "captionEs": "Pie (español)",
-    "uploadTo": "Subir a la obra",
-    "chooseJob": "Elige una obra…"
+    "uploadTo": "Subir a la categoría",
+    "chooseCategory": "Elige una categoría…"
   },
   "sending": {
     "convertShort": "Convertir a invoice",

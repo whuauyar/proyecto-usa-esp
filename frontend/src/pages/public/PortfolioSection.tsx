@@ -97,7 +97,9 @@ export default function PortfolioSection({
     })
   }
   const openPhoto = (id: number) => setLightbox(visiblePhotos.findIndex((p) => p.id === id))
-  const askRating = (p: { jobId: number; jobName: string }) => setRating({ id: p.jobId, name: p.jobName })
+  const askRating = (p: { jobId: number | null; jobName: string | null }) => {
+    if (p.jobId !== null) setRating({ id: p.jobId, name: p.jobName ?? '' })
+  }
 
   if (allPhotos.length === 0) {
     return <p className="card mt-6 p-8 text-center text-slate-500">{t('public.noPhotos')}</p>
@@ -190,8 +192,8 @@ function PortfolioGrid({
   return (
     <div className="mt-6 space-y-10">
       {chapters.map((chapter) => {
-        // Obras dentro del capítulo
-        const jobs = new Map<number, BookPhoto[]>()
+        // Obras dentro del capítulo (null: fotos sin obra)
+        const jobs = new Map<number | null, BookPhoto[]>()
         for (const p of chapter.photos) jobs.set(p.jobId, [...(jobs.get(p.jobId) ?? []), p])
         return (
           <section key={chapter.key} className="animate-fade-in">
@@ -199,25 +201,28 @@ function PortfolioGrid({
             <div className="space-y-6">
               {[...jobs.values()].map((photos) => {
                 const first = photos[0]
-                const groupKey = `${chapter.key}-${first.jobId}`
+                const groupKey = `${chapter.key}-${first.jobId ?? 'loose'}`
+                const isJob = first.jobId !== null
                 const open = expanded.has(groupKey)
                 const shown = open ? photos : photos.slice(0, GROUP_PREVIEW)
                 return (
                   <div key={groupKey}>
+                    {isJob && (
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <p className="font-semibold text-slate-800">{first.jobName}</p>
-                        <RatingLine rating={first.rating} />
+                        {first.rating && <RatingLine rating={first.rating} />}
                       </div>
                       <button
                         type="button"
-                        disabled={rated.has(first.jobId)}
+                        disabled={rated.has(first.jobId!)}
                         onClick={() => onRate(first)}
                         className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800 hover:bg-amber-100 disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-400"
                       >
-                        {rated.has(first.jobId) ? `✓ ${t('public.portfolio.rated')}` : `★ ${t('public.portfolio.rateWork')}`}
+                        {rated.has(first.jobId!) ? `✓ ${t('public.portfolio.rated')}` : `★ ${t('public.portfolio.rateWork')}`}
                       </button>
                     </div>
+                    )}
                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
                       {shown.map((p, i) => (
                         <button
@@ -230,7 +235,7 @@ function PortfolioGrid({
                         >
                           <img
                             src={p.thumbUrl}
-                            alt={p.caption ?? p.jobName}
+                            alt={p.caption ?? ''}
                             loading="lazy"
                             decoding="async"
                             className="aspect-square w-full object-cover transition duration-300 group-hover:scale-105"
@@ -310,7 +315,7 @@ function Lightbox({
       <img
         key={photo.id}
         src={photo.url}
-        alt={photo.caption ?? photo.jobName}
+        alt={photo.caption ?? ''}
         className="animate-fade-in max-h-[78vh] max-w-[94vw] rounded object-contain"
         onClick={(e) => e.stopPropagation()}
       />
@@ -331,16 +336,20 @@ function Lightbox({
         className="absolute bottom-4 left-1/2 flex w-[94vw] max-w-xl -translate-x-1/2 flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center text-sm text-white/85"
         onClick={(e) => e.stopPropagation()}
       >
-        <span className="font-medium text-white">{photo.jobName}</span>
-        <RatingLine rating={photo.rating} light />
-        <button
-          type="button"
-          disabled={rated.has(photo.jobId)}
-          onClick={() => onRate(photo)}
-          className="rounded-full bg-amber-400 px-3 py-1 text-xs font-semibold text-slate-900 hover:bg-amber-300 disabled:bg-white/20 disabled:text-white/70"
-        >
-          {rated.has(photo.jobId) ? `✓ ${t('public.portfolio.rated')}` : `★ ${t('public.portfolio.rateWork')}`}
-        </button>
+        {photo.caption && <span className="font-medium text-white">{photo.caption}</span>}
+        {photo.jobId !== null && (
+          <>
+            {photo.rating && photo.rating.count > 0 && <RatingLine rating={photo.rating} light />}
+            <button
+              type="button"
+              disabled={rated.has(photo.jobId)}
+              onClick={() => onRate(photo)}
+              className="rounded-full bg-amber-400 px-3 py-1 text-xs font-semibold text-slate-900 hover:bg-amber-300 disabled:bg-white/20 disabled:text-white/70"
+            >
+              {rated.has(photo.jobId) ? `✓ ${t('public.portfolio.rated')}` : `★ ${t('public.portfolio.rateWork')}`}
+            </button>
+          </>
+        )}
         <span className="text-white/60">{t('public.photo', { n: index + 1, total })}</span>
       </div>
     </div>
