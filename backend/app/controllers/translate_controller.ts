@@ -6,12 +6,13 @@ import {
   translate,
   TranslationFailedError,
   TranslationNotConfiguredError,
+  TranslationQuotaError,
 } from '#services/translation_service'
 import { requestLocale, t } from '#i18n/index'
 
 /**
  * Botón «EN⇄ES» de los formularios: traduce un texto libre entre español e inglés.
- * Los errores del proveedor se responden aquí (503/502) con el formato
+ * Los errores del proveedor se responden aquí (503/502/429) con el formato
  * { errors: [{ code, message }] }, sin romper el formulario.
  */
 export default class TranslateController {
@@ -34,6 +35,12 @@ export default class TranslateController {
               message: t(locale, 'E_TRANSLATE_NOT_CONFIGURED'),
             },
           ],
+        })
+      }
+      if (error instanceof TranslationQuotaError) {
+        logger.warn({ err: error.message }, 'translation quota reached')
+        return ctx.response.status(429).send({
+          errors: [{ code: 'E_TRANSLATE_QUOTA', message: t(locale, 'E_TRANSLATE_QUOTA') }],
         })
       }
       if (error instanceof TranslationFailedError) {

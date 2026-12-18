@@ -87,7 +87,11 @@ export default await Env.create(new URL('../', import.meta.url), {
   // Fuerza TLS directo (true) o STARTTLS (false); por defecto true solo con el puerto 465
   SMTP_SECURE: Env.schema.boolean.optional(),
 
-  // Botón de traducir ES⇄EN: API de Anthropic. Sin clave, la traducción responde 503 y el resto funciona.
+  // Botón de traducir ES⇄EN. Proveedor: TRANSLATE_PROVIDER o, si falta, DeepL (DEEPL_API_KEY),
+  // luego Anthropic (ANTHROPIC_API_KEY) y, sin ninguna clave, MyMemory (gratis, sin registro).
+  TRANSLATE_PROVIDER: Env.schema.enum.optional(['deepl', 'mymemory', 'anthropic'] as const),
+  DEEPL_API_KEY: Env.schema.string.optional(),
+  MYMEMORY_EMAIL: Env.schema.string.optional(),
   ANTHROPIC_API_KEY: Env.schema.string.optional(),
   TRANSLATE_MODEL: Env.schema.string.optional(),
 

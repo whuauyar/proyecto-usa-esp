@@ -346,6 +346,36 @@ Sin SMTP (planes de Railway por debajo de Pro) se usa la API HTTP de Resend:
    `MAIL_FROM_ADDRESS=no-reply@avisos.tudominio.com` (del dominio verificado), `MAIL_FROM_NAME` y
    `FRONTEND_URL` (para el botón *Abrir en el panel*).
 
+### Traducción ES⇄EN (botón «EN⇄ES»)
+
+Los campos de texto libre de presupuestos, invoices, pre-contratos, contratos, textos de documentos y del
+correo de envío tienen un botón **EN⇄ES**: detecta si el texto está en español o en inglés (sin IA, por tildes,
+ñ, ¿¡ y palabras frecuentes) y lo traduce al otro idioma, con **Deshacer**. Ruta: `POST /translate`
+(company_admin y superadmin, máx. 5.000 caracteres, 60 traducciones cada 10 minutos por usuario).
+
+Proveedor (variable `TRANSLATE_PROVIDER` = `deepl` | `mymemory` | `anthropic`; vacía = automático):
+
+| Proveedor | Coste | Variables | Cuándo se usa en automático |
+|---|---|---|---|
+| **DeepL API Free** (recomendado) | Gratis hasta 500.000 caracteres al mes | `DEEPL_API_KEY` (termina en `:fx`) | Si hay `DEEPL_API_KEY` |
+| Anthropic (Claude) | De pago | `ANTHROPIC_API_KEY`, `TRANSLATE_MODEL` | Si no hay DeepL y sí `ANTHROPIC_API_KEY` |
+| **MyMemory** | Gratis, sin registro ni clave | `MYMEMORY_EMAIL` (opcional) | Sin ninguna clave (funciona tal cual) |
+
+**MyMemory** traduce por líneas y trozos de menos de 450 bytes. Su límite gratis es de unos 5.000 caracteres
+al día (por IP del servidor); con `MYMEMORY_EMAIL=tu-correo` sube a unos 50.000. Al agotarse, el botón muestra
+«Se alcanzó el límite diario de traducción gratis» (HTTP 429).
+
+**Cómo sacar la clave de DeepL Free:**
+
+1. Entra en <https://www.deepl.com/pro-api> y elige **DeepL API Free** (*Sign up for free*).
+2. Crea la cuenta. DeepL puede pedir una tarjeta solo para verificar la identidad: el plan Free no cobra y se
+   corta al llegar a 500.000 caracteres al mes, sin pasar a pago.
+3. En tu cuenta, pestaña **API Keys**, copia la clave (termina en `:fx`, que indica el plan Free; la app
+   usa entonces `api-free.deepl.com` automáticamente).
+4. En Railway, servicio backend → **Variables**: `DEEPL_API_KEY=…:fx` y redeploy. En local, en `backend/.env`.
+
+DeepL respeta los saltos de línea y no traduce los marcadores como `{customer}`.
+
 ### Panel de mensajes (botón bajo WhatsApp)
 
 En `/c/:slug`, debajo del botón flotante de WhatsApp hay un botón redondo con el color de la empresa que abre un panel tipo chat (360 px en escritorio, casi pantalla completa en móvil):

@@ -99,7 +99,7 @@ test.group('Traducir ES⇄EN', (group) => {
       .json({ text: 'Hola' })
     res.assertStatus(503)
     assert.equal(res.body().errors[0].code, 'E_TRANSLATE_NOT_CONFIGURED')
-    assert.include(res.body().errors[0].message, 'ANTHROPIC_API_KEY')
+    assert.include(res.body().errors[0].message, 'clave')
   })
 
   test('un fallo del proveedor responde 502', async ({ client, assert }) => {

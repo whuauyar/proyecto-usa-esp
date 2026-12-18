@@ -141,7 +141,8 @@
     "E_PHONE_REQUIRED": "Indica un teléfono válido para cada cliente",
     "E_LINK_EXPIRED": "Este enlace ha caducado",
     "E_TRANSLATE_NOT_CONFIGURED": "La traducción automática aún no está configurada",
-    "E_TRANSLATE_FAILED": "No se pudo traducir el texto. Inténtalo de nuevo"
+    "E_TRANSLATE_FAILED": "No se pudo traducir el texto. Inténtalo de nuevo",
+    "E_TRANSLATE_QUOTA": "Se alcanzó el límite diario de traducción gratis"
   },
   "validation": {
     "required": "Este campo es obligatorio",

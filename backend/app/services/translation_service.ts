@@ -1,18 +1,24 @@
 import Anthropic from '@anthropic-ai/sdk'
 import env from '#start/env'
 
-export type Lang = 'es' | 'en'
+import {
+  TranslationFailedError,
+  TranslationNotConfiguredError,
+  type Lang,
+  type TranslationProvider,
+} from '#services/translation_types'
+import {
+  DeepLTranslationProvider,
+  MyMemoryTranslationProvider,
+} from '#services/translation_providers'
 
-/** Proveedor de traducción intercambiable (Anthropic por defecto; un simulado en las pruebas). */
-export interface TranslationProvider {
-  translate(text: string, source: Lang, target: Lang): Promise<string>
-}
-
-/** Falta la clave o el proveedor no está configurado: la ruta responde 503. */
-export class TranslationNotConfiguredError extends Error {}
-
-/** El proveedor respondió con error o sin texto: la ruta responde 502. */
-export class TranslationFailedError extends Error {}
+export {
+  TranslationFailedError,
+  TranslationNotConfiguredError,
+  TranslationQuotaError,
+  type Lang,
+  type TranslationProvider,
+} from '#services/translation_types'
 
 export const TRANSLATE_MAX_LENGTH = 5000
 
@@ -98,14 +104,56 @@ export class AnthropicTranslationProvider implements TranslationProvider {
   }
 }
 
+export type ProviderName = 'deepl' | 'mymemory' | 'anthropic'
+
+export type TranslationConfig = {
+  TRANSLATE_PROVIDER?: ProviderName
+  DEEPL_API_KEY?: string
+  ANTHROPIC_API_KEY?: string
+  TRANSLATE_MODEL?: string
+  MYMEMORY_EMAIL?: string
+}
+
+/**
+ * Proveedor según la configuración: TRANSLATE_PROVIDER si está definido; si no,
+ * DeepL si hay DEEPL_API_KEY, luego Anthropic si hay ANTHROPIC_API_KEY y, sin
+ * ninguna clave, MyMemory (gratis, sin registro).
+ */
+export function chooseProvider(config: TranslationConfig): ProviderName {
+  if (config.TRANSLATE_PROVIDER) return config.TRANSLATE_PROVIDER
+  if (config.DEEPL_API_KEY?.trim()) return 'deepl'
+  if (config.ANTHROPIC_API_KEY?.trim()) return 'anthropic'
+  return 'mymemory'
+}
+
+export function createProvider(
+  config: TranslationConfig,
+  fetchFn: typeof globalThis.fetch = globalThis.fetch
+): TranslationProvider {
+  switch (chooseProvider(config)) {
+    case 'deepl':
+      return new DeepLTranslationProvider(config.DEEPL_API_KEY, fetchFn)
+    case 'anthropic':
+      return new AnthropicTranslationProvider(
+        config.ANTHROPIC_API_KEY || undefined,
+        config.TRANSLATE_MODEL || 'claude-haiku-5-5'
+      )
+    default:
+      return new MyMemoryTranslationProvider(config.MYMEMORY_EMAIL?.trim() || undefined, fetchFn)
+  }
+}
+
 let provider: TranslationProvider | null = null
 
 /** Proveedor en uso; se crea con la configuración del entorno la primera vez. */
 export function translationProvider(): TranslationProvider {
-  provider ??= new AnthropicTranslationProvider(
-    env.get('ANTHROPIC_API_KEY') || undefined,
-    env.get('TRANSLATE_MODEL') || 'claude-haiku-5-5'
-  )
+  provider ??= createProvider({
+    TRANSLATE_PROVIDER: env.get('TRANSLATE_PROVIDER'),
+    DEEPL_API_KEY: env.get('DEEPL_API_KEY'),
+    ANTHROPIC_API_KEY: env.get('ANTHROPIC_API_KEY'),
+    TRANSLATE_MODEL: env.get('TRANSLATE_MODEL'),
+    MYMEMORY_EMAIL: env.get('MYMEMORY_EMAIL'),
+  })
   return provider
 }
 
@@ -117,7 +165,7 @@ export function setTranslationProvider(next: TranslationProvider | null) {
 export async function translate(text: string, target?: Lang) {
   const to: Lang = target ?? (detectLanguage(text) === 'es' ? 'en' : 'es')
   const from: Lang = to === 'en' ? 'es' : 'en'
-  // Conserva los espacios del principio y del final, que el modelo suele recortar
+  // Conserva los espacios del principio y del final, que los proveedores suelen recortar
   const lead = text.match(/^\s*/)![0]
   const trail = text.slice(lead.length).match(/\s*$/)![0]
   const translated = await translationProvider().translate(text.trim(), from, to)

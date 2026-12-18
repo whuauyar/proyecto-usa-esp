@@ -141,7 +141,8 @@
     "E_PHONE_REQUIRED": "Enter a valid phone number for each customer",
     "E_LINK_EXPIRED": "This link has expired",
     "E_TRANSLATE_NOT_CONFIGURED": "Automatic translation is not configured yet",
-    "E_TRANSLATE_FAILED": "The text could not be translated. Please try again"
+    "E_TRANSLATE_FAILED": "The text could not be translated. Please try again",
+    "E_TRANSLATE_QUOTA": "The daily free translation limit has been reached"
   },
   "validation": {
     "required": "This field is required",
