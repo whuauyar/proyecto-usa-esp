@@ -46,13 +46,18 @@ export default class AccountController {
     return serialize(UserTransformer.transform(user))
   }
 
-  /** PATCH /account/password { currentPassword, password, passwordConfirmation } */
+  /**
+   * PATCH /account/password { currentPassword, password, passwordConfirmation }
+   * Con una contraseña temporal, currentPassword es la temporal y esto quita el cambio obligatorio.
+   */
   async changePassword(ctx: HttpContext) {
     const user = ctx.auth.getUserOrFail()
     const { currentPassword, password } = await ctx.request.validateUsing(changePasswordValidator)
     await this.checkCurrentPassword(user, currentPassword)
     assertPasswordAllowed(password, user.email)
+    if (password === currentPassword) throw fieldError('password', 'passwordSameAsCurrent')
     user.password = password
+    user.mustChangePassword = false
     await user.save()
     await revokeTokens(user, user.currentAccessToken?.identifier)
     return { message: t(requestLocale(ctx), 'PASSWORD_CHANGED') }

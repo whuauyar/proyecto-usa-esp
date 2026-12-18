@@ -617,7 +617,7 @@ export class RatingSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-  static $columns = ['companyId', 'createdAt', 'email', 'fullName', 'id', 'isActive', 'locale', 'password', 'role', 'updatedAt'] as const
+  static $columns = ['companyId', 'createdAt', 'email', 'fullName', 'id', 'isActive', 'locale', 'mustChangePassword', 'password', 'role', 'updatedAt'] as const
   $columns = UserSchema.$columns
   @column()
   declare companyId: number | null
@@ -633,6 +633,8 @@ export class UserSchema extends BaseModel {
   declare isActive: boolean
   @column()
   declare locale: string
+  @column()
+  declare mustChangePassword: boolean
   @column({ serializeAs: null })
   declare password: string
   @column()

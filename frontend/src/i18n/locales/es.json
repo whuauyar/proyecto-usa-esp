@@ -133,7 +133,7 @@
     "E_ESTIMATE_INVOICED": "El presupuesto está facturado: anula primero su invoice.",
     "E_ALREADY_VOID": "El presupuesto ya está anulado.",
     "E_VOID_DRAFT": "Un borrador no se anula: elimínalo.",
-    "E_RESET_TOKEN_INVALID": "El enlace no es válido o ya caducó. Pide uno nuevo.",
+    "E_RESET_TOKEN_INVALID": "La contraseña temporal no es válida o ya caducó. Pide una nueva.",
     "E_CANNOT_CHANGE_SELF": "No puedes desactivar ni eliminar tu propia cuenta",
     "E_LAST_SUPERADMIN": "Debe quedar al menos un superadmin activo",
     "E_MAIL_NOT_CONFIGURED": "El envío de correo no está configurado",
@@ -142,7 +142,8 @@
     "E_LINK_EXPIRED": "Este enlace ha caducado",
     "E_TRANSLATE_NOT_CONFIGURED": "La traducción automática aún no está configurada",
     "E_TRANSLATE_FAILED": "No se pudo traducir el texto. Inténtalo de nuevo",
-    "E_TRANSLATE_QUOTA": "Se alcanzó el límite diario de traducción gratis"
+    "E_TRANSLATE_QUOTA": "Se alcanzó el límite diario de traducción gratis",
+    "E_PASSWORD_CHANGE_REQUIRED": "Antes de seguir, elige tu contraseña definitiva."
   },
   "validation": {
     "required": "Este campo es obligatorio",
@@ -169,7 +170,8 @@
     "currentPassword": "La contraseña actual no es correcta",
     "passwordSameAsEmail": "La contraseña no puede ser igual al correo",
     "heicUnsupported": "Las fotos HEIC/HEIF (iPhone) no se pueden convertir. En el iPhone: Ajustes → Cámara → Formatos → «Más compatible», o elige la foto desde la web en Safari (la convierte a JPEG).",
-    "emailListMax": "Puedes poner como máximo {{max}} correos, separados por comas"
+    "emailListMax": "Puedes poner como máximo {{max}} correos, separados por comas",
+    "passwordSameAsCurrent": "La contraseña nueva debe ser distinta de la actual"
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -849,7 +851,11 @@
     "generatedFor": "Contraseña nueva para {{email}}",
     "generatedHelp": "Cópiala ahora y envíasela a la persona de forma segura: no se volverá a mostrar.",
     "copy": "Copiar",
-    "copiedDone": "Ya la copié"
+    "copiedDone": "Ya la copié",
+    "sendByEmail": "Enviársela por correo",
+    "temporaryHelp": "Es una contraseña temporal: al entrar, la persona deberá elegir la suya.",
+    "emailSent": "Contraseña temporal enviada por correo a {{email}}.",
+    "emailFailed": "No se pudo enviar el correo a {{email}}. Revisa la configuración en Envío de correo y entrégasela de otra forma."
   },
   "account": {
     "title": "Mi cuenta",
@@ -866,14 +872,21 @@
   },
   "recovery": {
     "forgotTitle": "Restablece tu contraseña",
-    "forgotSubtitle": "Escribe tu correo y te enviaremos un enlace para elegir una contraseña nueva.",
-    "sendLink": "Enviar enlace",
-    "sent": "Si ese correo está registrado, en unos minutos recibirás un enlace para restablecer la contraseña. Revisa también la carpeta de spam.",
+    "forgotSubtitle": "Escribe tu correo y te enviaremos una contraseña temporal para entrar.",
+    "sendLink": "Enviar contraseña temporal",
+    "sent": "Si ese correo está registrado, en unos minutos recibirás una contraseña temporal (válida 60 minutos). Revisa también la carpeta de spam. Tu contraseña actual sigue funcionando mientras no uses la temporal.",
     "backToLogin": "Volver a iniciar sesión",
-    "resetTitle": "Elige una contraseña nueva",
-    "resetSubmit": "Guardar contraseña nueva",
+    "resetTitle": "Elige tu contraseña definitiva",
+    "resetSubmit": "Guardar contraseña definitiva",
     "done": "Tu contraseña se cambió. Ya puedes iniciar sesión.",
-    "askAgain": "Pedir un enlace nuevo"
+    "askAgain": "Pedir una contraseña temporal nueva",
+    "goToLogin": "Ya la tengo: iniciar sesión",
+    "resetSubtitle": "Escribe la contraseña temporal que te llegó por correo y la contraseña que usarás desde ahora.",
+    "temporaryPassword": "Contraseña temporal",
+    "requiredTitle": "Elige tu contraseña definitiva",
+    "requiredSubtitle": "Entraste con una contraseña temporal. Para seguir, elige la contraseña que usarás desde ahora.",
+    "currentTemporary": "Contraseña temporal (la que usaste para entrar)",
+    "signOut": "Cerrar sesión"
   },
   "emailDelivery": {
     "title": "Envío de correo",

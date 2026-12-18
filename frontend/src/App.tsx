@@ -5,7 +5,11 @@ import { homePathFor, useAuth } from './auth/AuthContext'
 import AppLayout from './components/AppLayout'
 import RequireRole from './components/RequireRole'
 import LoginPage from './pages/LoginPage'
-import { ForgotPasswordPage, ResetPasswordPage } from './pages/PasswordRecoveryPages'
+import {
+  ChangePasswordRequiredPage,
+  ForgotPasswordPage,
+  ResetPasswordPage,
+} from './pages/PasswordRecoveryPages'
 import AccountPage from './pages/AccountPage'
 import SuperadminsPage from './pages/admin/SuperadminsPage'
 import EmailDeliveryPage from './pages/admin/EmailDeliveryPage'
@@ -44,6 +48,7 @@ export default function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/change-password" element={<ChangePasswordRequiredPage />} />
       <Route path="/c/:slug" element={<PublicCompanyPage />} />
       {/* Solo desarrollo: no se incluye en el build de producción */}
       {DevMailsPage && (

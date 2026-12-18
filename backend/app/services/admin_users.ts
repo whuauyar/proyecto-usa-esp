@@ -15,6 +15,23 @@ import {
   setUserPassword,
 } from '#services/account_service'
 import { requestLocale, t } from '#i18n/index'
+import mail from '@adonisjs/mail/services/main'
+import logger from '@adonisjs/core/services/logger'
+import PasswordResetMail from '#mails/password_reset_mail'
+
+/** Envía la contraseña temporal al usuario; si el correo falla, no rompe la petición */
+async function sendTemporaryPassword(user: User, password: string) {
+  try {
+    await mail.send(new PasswordResetMail(user, password, 'admin'))
+    return true
+  } catch (error: any) {
+    logger.error(
+      { userId: user.id, err: String(error?.message ?? error) },
+      'No se pudo enviar la contraseña temporal por correo'
+    )
+    return false
+  }
+}
 
 /**
  * Lógica común para que el superadmin gestione cuentas: los admins de una empresa
@@ -59,6 +76,7 @@ export async function createUser(scope: AdminScope, defaultLocale: 'es' | 'en', 
   const {
     generatePassword: generate,
     password,
+    sendEmail,
     ...payload
   } = await ctx.request.validateUsing(createAdminValidator, { meta: {} })
   const generated = generate ? generatePassword() : null
@@ -68,14 +86,21 @@ export async function createUser(scope: AdminScope, defaultLocale: 'es' | 'en', 
   const user = await User.create({
     ...payload,
     password: finalPassword,
+    // La puso el superadmin: es temporal, el usuario elige la suya al entrar
+    mustChangePassword: true,
     locale: payload.locale ?? defaultLocale,
     isActive: payload.isActive ?? true,
     role: scope.role,
     companyId: scope.companyId,
   })
   await user.refresh()
+  const emailSent = sendEmail ? await sendTemporaryPassword(user, finalPassword) : false
   ctx.response.status(201)
-  return ctx.serialize({ user: UserTransformer.transform(user), generatedPassword: generated })
+  return ctx.serialize({
+    user: UserTransformer.transform(user),
+    generatedPassword: generated,
+    emailSent,
+  })
 }
 
 export async function updateUser(scope: AdminScope, id: number, ctx: HttpContext) {
@@ -96,9 +121,15 @@ export async function updateUser(scope: AdminScope, id: number, ctx: HttpContext
 export async function setPassword(scope: AdminScope, id: number, ctx: HttpContext) {
   const user = await findScopedUser(scope, id)
   const input = await ctx.request.validateUsing(setPasswordValidator)
-  const generated = await setUserPassword(user, input)
+  // Temporal salvo que el superadmin cambie la suya propia
+  const temporary = ctx.auth.user?.id !== user.id
+  const generated = await setUserPassword(user, input, { temporary })
+  const emailSent =
+    input.sendEmail && temporary
+      ? await sendTemporaryPassword(user, generated ?? input.password!)
+      : false
   return {
-    data: { generatedPassword: generated },
+    data: { generatedPassword: generated, emailSent },
     message: t(requestLocale(ctx), 'PASSWORD_CHANGED'),
   }
 }

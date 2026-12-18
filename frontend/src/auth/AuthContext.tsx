@@ -89,5 +89,6 @@ export function useAuth() {
 }
 
 export function homePathFor(user: User) {
+  if (user.mustChangePassword) return '/change-password'
   return user.role === 'superadmin' ? '/admin/companies' : '/dashboard'
 }

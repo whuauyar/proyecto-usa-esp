@@ -11,6 +11,7 @@ export default class UserTransformer extends BaseTransformer<User> {
       'role',
       'locale',
       'isActive',
+      'mustChangePassword',
       'initials',
       'createdAt',
       'updatedAt',

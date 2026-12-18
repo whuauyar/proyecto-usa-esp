@@ -54,6 +54,8 @@ export const createAdminValidator = vine.withMetaData<{ userId?: number }>().cre
   email: uniqueEmail(),
   password: newPassword().optional().requiredIfMissing('generatePassword'),
   generatePassword: vine.boolean().optional(),
+  /** Enviar la contraseña (temporal) por correo al usuario */
+  sendEmail: vine.boolean().optional(),
   locale: vine.enum(['es', 'en']).optional(),
   isActive: vine.boolean().optional(),
 })
@@ -68,4 +70,6 @@ export const updateAdminValidator = vine.withMetaData<{ userId: number }>().crea
 export const setPasswordValidator = vine.create({
   password: newPassword().optional().requiredIfMissing('generate'),
   generate: vine.boolean().optional(),
+  /** Enviar la contraseña temporal por correo al usuario */
+  sendEmail: vine.boolean().optional(),
 })

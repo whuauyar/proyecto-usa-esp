@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
 import LanguageSwitcher from './LanguageSwitcher'
@@ -65,6 +65,9 @@ export default function AppLayout() {
     await logout()
     navigate('/login', { replace: true })
   }
+
+  // Contraseña temporal: nada de la aplicación hasta elegir la definitiva
+  if (user?.mustChangePassword) return <Navigate to="/change-password" replace />
 
   return (
     <div className="min-h-screen">

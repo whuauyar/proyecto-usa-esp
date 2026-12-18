@@ -133,7 +133,7 @@
     "E_ESTIMATE_INVOICED": "The estimate is invoiced: void its invoice first.",
     "E_ALREADY_VOID": "The estimate is already void.",
     "E_VOID_DRAFT": "A draft is not voided: delete it.",
-    "E_RESET_TOKEN_INVALID": "The link is not valid or has expired. Ask for a new one.",
+    "E_RESET_TOKEN_INVALID": "The temporary password is not valid or has expired. Ask for a new one.",
     "E_CANNOT_CHANGE_SELF": "You cannot deactivate or delete your own account",
     "E_LAST_SUPERADMIN": "At least one active superadmin must remain",
     "E_MAIL_NOT_CONFIGURED": "Email delivery is not configured",
@@ -142,7 +142,8 @@
     "E_LINK_EXPIRED": "This link has expired",
     "E_TRANSLATE_NOT_CONFIGURED": "Automatic translation is not configured yet",
     "E_TRANSLATE_FAILED": "The text could not be translated. Please try again",
-    "E_TRANSLATE_QUOTA": "The daily free translation limit has been reached"
+    "E_TRANSLATE_QUOTA": "The daily free translation limit has been reached",
+    "E_PASSWORD_CHANGE_REQUIRED": "Before continuing, choose your own password."
   },
   "validation": {
     "required": "This field is required",
@@ -169,7 +170,8 @@
     "currentPassword": "The current password is not correct",
     "passwordSameAsEmail": "The password cannot be the same as the email",
     "heicUnsupported": "HEIC/HEIF photos (iPhone) cannot be converted. On the iPhone: Settings → Camera → Formats → \"Most Compatible\", or choose the photo from the website in Safari (it converts it to JPEG).",
-    "emailListMax": "You can enter at most {{max}} emails, separated by commas"
+    "emailListMax": "You can enter at most {{max}} emails, separated by commas",
+    "passwordSameAsCurrent": "The new password must be different from the current one"
   },
   "notFound": {
     "title": "Page not found",
@@ -849,7 +851,11 @@
     "generatedFor": "New password for {{email}}",
     "generatedHelp": "Copy it now and send it to the person in a safe way: it will not be shown again.",
     "copy": "Copy",
-    "copiedDone": "I copied it"
+    "copiedDone": "I copied it",
+    "sendByEmail": "Send it by email",
+    "temporaryHelp": "It is a temporary password: when signing in, the person will have to choose their own.",
+    "emailSent": "Temporary password emailed to {{email}}.",
+    "emailFailed": "The email to {{email}} could not be sent. Check the settings in Email delivery and give it to the person another way."
   },
   "account": {
     "title": "My account",
@@ -866,14 +872,21 @@
   },
   "recovery": {
     "forgotTitle": "Reset your password",
-    "forgotSubtitle": "Enter your email and we will send you a link to choose a new password.",
-    "sendLink": "Send link",
-    "sent": "If that email is registered, you will receive a link to reset your password in a few minutes. Check your spam folder too.",
+    "forgotSubtitle": "Enter your email and we will send you a temporary password to sign in.",
+    "sendLink": "Send temporary password",
+    "sent": "If that email is registered, you will receive a temporary password (valid for 60 minutes) in a few minutes. Check your spam folder too. Your current password keeps working until you use the temporary one.",
     "backToLogin": "Back to sign in",
-    "resetTitle": "Choose a new password",
-    "resetSubmit": "Save new password",
+    "resetTitle": "Choose your own password",
+    "resetSubmit": "Save my password",
     "done": "Your password was changed. You can sign in now.",
-    "askAgain": "Ask for a new link"
+    "askAgain": "Ask for a new temporary password",
+    "goToLogin": "I have it: sign in",
+    "resetSubtitle": "Enter the temporary password you received by email and the password you will use from now on.",
+    "temporaryPassword": "Temporary password",
+    "requiredTitle": "Choose your own password",
+    "requiredSubtitle": "You signed in with a temporary password. To continue, choose the password you will use from now on.",
+    "currentTemporary": "Temporary password (the one you used to sign in)",
+    "signOut": "Sign out"
   },
   "emailDelivery": {
     "title": "Email delivery",

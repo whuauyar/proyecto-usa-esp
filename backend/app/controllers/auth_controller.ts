@@ -16,16 +16,26 @@ import {
   assertPasswordAllowed,
   createResetToken,
   findValidResetToken,
+  loginWithTemporaryPassword,
   revokeTokens,
 } from '#services/account_service'
 
 export default class AuthController {
   /**
    * POST /auth/login → { data: { token, user, company } }
+   * También acepta la contraseña temporal enviada por correo: entonces user.mustChangePassword
+   * llega en true y la aplicación pide la contraseña definitiva antes de seguir.
    */
   async login({ request, serialize }: HttpContext) {
     const { email, password } = await request.validateUsing(loginValidator)
-    const user = await User.verifyCredentials(email, password)
+    let user: User
+    try {
+      user = await User.verifyCredentials(email, password)
+    } catch (error) {
+      const candidate = await User.findBy('email', email)
+      if (!candidate || !(await loginWithTemporaryPassword(candidate, password))) throw error
+      user = candidate
+    }
 
     const company = user.companyId ? await Company.find(user.companyId) : null
     if (!user.isActive || (company && !company.isActive)) {
@@ -65,7 +75,7 @@ export default class AuthController {
   }
 
   /**
-   * POST /auth/forgot-password { email }
+   * POST /auth/forgot-password { email } → envía una contraseña temporal por correo.
    * Responde siempre lo mismo, exista o no el correo. Límite: 3 por hora por IP y por correo.
    * El correo se envía en segundo plano para que el tiempo de respuesta no delate nada.
    */
@@ -81,7 +91,7 @@ export default class AuthController {
       mail.send(new PasswordResetMail(user, token)).catch((error) => {
         logger.error(
           { userId: user.id, err: String(error?.message ?? error) },
-          'No se pudo enviar el correo para restablecer la contraseña (¿falta configurar el correo?)'
+          'No se pudo enviar la contraseña temporal por correo (¿falta configurar el correo?)'
         )
       })
     }
@@ -90,7 +100,8 @@ export default class AuthController {
 
   /**
    * POST /auth/reset-password { token, password, passwordConfirmation }
-   * Token de un solo uso: cambia la contraseña y cierra todas las sesiones.
+   * token = la contraseña temporal del correo (un solo uso): pone la definitiva y cierra
+   * todas las sesiones.
    */
   async resetPassword(ctx: HttpContext) {
     const { token, password } = await ctx.request.validateUsing(resetPasswordValidator)
@@ -102,6 +113,7 @@ export default class AuthController {
     await db.transaction(async (trx) => {
       user.useTransaction(trx)
       user.password = password
+      user.mustChangePassword = false
       await user.save()
       await trx.from('password_reset_tokens').where('user_id', user.id).delete()
     })

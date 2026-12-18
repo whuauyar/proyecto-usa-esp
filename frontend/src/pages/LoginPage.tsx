@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { homePathFor, useAuth } from '../auth/AuthContext'
 import { ApiError, errorMessage } from '../lib/api'
@@ -11,7 +11,9 @@ export default function LoginPage() {
   const { t } = useTranslation()
   const { user, loading, login } = useAuth()
   const navigate = useNavigate()
-  const [email, setEmail] = useState('')
+  const [params] = useSearchParams()
+  // El correo con la contraseña temporal enlaza a /login?email=…
+  const [email, setEmail] = useState(() => params.get('email') ?? '')
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<unknown>(null)

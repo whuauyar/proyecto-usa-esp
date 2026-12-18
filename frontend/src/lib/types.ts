@@ -9,6 +9,8 @@ export interface User {
   role: Role
   locale: Locale
   isActive: boolean
+  /** Entró con una contraseña temporal: debe elegir la definitiva antes de seguir */
+  mustChangePassword?: boolean
   initials: string
 }
 

@@ -16,6 +16,8 @@ type FormState = {
   password: string
   passwordConfirmation: string
   generatePassword: boolean
+  /** Enviar la contraseña temporal por correo a la persona */
+  sendEmail: boolean
 }
 
 const empty = (): FormState => ({
@@ -26,7 +28,27 @@ const empty = (): FormState => ({
   password: '',
   passwordConfirmation: '',
   generatePassword: true,
+  sendEmail: true,
 })
+
+/** Casilla "enviarla por correo" + aviso de que es temporal */
+function SendByEmail({ checked, onChange }: { checked: boolean; onChange: (value: boolean) => void }) {
+  const { t } = useTranslation()
+  return (
+    <div className="space-y-1 sm:col-span-2">
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          className="h-4 w-4 accent-brand"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+        />
+        {t('password.sendByEmail')}
+      </label>
+      <p className="text-xs text-slate-500">{t('password.temporaryHelp')}</p>
+    </div>
+  )
+}
 
 /** Elegir entre escribir la contraseña o generarla */
 function PasswordChoice({
@@ -75,6 +97,17 @@ export default function UsersManager({
   const [error, setError] = useState<unknown>(null)
   const [passwordFor, setPasswordFor] = useState<User | null>(null)
   const [generated, setGenerated] = useState<{ user: string; value: string } | null>(null)
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null)
+
+  /** Resultado del envío por correo, si se pidió */
+  function reportEmail(requested: boolean, sent: boolean | undefined, email: string) {
+    if (!requested) return setNotice(null)
+    setNotice(
+      sent
+        ? { ok: true, text: t('password.emailSent', { email }) }
+        : { ok: false, text: t('password.emailFailed', { email }) }
+    )
+  }
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -126,7 +159,12 @@ export default function UsersManager({
         }
         if (form.generatePassword) body.generatePassword = true
         else Object.assign(body, { password: form.password, passwordConfirmation: form.passwordConfirmation })
-        const result = await api<{ user: User; generatedPassword: string | null }>(base, { method: 'POST', body })
+        if (form.sendEmail) body.sendEmail = true
+        const result = await api<{ user: User; generatedPassword: string | null; emailSent?: boolean }>(base, {
+          method: 'POST',
+          body,
+        })
+        reportEmail(form.sendEmail, result.emailSent, result.user.email)
         if (result.generatedPassword) setGenerated({ user: result.user.email, value: result.generatedPassword })
       } else if (editing) {
         await api(`${base}/${editing.id}`, {
@@ -149,13 +187,19 @@ export default function UsersManager({
     setSaving(true)
     setError(null)
     try {
-      const body = form.generatePassword
-        ? { generate: true }
-        : { password: form.password, passwordConfirmation: form.passwordConfirmation }
-      const result = await api<{ generatedPassword: string | null }>(`${base}/${passwordFor.id}/password`, {
-        method: 'POST',
-        body,
-      })
+      const own = passwordFor.id === me?.id
+      const sendEmail = form.sendEmail && !own
+      const body = {
+        ...(form.generatePassword
+          ? { generate: true }
+          : { password: form.password, passwordConfirmation: form.passwordConfirmation }),
+        ...(sendEmail ? { sendEmail: true } : {}),
+      }
+      const result = await api<{ generatedPassword: string | null; emailSent?: boolean }>(
+        `${base}/${passwordFor.id}/password`,
+        { method: 'POST', body }
+      )
+      reportEmail(sendEmail, result.emailSent, passwordFor.email)
       if (result.generatedPassword) setGenerated({ user: passwordFor.email, value: result.generatedPassword })
       setPasswordFor(null)
     } catch (err) {
@@ -191,6 +235,14 @@ export default function UsersManager({
 
   return (
     <div className="space-y-4">
+      {notice && !editing && !passwordFor && (
+        <div
+          role="status"
+          className={`rounded-lg px-3 py-2 text-sm ${notice.ok ? 'bg-green-50 text-green-800' : 'bg-amber-50 text-amber-800'}`}
+        >
+          {notice.text}
+        </div>
+      )}
       {generalError && !editing && !passwordFor && (
         <div role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
           {errorMessage(error)}
@@ -255,6 +307,7 @@ export default function UsersManager({
                     label={t('admin.users.password')}
                   />
                 )}
+                <SendByEmail checked={form.sendEmail} onChange={(v) => set('sendEmail', v)} />
               </>
             )}
           </div>
@@ -344,6 +397,9 @@ export default function UsersManager({
                 errors={fe}
                 email={passwordFor.email}
               />
+            )}
+            {passwordFor.id !== me?.id && (
+              <SendByEmail checked={form.sendEmail} onChange={(v) => set('sendEmail', v)} />
             )}
             <p className="text-xs text-slate-500">{t('admin.users.setPasswordHelp')}</p>
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
