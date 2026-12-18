@@ -937,6 +937,8 @@
     "captionEn": "Pie (inglés)",
     "captionEs": "Pie (español)",
     "uploadTo": "Subir a la categoría",
+    "translateFromEs": "ES → EN · Traducir del español",
+    "translateFromEn": "EN → ES · Traducir del inglés",
     "chooseCategory": "Elige una categoría…"
   },
   "sending": {

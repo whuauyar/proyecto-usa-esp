@@ -381,6 +381,42 @@ export function CaptionModal({
   const [caption, setCaption] = useState(photo.caption ?? '')
   const [captionEs, setCaptionEs] = useState(photo.captionEs ?? '')
   const [saving, setSaving] = useState(false)
+  const [translating, setTranslating] = useState<'en' | 'es' | null>(null)
+  const [translateError, setTranslateError] = useState<string | null>(null)
+
+  /** Traduce el texto del otro idioma y lo pone en este campo (POST /translate) */
+  async function translateInto(target: 'en' | 'es') {
+    const source = (target === 'en' ? captionEs : caption).trim()
+    if (!source || translating) return
+    setTranslating(target)
+    setTranslateError(null)
+    try {
+      const res = await api<{ text: string }>('/translate', { method: 'POST', body: { text: source, target } })
+      const text = res.text.trim().slice(0, 300)
+      if (target === 'en') setCaption(text)
+      else setCaptionEs(text)
+    } catch (err) {
+      setTranslateError(errorMessage(err))
+    } finally {
+      setTranslating(null)
+    }
+  }
+
+  const translateButton = (target: 'en' | 'es') => {
+    const source = target === 'en' ? captionEs : caption
+    return (
+      <button
+        type="button"
+        data-testid={`caption-translate-${target}`}
+        className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-xs font-medium text-slate-600 hover:border-brand hover:text-brand disabled:opacity-50"
+        disabled={!source.trim() || translating !== null}
+        title={t(`translate.tooltipTo.${target}`)}
+        onClick={() => void translateInto(target)}
+      >
+        {translating === target ? t('translate.working') : t(target === 'en' ? 'photos.translateFromEs' : 'photos.translateFromEn')}
+      </button>
+    )
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -393,14 +429,25 @@ export function CaptionModal({
     <Modal title={t('photos.editTitle')} onClose={onClose}>
       <form onSubmit={submit} className="space-y-3">
         <img src={photo.url} alt="" className="mx-auto max-h-48 rounded-lg" />
-        <label className="block text-sm">
-          <span className="mb-1 block font-medium text-slate-700">{t('photos.captionEn')}</span>
-          <input className="input" maxLength={300} value={caption} onChange={(e) => setCaption(e.target.value)} />
-        </label>
-        <label className="block text-sm">
-          <span className="mb-1 block font-medium text-slate-700">{t('photos.captionEs')}</span>
-          <input className="input" maxLength={300} value={captionEs} onChange={(e) => setCaptionEs(e.target.value)} />
-        </label>
+        <div className="text-sm">
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <label htmlFor="caption-en" className="font-medium text-slate-700">{t('photos.captionEn')}</label>
+            {translateButton('en')}
+          </div>
+          <input id="caption-en" className="input" maxLength={300} value={caption} onChange={(e) => setCaption(e.target.value)} />
+        </div>
+        <div className="text-sm">
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <label htmlFor="caption-es" className="font-medium text-slate-700">{t('photos.captionEs')}</label>
+            {translateButton('es')}
+          </div>
+          <input id="caption-es" className="input" maxLength={300} value={captionEs} onChange={(e) => setCaptionEs(e.target.value)} />
+        </div>
+        {translateError && (
+          <p className="text-xs text-red-600" role="alert">
+            {translateError}
+          </p>
+        )}
         <div className="flex justify-end gap-2">
           <button type="button" className="btn-secondary" onClick={onClose}>
             {t('common.cancel')}

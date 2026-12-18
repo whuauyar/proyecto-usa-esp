@@ -937,6 +937,8 @@
     "captionEn": "Caption (English)",
     "captionEs": "Caption (Spanish)",
     "uploadTo": "Upload to category",
+    "translateFromEs": "ES → EN · Translate from Spanish",
+    "translateFromEn": "EN → ES · Translate from English",
     "chooseCategory": "Choose a category…"
   },
   "sending": {
