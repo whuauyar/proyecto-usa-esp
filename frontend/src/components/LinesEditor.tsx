@@ -4,8 +4,8 @@ import TranslateButton from './TranslateButton'
 import type { DocLine } from '../lib/types'
 import { money, round2 } from '../lib/format'
 
-export const emptyLine = (isSectionHeader = false): DocLine => ({
-  lineDate: null,
+export const emptyLine = (isSectionHeader = false, lineDate: string | null = null): DocLine => ({
+  lineDate: isSectionHeader ? null : lineDate,
   unitLabel: null,
   description: isSectionHeader ? '' : null,
   men: null,
@@ -46,10 +46,13 @@ export default function LinesEditor({
   lines,
   onChange,
   readOnly = false,
+  defaultDate = null,
 }: {
   lines: DocLine[]
   onChange: (lines: DocLine[]) => void
   readOnly?: boolean
+  /** Fecha con la que nacen las líneas nuevas (la de la cabecera del documento) */
+  defaultDate?: string | null
 }) {
   const { t } = useTranslation()
   // Selección por índice: se limpia en cada cambio de estructura (añadir, borrar, mover, duplicar)
@@ -223,7 +226,7 @@ export default function LinesEditor({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         {!readOnly ? (
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn-secondary" onClick={() => structural([...lines, emptyLine()])}>
+            <button type="button" className="btn-secondary" onClick={() => structural([...lines, emptyLine(false, defaultDate || null)])}>
               + {t('lines.add')}
             </button>
             <button type="button" className="btn-secondary" onClick={() => structural([...lines, emptyLine(true)])}>

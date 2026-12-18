@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { api, ApiError, errorMessage } from '../../lib/api'
 import type { DocLine, Estimate, EstimateStatus, Invoice, Job } from '../../lib/types'
 import { formatDate, today } from '../../lib/format'
+import { followHeaderDate } from '../../lib/lineDates'
 import TranslateButton from '../../components/TranslateButton'
 import Field from '../../components/Field'
 import LinesEditor, { emptyLine } from '../../components/LinesEditor'
@@ -80,7 +81,7 @@ export default function EstimateEditorPage() {
             termsText: defaults.termsText ?? '',
             reminderText: defaults.reminderText ?? '',
             notes: '',
-            lines: [emptyLine()],
+            lines: [emptyLine(false, today())],
           })
         } else {
           const e = await api<Estimate>(`/estimates/${id}`)
@@ -227,6 +228,11 @@ export default function EstimateEditorPage() {
   const set = <K extends keyof Form>(key: K, value: Form[K]) => {
     setNotice(false)
     setForm({ ...form, [key]: value })
+  }
+  // Las líneas que llevaban la fecha de la cabecera (o ninguna) la siguen
+  const changeIssueDate = (issueDate: string) => {
+    setNotice(false)
+    setForm({ ...form, issueDate, lines: followHeaderDate(form.lines, form.issueDate, issueDate) })
   }
 
   return (
@@ -376,7 +382,7 @@ export default function EstimateEditorPage() {
           <input className="input" value={selectedJob?.customer?.name ?? estimate?.customer?.name ?? ''} disabled />
         </Field>
         <Field label={t('estimates.fields.issueDate')} error={fieldErrors.issueDate}>
-          <input type="date" className="input" required value={form.issueDate} disabled={locked} onChange={(e) => set('issueDate', e.target.value)} />
+          <input type="date" className="input" required value={form.issueDate} disabled={locked} onChange={(e) => changeIssueDate(e.target.value)} />
         </Field>
         <Field label={t('estimates.fields.validUntil')} error={fieldErrors.validUntil}>
           <input type="date" className="input" value={form.validUntil} disabled={locked} onChange={(e) => set('validUntil', e.target.value)} />
@@ -385,7 +391,7 @@ export default function EstimateEditorPage() {
 
       <section className="card p-5">
         <h2 className="mb-3 font-semibold text-slate-900">{t('lines.title')}</h2>
-        <LinesEditor lines={form.lines} onChange={(lines) => set('lines', lines)} readOnly={locked} />
+        <LinesEditor lines={form.lines} onChange={(lines) => set('lines', lines)} readOnly={locked} defaultDate={form.issueDate} />
         {Object.keys(fieldErrors).some((k) => k.startsWith('lines')) && (
           <p className="mt-2 text-sm text-red-600">{Object.entries(fieldErrors).find(([k]) => k.startsWith('lines'))?.[1]}</p>
         )}
