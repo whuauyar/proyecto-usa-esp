@@ -1,0 +1,13 @@
+{
+  "appId": "com.proyectousaesp.app",
+  "appName": "Proyecto USA-ESP",
+  "webDir": "www",
+  "server": {
+    "url": "https://app-production-cbeb60da.up.railway.app",
+    "cleartext": false,
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

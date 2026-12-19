@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mismo dibujo que frontend/public/favicon.svg, centrado en la zona segura del icono adaptable -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:scaleX="2" android:scaleY="2" android:translateX="6" android:translateY="4">
+        <path android:fillColor="#FFFFFF" android:fillAlpha="0.95"
+            android:pathData="M14,10h14l8,8v20a2,2 0,0 1,-2 2H14a2,2 0,0 1,-2 -2V12a2,2 0,0 1,2 -2z" />
+        <path android:fillColor="#1F5C99" android:fillAlpha="0.35" android:pathData="M28,10v8h8z" />
+        <path android:fillColor="#1F5C99" android:pathData="M18.2,24h11.6a1.2,1.2 0,0 1,0 2.5h-11.6a1.2,1.2 0,0 1,0 -2.5z" />
+        <path android:fillColor="#F2A900" android:pathData="M18.2,30h7.6a1.2,1.2 0,0 1,0 2.5h-7.6a1.2,1.2 0,0 1,0 -2.5z" />
+    </group>
+</vector>

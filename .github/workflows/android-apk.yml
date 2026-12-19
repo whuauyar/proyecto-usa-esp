@@ -1,0 +1,71 @@
+# Compila el APK de Android (carpeta mobile/) y lo publica como release de GitHub.
+# Se ejecuta al cambiar mobile/ en main, o a mano desde la pestaña Actions ("Run workflow").
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Instalar Capacitor
+        run: npm ci --no-audit --no-fund
+
+      - name: Copiar configuración a Android
+        run: npx cap sync android
+
+      - name: Compilar APK
+        working-directory: mobile/android
+        # chmod: el repo se sube desde Windows y gradlew puede llegar sin permiso de ejecución
+        run: chmod +x gradlew && ./gradlew assembleDebug -PversionCode=${{ github.run_number }} --no-daemon
+
+      - name: Renombrar
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/proyecto-usa-esp-1.0.${{ github.run_number }}.apk"
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: apk
+          path: mobile/dist/*.apk
+
+      - name: Publicar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "android-1.0.${{ github.run_number }}" dist/*.apk \
+            --title "Android 1.0.${{ github.run_number }}" \
+            --notes "APK de Android generado desde ${GITHUB_SHA::7}. Descárgalo en el teléfono e instálalo (permite instalar apps de origen desconocido)." \
+            --target "$GITHUB_SHA"
