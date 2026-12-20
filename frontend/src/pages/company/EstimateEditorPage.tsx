@@ -367,9 +367,6 @@ export default function EstimateEditorPage() {
         <Field label={t('estimates.fields.issueDate')} error={fieldErrors.issueDate}>
           <input type="date" className="input" required value={form.issueDate} disabled={locked} onChange={(e) => changeIssueDate(e.target.value)} />
         </Field>
-        <Field label={t('estimates.fields.validUntil')} error={fieldErrors.validUntil}>
-          <input type="date" className="input" value={form.validUntil} disabled={locked} onChange={(e) => set('validUntil', e.target.value)} />
-        </Field>
       </section>
 
       <section className="card p-5">
