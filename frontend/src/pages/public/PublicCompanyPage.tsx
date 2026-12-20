@@ -117,7 +117,7 @@ export default function PublicCompanyPage() {
       <meta name="theme-color" content={company.primaryColor} />
 
       {/* Cabecera */}
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
+      <header className="sticky-safe-top z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <CompanyLogo company={company} size={40} background={company.hero?.logoBackground ?? 'white'} />
           <p className="min-w-0 flex-1 truncate font-semibold text-slate-900">{company.name}</p>

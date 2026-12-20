@@ -13,6 +13,31 @@
 
 body {
   @apply bg-slate-50 text-slate-800 antialiased;
+  /*
+   * Zonas del sistema (barra de estado, cámara, barra de gestos). En el APK de Android y en
+   * teléfonos con muesca la página puede quedar debajo de ellas, y los toques ahí (por ejemplo
+   * en EN/ES, arriba a la derecha) los recibe el sistema y no la página. Donde no hay nada que
+   * esquivar, env() vale 0 y no cambia nada.
+   */
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+}
+
+/* Franja opaca detrás de la barra de estado para que el contenido no se vea debajo al desplazar */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: env(safe-area-inset-top, 0px);
+  background: #fff;
+  z-index: 70;
+  pointer-events: none;
+}
+
+/* Cabeceras fijas: se pegan justo debajo de la barra de estado */
+@utility sticky-safe-top {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
 }
 
 @utility input {
