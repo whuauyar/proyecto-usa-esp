@@ -4,6 +4,7 @@ import { errors as vineErrors } from '@vinejs/vine'
 import Estimate from '#models/estimate'
 import type { EstimateStatus } from '#models/estimate'
 import Job from '#models/job'
+import Invoice from '#models/invoice'
 import AppError from '#exceptions/app_error'
 import { findForTenant, forTenant } from '#helpers/tenant'
 import { estimateJson, invoiceJson } from '#serializers/business'
@@ -29,20 +30,29 @@ import { requestLocale, t } from '#i18n/index'
 import { estimateIdsValidator, invoiceBatchValidator } from '#validators/document_send'
 import { markEstimatesSent } from '#services/document_delivery'
 
-/** Cambios de estado manuales permitidos ('invoiced' solo al generar el invoice) */
+/**
+ * Cambios de estado manuales permitidos. 'invoiced' (Facturado) se marca a mano desde
+ * 'approved' y se puede deshacer, salvo que exista un invoice final activo generado antes.
+ */
 const TRANSITIONS: Record<EstimateStatus, EstimateStatus[]> = {
   draft: ['sent', 'approved', 'rejected'],
   sent: ['draft', 'approved', 'rejected'],
-  approved: ['draft', 'sent', 'rejected'],
+  approved: ['draft', 'sent', 'rejected', 'invoiced'],
   rejected: ['draft', 'sent'],
-  invoiced: [],
+  invoiced: ['approved'],
   void: [],
+}
+
+/** ¿Tiene un invoice final (tabla invoices, flujo antiguo) que no esté anulado? */
+async function hasActiveInvoice(estimate: Estimate) {
+  const active = await Invoice.query().where('estimate_id', estimate.id).whereNot('status', 'void').first()
+  return active !== null
 }
 
 /** Solo se editan los borradores y los enviados; el resto se abre en solo lectura */
 const EDITABLE: EstimateStatus[] = ['draft', 'sent']
 /** Se anulan (conservando el número) los enviados, aprobados y rechazados */
-const VOIDABLE: EstimateStatus[] = ['sent', 'approved', 'rejected']
+const VOIDABLE: EstimateStatus[] = ['sent', 'approved', 'rejected', 'invoiced']
 
 function jobWithoutCustomer() {
   return new vineErrors.E_VALIDATION_ERROR([
@@ -165,6 +175,9 @@ export default class EstimatesController {
     if (status !== estimate.status && !TRANSITIONS[estimate.status].includes(status)) {
       throw new AppError('E_INVALID_STATUS_CHANGE', 409)
     }
+    if (estimate.status === 'invoiced' && status !== 'invoiced' && (await hasActiveInvoice(estimate))) {
+      throw new AppError('E_ESTIMATE_INVOICED', 409)
+    }
     // Una copia con numeración temporal recibe su número definitivo al enviarse o aprobarse
     if (estimate.number === null && (status === 'sent' || status === 'approved')) {
       const definitive = number ?? (await nextEstimateNumber(estimate.companyId, estimate.jobId))
@@ -274,7 +287,9 @@ export default class EstimatesController {
   async void(ctx: HttpContext) {
     const estimate = await findForTenant(Estimate, ctx, ctx.params.id)
     const { reason } = await ctx.request.validateUsing(voidEstimateValidator)
-    if (estimate.status === 'invoiced') throw new AppError('E_ESTIMATE_INVOICED', 409)
+    if (estimate.status === 'invoiced' && (await hasActiveInvoice(estimate))) {
+      throw new AppError('E_ESTIMATE_INVOICED', 409)
+    }
     if (estimate.status === 'void') throw new AppError('E_ALREADY_VOID', 409)
     if (!VOIDABLE.includes(estimate.status)) throw new AppError('E_VOID_DRAFT', 409)
     estimate.merge({ status: 'void', voidReason: reason, voidedAt: DateTime.now() })
@@ -391,7 +406,7 @@ export default class EstimatesController {
     ctx.response.header('Content-Type', 'application/zip')
     ctx.response.header(
       'Content-Disposition',
-      attachment(`Presupuestos-${stamp}-${format.toUpperCase()}.zip`)
+      attachment(`Invoices-${stamp}-${format.toUpperCase()}.zip`)
     )
     ctx.response.header('Cache-Control', 'no-store')
     return ctx.response.send(bytes)

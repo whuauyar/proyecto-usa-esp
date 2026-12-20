@@ -10,7 +10,6 @@ import { waLink } from '../../lib/whatsapp'
 import PublicLinkCard from '../../components/PublicLinkCard'
 import { NotificationEmailWarning } from '../../components/NotificationEmailCard'
 import { ESTIMATE_STATUSES } from './EstimatesPage'
-import { INVOICE_STATUSES } from './InvoicesPage'
 
 export default function DashboardPage() {
   const { t } = useTranslation()
@@ -140,13 +139,6 @@ function SummaryCards() {
           kind="estimate"
           statuses={ESTIMATE_STATUSES}
           data={summary?.estimates}
-        />
-        <StatusTable
-          title={t('summary.invoices')}
-          link="/invoices"
-          kind="invoice"
-          statuses={INVOICE_STATUSES}
-          data={summary?.invoices}
         />
       </section>
     </>

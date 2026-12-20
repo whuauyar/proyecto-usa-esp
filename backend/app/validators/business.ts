@@ -137,7 +137,7 @@ export const updateEstimateValidator = vine.withMetaData<Meta>().create({
   lines: lines().optional(),
 })
 export const estimateStatusValidator = vine.create({
-  status: vine.enum(['draft', 'sent', 'approved', 'rejected'] as const),
+  status: vine.enum(['draft', 'sent', 'approved', 'rejected', 'invoiced'] as const),
   /** Número definitivo para un presupuesto con numeración temporal (al pasar a enviado/aprobado) */
   number: vine.number().withoutDecimals().min(1).max(999999).optional(),
 })

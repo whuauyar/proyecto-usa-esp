@@ -210,6 +210,38 @@ test.group('Presupuestos: editar, eliminar, anular, copiar y exportar', (group) 
     assert.equal(voidDraft.body().errors[0].code, 'E_VOID_DRAFT')
   })
 
+  test('Facturado manual: aprobado → facturado → aprobado, y se puede anular', async ({
+    client,
+    assert,
+  }) => {
+    await seed()
+    const token = await tokenFor(client, ADMIN_A)
+    const { estimate } = await createEstimate(client, token, { number: 50 })
+
+    // desde borrador no se marca facturado
+    ;(await status(client, token, estimate.id, { status: 'invoiced' })).assertStatus(409)
+    ;(await status(client, token, estimate.id, { status: 'approved' })).assertStatus(200)
+    const invoiced = await status(client, token, estimate.id, { status: 'invoiced' })
+    invoiced.assertStatus(200)
+    assert.equal(invoiced.body().data.status, 'invoiced')
+    // facturado queda en solo lectura
+    ;(
+      await client.put(`/estimates/${estimate.id}`).bearerToken(token).json({ notes: 'x' })
+    ).assertStatus(409)
+
+    const back = await status(client, token, estimate.id, { status: 'approved' })
+    back.assertStatus(200)
+    assert.equal(back.body().data.status, 'approved')
+
+    ;(await status(client, token, estimate.id, { status: 'invoiced' })).assertStatus(200)
+    const voided = await client
+      .post(`/estimates/${estimate.id}/void`)
+      .bearerToken(token)
+      .json({ reason: 'Error' })
+    voided.assertStatus(200)
+    assert.equal(voided.body().data.status, 'void')
+  })
+
   test('copiar: borrador con numeración temporal y número definitivo al enviar', async ({
     client,
     assert,
@@ -465,7 +497,7 @@ test.group('Presupuestos: editar, eliminar, anular, copiar y exportar', (group) 
       res.assertHeader('content-type', 'application/zip')
       assert.match(
         res.header('content-disposition')!,
-        /^attachment; filename="Presupuestos-.*\.zip"/
+        /^attachment; filename="Invoices-.*\.zip"/
       )
       const zip = await JSZip.loadAsync(bytes(res))
       const names = Object.keys(zip.files).sort()

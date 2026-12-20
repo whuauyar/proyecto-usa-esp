@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError, errorMessage } from '../../lib/api'
-import type { DocLine, Estimate, EstimateStatus, Invoice, Job } from '../../lib/types'
+import type { DocLine, Estimate, EstimateStatus, Job } from '../../lib/types'
 import { formatDate, today } from '../../lib/format'
 import { followHeaderDate } from '../../lib/lineDates'
 import TranslateButton from '../../components/TranslateButton'
@@ -202,18 +202,6 @@ export default function EstimateEditorPage() {
     }
   }
 
-  async function generateInvoice() {
-    if (!estimate || !confirm(t('estimates.generateConfirm'))) return
-    setBusy(true)
-    setError(null)
-    try {
-      const invoice = await api<Invoice>(`/estimates/${estimate.id}/invoice`, { method: 'POST', body: {} })
-      navigate(`/invoices/${invoice.id}`)
-    } catch (err) {
-      setError(errorMessage(err))
-      setBusy(false)
-    }
-  }
 
 
   if (!form) {
@@ -285,11 +273,6 @@ export default function EstimateEditorPage() {
                 </button>
               </>
             )}
-            {estimate.status === 'approved' && (
-              <button type="button" className="btn-primary" onClick={generateInvoice} disabled={busy}>
-                {t('estimates.generateInvoice')}
-              </button>
-            )}
           </div>
         )}
       </div>
@@ -336,7 +319,7 @@ export default function EstimateEditorPage() {
               onClick={() => changeStatus(s)}
               className={s === 'approved' ? 'btn-primary px-3 py-1.5' : s === 'rejected' ? 'btn-danger px-3 py-1.5' : 'btn-secondary px-3 py-1.5'}
             >
-              {t(`estimates.actions.${s}`)}
+              {t(estimate.status === 'invoiced' && s === 'approved' ? 'estimates.actions.backToApproved' : `estimates.actions.${s}`)}
             </button>
           ))}
         </div>

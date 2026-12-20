@@ -34,8 +34,8 @@ export const companyLocale = (company: Company): Locale =>
 /* ───────────── Plantillas ───────────── */
 
 const NOUN: Record<Locale, Record<SendableType, [string, string]>> = {
-  en: { estimate: ['estimate', 'estimates'], invoice: ['invoice', 'invoices'] },
-  es: { estimate: ['presupuesto', 'presupuestos'], invoice: ['invoice', 'invoices'] },
+  en: { estimate: ['invoice', 'invoices'], invoice: ['invoice', 'invoices'] },
+  es: { estimate: ['invoice', 'invoices'], invoice: ['invoice', 'invoices'] },
 }
 
 /** Textos por defecto; la empresa los cambia en Textos (claves email_subject, email_body, whatsapp_body) */

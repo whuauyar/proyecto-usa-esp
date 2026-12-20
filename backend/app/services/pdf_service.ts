@@ -28,11 +28,11 @@ type Locale = 'es' | 'en'
 
 const LABELS = {
   en: {
-    estimateNo: 'Estimate #:',
+    estimateNo: 'Invoice #:',
     invoiceNo: 'Invoice #:',
     date: 'Date:',
     dueDate: 'Due date:',
-    estimateRef: 'Estimate ref.:',
+    estimateRef: 'Ref. #:',
     customerId: 'Customer ID:',
     billTo: 'Bill To:',
     phone: 'Phone:',
@@ -45,11 +45,11 @@ const LABELS = {
     other: 'Work',
   },
   es: {
-    estimateNo: 'Presupuesto #:',
+    estimateNo: 'Invoice #:',
     invoiceNo: 'Invoice #:',
     date: 'Fecha:',
     dueDate: 'Vencimiento:',
-    estimateRef: 'Ref. presupuesto:',
+    estimateRef: 'Ref. #:',
     customerId: 'ID cliente:',
     billTo: 'Facturar a:',
     phone: 'Teléfono:',
@@ -177,7 +177,7 @@ async function render(
     { text: money(doc.total), alignment: 'right', bold: true },
   ])
 
-  const title = kind === 'estimate' ? 'ESTIMATE / PRESUPUESTO' : 'INVOICE'
+  const title = 'INVOICE'
 
   const definition: any = {
     pageSize: 'LETTER',

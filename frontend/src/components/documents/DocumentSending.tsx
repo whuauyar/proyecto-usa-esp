@@ -554,7 +554,6 @@ export function useDocumentSending(type: SendableType, onDone: () => void) {
 
 /** Botones de la barra de selección (o del detalle) */
 export function SendButtons({
-  type,
   ids,
   open,
   compact = false,
@@ -570,11 +569,6 @@ export function SendButtons({
   const cls = `btn-secondary ${compact ? 'px-3 py-1.5' : ''}`
   return (
     <>
-      {type === 'estimate' && (
-        <button type="button" className={cls} onClick={() => open.convert(ids)}>
-          🧾 {t('sending.convertShort')}
-        </button>
-      )}
       <button type="button" className={cls} onClick={() => open.email(ids)}>
         ✉ {t('sending.emailShort')}
       </button>
