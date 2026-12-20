@@ -18,7 +18,7 @@ export default function LanguageSwitcher({ className = '' }: { className?: strin
           title={t(`language.${lng}`)}
           aria-pressed={current === lng}
           onClick={() => chooseLanguage(lng)}
-          className={`px-3 py-1.5 uppercase transition ${
+          className={`min-h-9 min-w-10 touch-manipulation select-none px-3 py-1.5 uppercase transition ${
             current === lng ? 'bg-brand text-white' : 'text-slate-600 hover:bg-slate-100'
           }`}
         >

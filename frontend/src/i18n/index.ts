@@ -8,22 +8,62 @@ export type Language = (typeof LANGUAGES)[number]
 export const DEFAULT_LANGUAGE: Language = 'en'
 
 /**
- * Inglés por defecto. Solo cambia si el usuario eligió otro idioma con el selector
- * (se guarda en localStorage). El idioma del navegador no se usa.
+ * Inglés por defecto. Solo cambia si el usuario eligió otro idioma con el selector.
+ * El idioma del navegador o del teléfono no se usa.
+ * La elección se guarda en localStorage y, como respaldo, en una cookie: hay WebView y
+ * navegadores (modo privado, almacenamiento bloqueado) donde localStorage falla o lanza error.
  * La clave antigua 'lang' se guardaba sola al abrir la web, sin que nadie eligiera
  * nada, así que se descarta.
  */
 const CHOICE_KEY = 'ui-language'
-localStorage.removeItem('lang')
+
+function isLanguage(value: unknown): value is Language {
+  return typeof value === 'string' && (LANGUAGES as readonly string[]).includes(value)
+}
+
+function readCookie(): string | null {
+  try {
+    const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${CHOICE_KEY}=([^;]*)`))
+    return match ? decodeURIComponent(match[1]) : null
+  } catch {
+    return null
+  }
+}
+
+function writeCookie(lng: Language) {
+  try {
+    document.cookie = `${CHOICE_KEY}=${lng}; path=/; max-age=${60 * 60 * 24 * 365 * 2}; samesite=lax`
+  } catch {
+    /* sin cookies: el idioma vale hasta cerrar la app */
+  }
+}
+
+try {
+  localStorage.removeItem('lang')
+} catch {
+  /* almacenamiento no disponible */
+}
 
 export function savedLanguage(): Language | null {
-  const value = localStorage.getItem(CHOICE_KEY)
-  return (LANGUAGES as readonly string[]).includes(value ?? '') ? (value as Language) : null
+  let value: string | null = null
+  try {
+    value = localStorage.getItem(CHOICE_KEY)
+  } catch {
+    /* almacenamiento no disponible */
+  }
+  if (isLanguage(value)) return value
+  const fromCookie = readCookie()
+  return isLanguage(fromCookie) ? fromCookie : null
 }
 
 /** Cambia el idioma y lo recuerda como elección del usuario. */
 export function chooseLanguage(lng: Language) {
-  localStorage.setItem(CHOICE_KEY, lng)
+  try {
+    localStorage.setItem(CHOICE_KEY, lng)
+  } catch {
+    /* almacenamiento no disponible: queda la cookie */
+  }
+  writeCookie(lng)
   return i18n.changeLanguage(lng)
 }
 
