@@ -258,4 +258,52 @@ test.group('Firmas en pantalla, fotos Antes/Después y recibos', (group) => {
     const list = (await client.get('/receipts').bearerToken(token)).body().data
     assert.deepEqual(list.map((x: any) => x.label), ['R-0001'])
   })
+
+  test('recibo: "Recibimos de", dirección y obra escritos se guardan como cliente y obra', async ({ client, assert }) => {
+    const { customer, job } = await seed()
+    const token = await login(client)
+
+    // Cliente y obra nuevos: se crean (con Customer ID)
+    const created = await client.post('/receipts').bearerToken(token).json({
+      amount: 120,
+      clientName: 'Mike Neighbor',
+      clientAddress: '5 Oak St, Cranston RI',
+      jobName: 'Fence',
+    })
+    created.assertStatus(201)
+    const r = created.body().data
+    const newCustomer = await Customer.findOrFail(r.customerId)
+    assert.equal(newCustomer.name, 'Mike Neighbor')
+    assert.equal(newCustomer.address, '5 Oak St, Cranston RI')
+    assert.isNotNull(newCustomer.externalCode)
+    assert.equal(r.job.name, 'Fence')
+    assert.equal((await Job.findOrFail(r.jobId)).customerId, newCustomer.id)
+
+    // Existentes (sin distinguir mayúsculas): se reutilizan, no se duplican
+    const again = await client
+      .post('/receipts')
+      .bearerToken(token)
+      .json({ amount: 50, clientName: 'jane owner', jobName: 'HOUSE' })
+    assert.equal(again.body().data.customerId, customer.id)
+    assert.equal(again.body().data.jobId, job.id)
+    assert.equal((await Customer.query().where('company_id', customer.companyId)).length, 2)
+
+    // Solo el nombre: cliente sin obra
+    const onlyName = await client.post('/receipts').bearerToken(token).json({ amount: 10, clientName: 'Walk-in Joe' })
+    assert.isNotNull(onlyName.body().data.customerId)
+    assert.isNull(onlyName.body().data.jobId)
+
+    // Al editar se puede cambiar la obra o quitarla
+    const edited = await client
+      .put(`/receipts/${r.id}`)
+      .bearerToken(token)
+      .json({ clientName: 'Mike Neighbor', clientAddress: '5 Oak St, Cranston RI', jobName: 'Deck' })
+    assert.equal(edited.body().data.job.name, 'Deck')
+    const cleared = await client
+      .put(`/receipts/${r.id}`)
+      .bearerToken(token)
+      .json({ clientName: 'Mike Neighbor', jobName: null })
+    assert.isNull(cleared.body().data.jobId)
+    assert.equal(cleared.body().data.customerId, newCustomer.id)
+  })
 })

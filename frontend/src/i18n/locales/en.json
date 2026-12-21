@@ -1106,7 +1106,8 @@
       "amount": "Amount",
       "paymentMethod": "Payment method",
       "paymentReference": "Reference",
-      "contract": "Contract"
+      "contract": "Contract",
+      "job": "Job"
     },
     "descriptionPh": "e.g. Deposit for exterior painting",
     "referenceHelp": "Check no., Zelle confirmation…",
@@ -1118,8 +1119,10 @@
       "zelle": "Zelle",
       "other": "Other"
     },
-    "more": "Contract, customer, job and notes (optional)",
+    "more": "Contract, language and notes (optional)",
     "confirmDelete": "Delete receipt {{label}} and its photos?",
-    "voidTitle": "Void receipt {{label}}"
+    "voidTitle": "Void receipt {{label}}",
+    "clientHint": "Type or pick a customer",
+    "jobHelp": "Customer and job are saved; a new name creates them."
   }
 }

@@ -20,13 +20,12 @@ interface Form {
   amount: string
   clientName: string
   clientAddress: string
+  jobName: string
   description: string
   paymentMethod: PaymentMethod | ''
   paymentReference: string
   notes: string
   locale: 'es' | 'en'
-  customerId: number | null
-  jobId: number | null
   contractId: number | null
 }
 
@@ -36,13 +35,12 @@ const toForm = (r: Receipt): Form => ({
   amount: String(r.amount),
   clientName: s(r.clientName),
   clientAddress: s(r.clientAddress),
+  jobName: s(r.job?.name),
   description: s(r.description),
   paymentMethod: r.paymentMethod ?? '',
   paymentReference: s(r.paymentReference),
   notes: s(r.notes),
   locale: r.locale,
-  customerId: r.customerId,
-  jobId: r.jobId,
   contractId: r.contractId,
 })
 const addressOf = (c: Customer) => [c.address, c.cityStateZip].filter(Boolean).join(', ')
@@ -85,13 +83,12 @@ export default function ReceiptEditorPage() {
             amount: '',
             clientName: '',
             clientAddress: '',
+            jobName: '',
             description: '',
             paymentMethod: '',
             paymentReference: '',
             notes: '',
             locale: (company?.defaultLocale as 'es' | 'en') ?? 'en',
-            customerId: null,
-            jobId: null,
             contractId: null,
           })
         } else {
@@ -125,22 +122,18 @@ export default function ReceiptEditorPage() {
     setForm((f) => (f ? { ...f, [key]: value } : f))
   }
 
-  function chooseCustomer(customerId: number | null) {
-    const c = customers.find((x) => x.id === customerId)
+  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+  const matchCustomer = (name: string) => customers.find((c) => same(c.name, name))
+
+  /** "Recibimos de": un cliente existente trae su dirección */
+  function changeClientName(clientName: string) {
+    const c = matchCustomer(clientName)
     setNotice(false)
-    setForm((f) =>
-      f
-        ? {
-            ...f,
-            customerId,
-            jobId: f.jobId && jobs.find((j) => j.id === f.jobId)?.customerId === customerId ? f.jobId : null,
-            ...(c ? { clientName: c.name, clientAddress: addressOf(c) } : {}),
-          }
-        : f
-    )
+    setForm((f) => (f ? { ...f, clientName, clientAddress: c ? addressOf(c) || f.clientAddress : f.clientAddress } : f))
   }
   function chooseContract(contractId: number | null) {
     const k = contracts.find((x) => x.id === contractId)
+    const job = jobs.find((j) => j.id === k?.jobId)
     setNotice(false)
     setForm((f) =>
       f
@@ -148,7 +141,11 @@ export default function ReceiptEditorPage() {
             ...f,
             contractId,
             ...(k
-              ? { customerId: k.customerId, jobId: k.jobId, clientName: s(k.clientName) || f.clientName, clientAddress: s(k.clientAddress) || f.clientAddress }
+              ? {
+                  clientName: s(k.clientName) || f.clientName,
+                  clientAddress: s(k.clientAddress) || f.clientAddress,
+                  jobName: job?.name ?? f.jobName,
+                }
               : {}),
           }
         : f
@@ -168,13 +165,12 @@ export default function ReceiptEditorPage() {
       amount: form.amount === '' ? undefined : Number(form.amount),
       clientName: nul(form.clientName),
       clientAddress: nul(form.clientAddress),
+      jobName: nul(form.jobName),
       description: nul(form.description),
       paymentMethod: form.paymentMethod || null,
       paymentReference: nul(form.paymentReference),
       notes: nul(form.notes),
       locale: form.locale,
-      customerId: form.customerId,
-      jobId: form.jobId,
       contractId: form.contractId,
     }
     try {
@@ -204,7 +200,7 @@ export default function ReceiptEditorPage() {
   }
 
   const run = (fn: () => Promise<unknown>) => fn().catch((err) => setError(errorMessage(err)))
-  const clientJobs = jobs.filter((j) => !form.customerId || j.customerId === form.customerId)
+  const clientJobs = jobs.filter((j) => j.customerId === matchCustomer(form.clientName)?.id)
 
   return (
     <form onSubmit={handleSave} className="space-y-5">
@@ -247,10 +243,23 @@ export default function ReceiptEditorPage() {
           <input type="date" className="input" required value={form.receiptDate} disabled={locked} onChange={(e) => set('receiptDate', e.target.value)} />
         </Field>
         <Field label={t('receipts.fields.clientName')} error={fieldErrors.clientName}>
-          <input className="input" maxLength={200} value={form.clientName} disabled={locked} onChange={(e) => set('clientName', e.target.value)} />
+          <input className="input" list="receipt-customers" maxLength={200} value={form.clientName} disabled={locked} placeholder={t('receipts.clientHint')} onChange={(e) => changeClientName(e.target.value)} />
+          <datalist id="receipt-customers">
+            {customers.map((c) => (
+              <option key={c.id} value={c.name} />
+            ))}
+          </datalist>
         </Field>
         <Field label={t('receipts.fields.clientAddress')} error={fieldErrors.clientAddress}>
           <input className="input" maxLength={300} value={form.clientAddress} disabled={locked} onChange={(e) => set('clientAddress', e.target.value)} />
+        </Field>
+        <Field label={t('receipts.fields.job')} error={fieldErrors.jobName} help={t('receipts.jobHelp')} className="sm:col-span-2">
+          <input className="input" list="receipt-jobs" maxLength={200} value={form.jobName} disabled={locked} placeholder={t('estimates.jobHint')} onChange={(e) => set('jobName', e.target.value)} />
+          <datalist id="receipt-jobs">
+            {clientJobs.map((j) => (
+              <option key={j.id} value={j.name} />
+            ))}
+          </datalist>
         </Field>
         <Field label={t('receipts.fields.description')} error={fieldErrors.description} className="sm:col-span-2">
           <input className="input" maxLength={2000} placeholder={t('receipts.descriptionPh')} value={form.description} disabled={locked} onChange={(e) => set('description', e.target.value)} />
@@ -271,9 +280,9 @@ export default function ReceiptEditorPage() {
         </Field>
       </section>
 
-      <details className="card p-5" open={Boolean(form.customerId || form.contractId || form.notes)}>
+      <details className="card p-5" open={Boolean(form.contractId || form.notes)}>
         <summary className="cursor-pointer font-semibold text-slate-900">{t('receipts.more')}</summary>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <Field label={t('receipts.fields.contract')} error={fieldErrors.contractId}>
             <select className="input" value={form.contractId ?? ''} disabled={locked} onChange={(e) => chooseContract(e.target.value ? Number(e.target.value) : null)}>
               <option value="">—</option>
@@ -284,33 +293,13 @@ export default function ReceiptEditorPage() {
               ))}
             </select>
           </Field>
-          <Field label={t('estimates.fields.customer')} error={fieldErrors.customerId}>
-            <select className="input" value={form.customerId ?? ''} disabled={locked} onChange={(e) => chooseCustomer(e.target.value ? Number(e.target.value) : null)}>
-              <option value="">—</option>
-              {customers.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label={t('estimates.fields.job')} error={fieldErrors.jobId}>
-            <select className="input" value={form.jobId ?? ''} disabled={locked} onChange={(e) => set('jobId', e.target.value ? Number(e.target.value) : null)}>
-              <option value="">—</option>
-              {clientJobs.map((j) => (
-                <option key={j.id} value={j.id}>
-                  {j.name}
-                </option>
-              ))}
-            </select>
-          </Field>
           <Field label={t('contracts.fields.locale')}>
             <select className="input" value={form.locale} disabled={locked} onChange={(e) => set('locale', e.target.value as 'es' | 'en')}>
               <option value="en">English</option>
               <option value="es">Español</option>
             </select>
           </Field>
-          <Field label={t('estimates.fields.notes')} error={fieldErrors.notes} className="sm:col-span-2 lg:col-span-4">
+          <Field label={t('estimates.fields.notes')} error={fieldErrors.notes} className="sm:col-span-2">
             <textarea className="input" rows={2} maxLength={2000} value={form.notes} disabled={locked} onChange={(e) => set('notes', e.target.value)} />
             <TranslateButton className="mt-1" value={form.notes} disabled={locked} onChange={(text) => set('notes', text.slice(0, 2000))} />
           </Field>

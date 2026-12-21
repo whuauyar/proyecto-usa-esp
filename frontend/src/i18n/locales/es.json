@@ -1106,7 +1106,8 @@
       "amount": "Monto",
       "paymentMethod": "Forma de pago",
       "paymentReference": "Referencia",
-      "contract": "Contrato"
+      "contract": "Contrato",
+      "job": "Obra"
     },
     "descriptionPh": "p. ej. Depósito pintura exterior",
     "referenceHelp": "N.º de cheque, confirmación Zelle…",
@@ -1118,8 +1119,10 @@
       "zelle": "Zelle",
       "other": "Otro"
     },
-    "more": "Contrato, cliente, obra y notas (opcional)",
+    "more": "Contrato, idioma y notas (opcional)",
     "confirmDelete": "¿Eliminar el recibo {{label}} y sus fotos?",
-    "voidTitle": "Anular recibo {{label}}"
+    "voidTitle": "Anular recibo {{label}}",
+    "clientHint": "Escribe o elige un cliente",
+    "jobHelp": "Cliente y obra se guardan; un nombre nuevo los crea."
   }
 }

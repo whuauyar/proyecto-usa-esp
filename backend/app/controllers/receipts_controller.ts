@@ -9,6 +9,9 @@ import AppError from '#exceptions/app_error'
 import { findForTenant, forTenant } from '#helpers/tenant'
 import { attachment } from '#services/estimate_numbering'
 import { customerAddress } from '#services/contract_service'
+import { resolveCustomerJob } from '#services/customer_job_resolver'
+import { nextCustomerCode } from '#services/customer_codes'
+import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import { nextReceiptNumber, receiptFileName, receiptJson } from '#services/receipt_service'
 import { renderReceiptPdf } from '#services/receipt_pdf'
 import {
@@ -64,6 +67,48 @@ export default class ReceiptsController {
     return { contract, job, customer }
   }
 
+  /**
+   * "Recibimos de" y "Obra" escritos a mano: el cliente se busca por nombre (sin distinguir
+   * mayúsculas) o se crea con su Customer ID; la obra igual, dentro de ese cliente.
+   * Sin obra escrita se conserva la obra elegida si es de ese mismo cliente.
+   */
+  private async byName(
+    companyId: number,
+    input: {
+      name: string
+      address: string | null
+      jobName: string | null
+      fallbackJob: Job | null
+    },
+    trx: TransactionClientContract
+  ) {
+    if (input.jobName) {
+      return resolveCustomerJob(
+        companyId,
+        { customerName: input.name, address: input.address, jobName: input.jobName },
+        trx
+      )
+    }
+    let customer = await Customer.query({ client: trx })
+      .where('company_id', companyId)
+      .whereRaw('lower(name) = ?', [input.name.toLowerCase()])
+      .orderBy('id')
+      .first()
+    if (!customer) {
+      customer = await Customer.create(
+        {
+          companyId,
+          name: input.name,
+          address: input.address,
+          externalCode: await nextCustomerCode(companyId, trx),
+        },
+        { client: trx }
+      )
+    }
+    const job = input.fallbackJob?.customerId === customer.id ? input.fallbackJob : null
+    return { customer, job }
+  }
+
   async index(ctx: HttpContext) {
     const { status, contractId } = ctx.request.qs()
     const q = forTenant(Receipt.query(), ctx)
@@ -85,22 +130,36 @@ export default class ReceiptsController {
     const data = await ctx.request.validateUsing(createReceiptValidator, {
       meta: { companyId: company.id },
     })
-    const { contract, job, customer } = await this.related(ctx, data)
+    const { jobName, ...fields } = data
+    const related = await this.related(ctx, fields)
+    const { contract } = related
     const created = await db.transaction(async (trx) => {
       // Bloquea la empresa para que dos recibos simultáneos no tomen el mismo número
       await trx.from('companies').where('id', company.id).forUpdate().first()
+      const { customer, job } = fields.clientName
+        ? await this.byName(
+            company.id,
+            {
+              name: fields.clientName,
+              address: fields.clientAddress ?? null,
+              jobName: jobName ?? null,
+              fallbackJob: related.job,
+            },
+            trx
+          )
+        : related
       return Receipt.create(
         {
           clientName: contract?.clientName ?? customer?.name ?? null,
           clientAddress:
             contract?.clientAddress ?? customerAddress(customer) ?? job?.address ?? null,
           locale: (company.defaultLocale as 'es' | 'en') ?? 'en',
-          ...defined(data),
+          ...defined(fields),
           companyId: company.id,
           customerId: customer?.id ?? null,
           jobId: job?.id ?? null,
           contractId: contract?.id ?? null,
-          receiptDate: data.receiptDate ?? DateTime.now().startOf('day'),
+          receiptDate: fields.receiptDate ?? DateTime.now().startOf('day'),
           number: await nextReceiptNumber(company.id, trx),
           status: 'draft',
         },
@@ -118,22 +177,36 @@ export default class ReceiptsController {
     const data = await ctx.request.validateUsing(updateReceiptValidator, {
       meta: { companyId: company.id },
     })
-    const { customerId, jobId, contractId, receiptDate, ...rest } = data
-    if (customerId !== undefined || jobId !== undefined || contractId !== undefined) {
-      const { contract, job, customer } = await this.related(ctx, {
-        customerId: customerId === undefined ? receipt.customerId : customerId,
-        jobId: jobId === undefined ? receipt.jobId : jobId,
-        contractId: contractId === undefined ? receipt.contractId : contractId,
-      })
+    const { customerId, jobId, contractId, receiptDate, jobName, ...rest } = data
+    const related = await this.related(ctx, {
+      customerId: customerId === undefined ? receipt.customerId : customerId,
+      jobId: jobId === undefined ? receipt.jobId : jobId,
+      contractId: contractId === undefined ? receipt.contractId : contractId,
+    })
+    const name = rest.clientName === undefined ? null : rest.clientName
+    await db.transaction(async (trx) => {
+      const { customer, job } = name
+        ? await this.byName(
+            company.id,
+            {
+              name,
+              address: rest.clientAddress ?? null,
+              jobName: jobName ?? null,
+              fallbackJob: jobName === null || jobName === '' ? null : related.job,
+            },
+            trx
+          )
+        : related
+      receipt.useTransaction(trx)
       receipt.merge({
         customerId: customer?.id ?? null,
         jobId: job?.id ?? null,
-        contractId: contract?.id ?? null,
+        contractId: related.contract?.id ?? null,
       })
-    }
-    if (receiptDate) receipt.receiptDate = receiptDate
-    receipt.merge(defined(rest))
-    await receipt.save()
+      if (receiptDate) receipt.receiptDate = receiptDate
+      receipt.merge(defined(rest))
+      await receipt.save()
+    })
     return { data: receiptJson(await this.load(ctx)) }
   }
 

@@ -25,6 +25,8 @@ const fields = {
   receiptDate: vine.date({ formats: ['YYYY-MM-DD'] }).optional(),
   clientName: text(200),
   clientAddress: text(300),
+  /** Obra escrita a mano: se busca por nombre en el cliente o se crea */
+  jobName: text(200),
   description: text(2000),
   paymentMethod: vine.enum(PAYMENT_METHODS).nullable().optional(),
   paymentReference: text(100),
