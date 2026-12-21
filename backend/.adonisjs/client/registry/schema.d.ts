@@ -1451,6 +1451,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['destroyPhoto']>>>
     }
   }
+  'contracts.update_photo': {
+    methods: ["PATCH"]
+    pattern: '/contracts/:id/photos/:photoId'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/signed_document').documentPhotoCaptionValidator)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; photoId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/signed_document').documentPhotoCaptionValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['updatePhoto']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['updatePhoto']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['updatePhoto']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'receipts.index': {
     methods: ["GET","HEAD"]
     pattern: '/receipts'
@@ -1579,6 +1592,19 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['destroyPhoto']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['destroyPhoto']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['destroyPhoto']>>>
+    }
+  }
+  'receipts.update_photo': {
+    methods: ["PATCH"]
+    pattern: '/receipts/:id/photos/:photoId'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/signed_document').documentPhotoCaptionValidator)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; photoId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/signed_document').documentPhotoCaptionValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['updatePhoto']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['updatePhoto']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['updatePhoto']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'receipts.pdf': {

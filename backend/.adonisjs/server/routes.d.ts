@@ -115,6 +115,7 @@ export type ScannedRoutes = {
     'contracts.unsign': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'role': ParamValue} }
     'contracts.store_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'contracts.destroy_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'contracts.update_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'receipts.index': { paramsTuple?: []; params?: {} }
     'receipts.store': { paramsTuple?: []; params?: {} }
     'receipts.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -125,6 +126,7 @@ export type ScannedRoutes = {
     'receipts.unsign': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'role': ParamValue} }
     'receipts.store_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'receipts.destroy_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'receipts.update_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'receipts.pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'estimate_template.show': { paramsTuple?: []; params?: {} }
     'estimate_template.upload': { paramsTuple?: []; params?: {} }
@@ -336,7 +338,9 @@ export type ScannedRoutes = {
     'jobs.update_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'estimates.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'contracts.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'contracts.update_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'receipts.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'receipts.update_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'invoices.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'portfolio.update_category': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'portfolio.update_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

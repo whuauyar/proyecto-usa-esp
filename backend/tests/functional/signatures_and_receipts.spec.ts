@@ -327,4 +327,59 @@ test.group('Firmas en pantalla, fotos Antes/Después y recibos', (group) => {
     assert.isNull(cleared.body().data.jobId)
     assert.equal(cleared.body().data.customerId, newCustomer.id)
   })
+
+  test('descripción por foto: al subir, editar (aun firmado) y en el PDF', async ({ client, assert }) => {
+    const { contract } = await seed()
+    const token = await login(client)
+    const tokenB = await login(client, ADMIN_B)
+
+    const up = await client
+      .post(`/contracts/${contract.id}/photos`)
+      .bearerToken(token)
+      .file('photo', await jpeg('#446688'), { filename: 'b.jpg' })
+      .field('stage', 'before')
+      .field('caption', 'Peeling paint on the porch')
+    up.assertStatus(201)
+    assert.equal(up.body().data.caption, 'Peeling paint on the porch')
+    const id = up.body().data.id
+
+    const changed = await client
+      .patch(`/contracts/${contract.id}/photos/${id}`)
+      .bearerToken(token)
+      .json({ caption: 'Porch before scraping' })
+    changed.assertStatus(200)
+    assert.equal(changed.body().data.caption, 'Porch before scraping')
+    ;(
+      await client.patch(`/contracts/${contract.id}/photos/${id}`).bearerToken(tokenB).json({ caption: 'x' })
+    ).assertStatus(404)
+    ;(
+      await client
+        .patch(`/contracts/${contract.id}/photos/${id}`)
+        .bearerToken(token)
+        .json({ caption: 'x'.repeat(501) })
+    ).assertStatus(422)
+
+    const detail = (await client.get(`/contracts/${contract.id}`).bearerToken(token)).body().data
+    assert.equal(detail.photos[0].caption, 'Porch before scraping')
+
+    // Receipt firmado: la descripción de la foto se puede cambiar
+    const r = (await client.post('/receipts').bearerToken(token).json({ amount: 20, clientName: 'Jane Owner' })).body()
+      .data
+    const rp = await client
+      .post(`/receipts/${r.id}/photos`)
+      .bearerToken(token)
+      .file('photo', await jpeg('#884466'), { filename: 'a.jpg' })
+      .field('stage', 'after')
+    assert.isNull(rp.body().data.caption)
+    await client.post(`/receipts/${r.id}/signatures`).bearerToken(token).json({ role: 'client', image: await signature() })
+    await client.put('/account/signature').bearerToken(token).json({ image: await signature() })
+    await client.post(`/receipts/${r.id}/signatures`).bearerToken(token).json({ role: 'contractor' })
+    const rc = await client
+      .patch(`/receipts/${r.id}/photos/${rp.body().data.id}`)
+      .bearerToken(token)
+      .json({ caption: 'Finished wall' })
+    rc.assertStatus(200)
+    const pdf = await client.get(`/receipts/${r.id}/pdf`).bearerToken(token)
+    pdf.assertStatus(200)
+  })
 })

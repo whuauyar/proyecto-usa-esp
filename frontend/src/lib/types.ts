@@ -348,6 +348,8 @@ export type PhotoStage = 'before' | 'after'
 export interface DocumentPhoto {
   id: number
   stage: PhotoStage
+  /** Descripción de la foto (sale debajo en el PDF) */
+  caption: string | null
   position: number
   url: string
   thumbUrl: string

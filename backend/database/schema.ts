@@ -320,8 +320,10 @@ export class DocumentLinkSchema extends BaseModel {
 }
 
 export class DocumentPhotoSchema extends BaseModel {
-  static $columns = ['companyId', 'contractId', 'createdAt', 'hasVariants', 'id', 'path', 'position', 'receiptId', 'stage', 'updatedAt'] as const
+  static $columns = ['caption', 'companyId', 'contractId', 'createdAt', 'hasVariants', 'id', 'path', 'position', 'receiptId', 'stage', 'updatedAt'] as const
   $columns = DocumentPhotoSchema.$columns
+  @column()
+  declare caption: string | null
   @column()
   declare companyId: number
   @column()

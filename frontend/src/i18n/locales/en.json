@@ -1086,7 +1086,10 @@
     "none": "No photos yet",
     "view": "View photo",
     "original": "Open original",
-    "confirmDelete": "Delete this photo? This cannot be undone."
+    "confirmDelete": "Delete this photo? This cannot be undone.",
+    "caption": "Photo description",
+    "captionPh": "What does this photo show?",
+    "captionSaved": "Saved"
   },
   "receipts": {
     "title": "Receipts",

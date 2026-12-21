@@ -37,7 +37,11 @@ import {
   updateReceiptValidator,
   voidReceiptValidator,
 } from '#validators/receipt'
-import { documentPhotoValidator, signDocumentValidator } from '#validators/signed_document'
+import {
+  documentPhotoCaptionValidator,
+  documentPhotoValidator,
+  signDocumentValidator,
+} from '#validators/signed_document'
 import { requestLocale, t } from '#i18n/index'
 
 const defined = <T extends object>(o: T) =>
@@ -287,10 +291,26 @@ export default class ReceiptsController {
   async storePhoto(ctx: HttpContext) {
     const receipt = await findForTenant(Receipt, ctx, ctx.params.id)
     if (receipt.status === 'void') throw new AppError('E_DOCUMENT_VOID', 409)
-    const { photo, stage } = await ctx.request.validateUsing(documentPhotoValidator)
-    const created = await addDocumentPhoto({ type: 'receipt', doc: receipt }, stage, photo)
+    const { photo, stage, caption } = await ctx.request.validateUsing(documentPhotoValidator)
+    const created = await addDocumentPhoto(
+      { type: 'receipt', doc: receipt },
+      stage,
+      photo,
+      caption ?? null
+    )
     ctx.response.status(201)
     return { data: photoJson(created) }
+  }
+
+  /** PATCH /receipts/:id/photos/:photoId { caption } → descripción de la foto (también firmado) */
+  async updatePhoto(ctx: HttpContext) {
+    const receipt = await findForTenant(Receipt, ctx, ctx.params.id)
+    if (receipt.status === 'void') throw new AppError('E_DOCUMENT_VOID', 409)
+    const { caption } = await ctx.request.validateUsing(documentPhotoCaptionValidator)
+    const photo = await findDocumentPhoto({ type: 'receipt', doc: receipt }, ctx.params.photoId)
+    photo.caption = caption || null
+    await photo.save()
+    return { data: photoJson(photo) }
   }
 
   async destroyPhoto(ctx: HttpContext) {

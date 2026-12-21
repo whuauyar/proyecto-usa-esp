@@ -1086,7 +1086,10 @@
     "none": "Sin fotos aún",
     "view": "Ver foto",
     "original": "Abrir original",
-    "confirmDelete": "¿Borrar esta foto? No se puede deshacer."
+    "confirmDelete": "¿Borrar esta foto? No se puede deshacer.",
+    "caption": "Descripción de la foto",
+    "captionPh": "¿Qué muestra esta foto?",
+    "captionSaved": "Guardado"
   },
   "receipts": {
     "title": "Recibos",

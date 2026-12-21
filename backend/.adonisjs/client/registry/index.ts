@@ -674,6 +674,12 @@ const routes = {
     tokens: [[0,"contracts"],[1,"id"],[0,"photos"],[1,"photoId"]],
     types: placeholder as Registry['contracts.destroy_photo']['types'],
   },
+  'contracts.update_photo': {
+    methods: ["PATCH"],
+    pattern: '/contracts/:id/photos/:photoId',
+    tokens: [[0,"contracts"],[1,"id"],[0,"photos"],[1,"photoId"]],
+    types: placeholder as Registry['contracts.update_photo']['types'],
+  },
   'receipts.index': {
     methods: ["GET","HEAD"],
     pattern: '/receipts',
@@ -733,6 +739,12 @@ const routes = {
     pattern: '/receipts/:id/photos/:photoId',
     tokens: [[0,"receipts"],[1,"id"],[0,"photos"],[1,"photoId"]],
     types: placeholder as Registry['receipts.destroy_photo']['types'],
+  },
+  'receipts.update_photo': {
+    methods: ["PATCH"],
+    pattern: '/receipts/:id/photos/:photoId',
+    tokens: [[0,"receipts"],[1,"id"],[0,"photos"],[1,"photoId"]],
+    types: placeholder as Registry['receipts.update_photo']['types'],
   },
   'receipts.pdf': {
     methods: ["GET","HEAD"],

@@ -204,6 +204,7 @@ router
     router.delete('contracts/:id/signatures/:role', [ContractsController, 'unsign'])
     router.post('contracts/:id/photos', [ContractsController, 'storePhoto'])
     router.delete('contracts/:id/photos/:photoId', [ContractsController, 'destroyPhoto'])
+    router.patch('contracts/:id/photos/:photoId', [ContractsController, 'updatePhoto'])
 
     // Recibos de pago con fotos Antes/Después y firmas en pantalla
     router.resource('receipts', ReceiptsController).apiOnly()
@@ -212,6 +213,7 @@ router
     router.delete('receipts/:id/signatures/:role', [ReceiptsController, 'unsign'])
     router.post('receipts/:id/photos', [ReceiptsController, 'storePhoto'])
     router.delete('receipts/:id/photos/:photoId', [ReceiptsController, 'destroyPhoto'])
+    router.patch('receipts/:id/photos/:photoId', [ReceiptsController, 'updatePhoto'])
     router.get('receipts/:id/pdf', [ReceiptsController, 'pdf'])
     router.get('/templates/estimate', [EstimateTemplateController, 'show'])
     router.post('/templates/estimate', [EstimateTemplateController, 'upload'])

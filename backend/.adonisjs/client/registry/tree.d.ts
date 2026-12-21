@@ -168,6 +168,7 @@ export interface ApiDefinition {
     unsign: typeof routes['contracts.unsign']
     storePhoto: typeof routes['contracts.store_photo']
     destroyPhoto: typeof routes['contracts.destroy_photo']
+    updatePhoto: typeof routes['contracts.update_photo']
   }
   receipts: {
     index: typeof routes['receipts.index']
@@ -180,6 +181,7 @@ export interface ApiDefinition {
     unsign: typeof routes['receipts.unsign']
     storePhoto: typeof routes['receipts.store_photo']
     destroyPhoto: typeof routes['receipts.destroy_photo']
+    updatePhoto: typeof routes['receipts.update_photo']
     pdf: typeof routes['receipts.pdf']
   }
   estimateTemplate: {

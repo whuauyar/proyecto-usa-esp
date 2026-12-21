@@ -122,6 +122,7 @@ export function photoJson(p: DocumentPhoto) {
   return {
     id: p.id,
     stage: p.stage,
+    caption: p.caption,
     position: p.position,
     url: p.url('lg'),
     thumbUrl: p.url('sm'),
@@ -135,7 +136,8 @@ const ownerColumn = (type: Owner['type']) => (type === 'contract' ? 'contract_id
 export async function addDocumentPhoto(
   owner: Owner,
   stage: PhotoStage,
-  file: { tmpPath?: string; extname?: string }
+  file: { tmpPath?: string; extname?: string },
+  caption: string | null = null
 ) {
   const { doc, type } = owner
   const { key, hasVariants } = await savePhotoFile(doc.companyId, `${type}s/${doc.id}`, file)
@@ -153,6 +155,7 @@ export async function addDocumentPhoto(
           contractId: type === 'contract' ? doc.id : null,
           receiptId: type === 'receipt' ? doc.id : null,
           stage,
+          caption,
           path: key,
           hasVariants,
           position: Number(last?.max ?? 0) + 1,
@@ -218,7 +221,12 @@ export async function photosPdfSection(
   for (const stage of ['before', 'after'] as const) {
     const list = photos.filter((p) => p.stage === stage)
     if (!list.length) continue
-    const images = (await Promise.all(list.map(photoForPdf))).filter((x): x is string => Boolean(x))
+    // Cada foto con su descripción debajo (si el archivo no está, se omite)
+    const images = (
+      await Promise.all(
+        list.map(async (p) => ({ image: await photoForPdf(p), caption: p.caption }))
+      )
+    ).filter((x): x is { image: string; caption: string | null } => Boolean(x.image))
     const label = {
       text: stage === 'before' ? labels.before : labels.after,
       bold: true,
@@ -227,7 +235,21 @@ export async function photosPdfSection(
     for (let i = 0; i < images.length || i === 0; i += perRow) {
       const row = {
         columns: Array.from({ length: perRow }, (_, j) =>
-          images[i + j] ? { image: images[i + j], fit: [width, (width * 3) / 4] } : { text: '' }
+          images[i + j]
+            ? {
+                stack: [
+                  { image: images[i + j].image, fit: [width, (width * 3) / 4] },
+                  images[i + j].caption
+                    ? {
+                        text: images[i + j].caption,
+                        fontSize: 8,
+                        color: '#444444',
+                        margin: [0, 2, 0, 0],
+                      }
+                    : null,
+                ].filter(Boolean),
+              }
+            : { text: '' }
         ),
         columnGap: 12,
         margin: [0, 0, 0, 8],

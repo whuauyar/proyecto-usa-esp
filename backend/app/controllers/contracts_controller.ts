@@ -39,7 +39,11 @@ import {
   voidContractValidator,
 } from '#validators/contract'
 import { requestLocale, t } from '#i18n/index'
-import { documentPhotoValidator, signDocumentValidator } from '#validators/signed_document'
+import {
+  documentPhotoCaptionValidator,
+  documentPhotoValidator,
+  signDocumentValidator,
+} from '#validators/signed_document'
 import {
   addDocumentPhoto,
   applySignature,
@@ -65,7 +69,9 @@ const VOIDABLE: ContractStatus[] = ['sent', 'signed']
 const ESTIMATE_OK = ['approved', 'invoiced']
 
 const duplicateNumber = () =>
-  new vineErrors.E_VALIDATION_ERROR([{ field: 'number', rule: 'unique', message: 'Duplicate number' }])
+  new vineErrors.E_VALIDATION_ERROR([
+    { field: 'number', rule: 'unique', message: 'Duplicate number' },
+  ])
 
 export default class ContractsController {
   private async load(ctx: HttpContext, id: number | string = ctx.params.id) {
@@ -129,7 +135,11 @@ export default class ContractsController {
 
   async store(ctx: HttpContext) {
     const company = ctx.tenant.company
-    const { payments = [], kind, ...data } = await ctx.request.validateUsing(createContractValidator, {
+    const {
+      payments = [],
+      kind,
+      ...data
+    } = await ctx.request.validateUsing(createContractValidator, {
       meta: { companyId: company.id },
     })
     const { job, customer } = await this.clientData(ctx, data.customerId, data.jobId)
@@ -170,7 +180,11 @@ export default class ContractsController {
       meta: { companyId: company.id },
     })
     if (data.jobId !== undefined || data.customerId !== undefined) {
-      const { job, customer } = await this.clientData(ctx, data.customerId ?? contract.customerId, data.jobId ?? contract.jobId)
+      const { job, customer } = await this.clientData(
+        ctx,
+        data.customerId ?? contract.customerId,
+        data.jobId ?? contract.jobId
+      )
       if (data.jobId !== undefined) contract.jobId = job?.id ?? null
       contract.customerId = customer?.id ?? null
     }
@@ -184,7 +198,11 @@ export default class ContractsController {
     await db.transaction(async (trx) => {
       contract.useTransaction(trx)
       if (payments !== undefined) {
-        await writePayments(contract.id, normalizePayments(payments as PaymentInput[], totalPrice), trx)
+        await writePayments(
+          contract.id,
+          normalizePayments(payments as PaymentInput[], totalPrice),
+          trx
+        )
       } else if (data.totalPrice !== undefined) {
         // Cambió el total sin enviar pagos: los pagos guardados deben seguir cuadrando
         await contract.load('payments')
@@ -234,7 +252,10 @@ export default class ContractsController {
     if (!VOIDABLE.includes(contract.status)) throw new AppError('E_VOID_DRAFT', 409)
     contract.merge({ status: 'void', voidReason: reason, voidedAt: DateTime.now() })
     await contract.save()
-    return { data: contractJson(await this.load(ctx)), message: t(requestLocale(ctx), 'CONTRACT_VOIDED') }
+    return {
+      data: contractJson(await this.load(ctx)),
+      message: t(requestLocale(ctx), 'CONTRACT_VOIDED'),
+    }
   }
 
   /** Nuevo borrador a partir de otro contrato (copia o conversión) */
@@ -295,7 +316,13 @@ export default class ContractsController {
   async copy(ctx: HttpContext) {
     const source = await findForTenant(Contract, ctx, ctx.params.id)
     const { contractDate } = await ctx.request.validateUsing(copyContractValidator)
-    const c = await this.duplicate(ctx, source, source.kind, { copiedFromId: source.id }, contractDate)
+    const c = await this.duplicate(
+      ctx,
+      source,
+      source.kind,
+      { copiedFromId: source.id },
+      contractDate
+    )
     ctx.response.status(201)
     return { data: contractJson(await this.load(ctx, c.id)) }
   }
@@ -305,14 +332,21 @@ export default class ContractsController {
     const source = await findForTenant(Contract, ctx, ctx.params.id)
     const { contractDate } = await ctx.request.validateUsing(convertContractValidator)
     if (source.kind !== 'pre_contract') throw new AppError('E_NOT_PRE_CONTRACT', 409)
-    if (!['sent', 'signed'].includes(source.status)) throw new AppError('E_PRE_CONTRACT_NOT_ISSUED', 409)
+    if (!['sent', 'signed'].includes(source.status))
+      throw new AppError('E_PRE_CONTRACT_NOT_ISSUED', 409)
     const existing = await Contract.query()
       .where('company_id', source.companyId)
       .where('from_contract_id', source.id)
       .whereNot('status', 'void')
       .first()
     if (existing) throw new AppError('E_ALREADY_CONVERTED', 409)
-    const c = await this.duplicate(ctx, source, 'contract', { fromContractId: source.id }, contractDate)
+    const c = await this.duplicate(
+      ctx,
+      source,
+      'contract',
+      { fromContractId: source.id },
+      contractDate
+    )
     ctx.response.status(201)
     return { data: contractJson(await this.load(ctx, c.id)) }
   }
@@ -372,13 +406,18 @@ export default class ContractsController {
   /** POST /contracts/export { ids } → .zip con los PDF */
   async exportMany(ctx: HttpContext) {
     const { ids } = await ctx.request.validateUsing(exportContractsValidator)
-    const contracts = await forTenant(Contract.query(), ctx).whereIn('id', ids).preload('payments').preload('photos').orderBy('contract_date')
+    const contracts = await forTenant(Contract.query(), ctx)
+      .whereIn('id', ids)
+      .preload('payments')
+      .preload('photos')
+      .orderBy('contract_date')
     if (contracts.length !== ids.length) throw new AppError('E_ROW_NOT_FOUND', 404)
     const zip = new JSZip()
     const used = new Set<string>()
     for (const c of contracts) {
       let name = contractFileName(c)
-      for (let i = 2; used.has(name); i++) name = contractFileName(c).replace(/\.pdf$/, ` (${i}).pdf`)
+      for (let i = 2; used.has(name); i++)
+        name = contractFileName(c).replace(/\.pdf$/, ` (${i}).pdf`)
       used.add(name)
       zip.file(name, await renderContractPdf(ctx.tenant.company, c))
     }
@@ -386,7 +425,10 @@ export default class ContractsController {
     const kinds = new Set(contracts.map((c) => c.kind))
     const word = kinds.size === 1 && kinds.has('pre_contract') ? 'PreContratos' : 'Contratos'
     ctx.response.header('Content-Type', 'application/zip')
-    ctx.response.header('Content-Disposition', attachment(`${word}-${DateTime.now().toFormat('MM-dd-yyyy')}.zip`))
+    ctx.response.header(
+      'Content-Disposition',
+      attachment(`${word}-${DateTime.now().toFormat('MM-dd-yyyy')}.zip`)
+    )
     ctx.response.header('Cache-Control', 'no-store')
     return ctx.response.send(bytes)
   }
@@ -426,16 +468,34 @@ export default class ContractsController {
   async storePhoto(ctx: HttpContext) {
     const contract = await findForTenant(Contract, ctx, ctx.params.id)
     if (contract.status === 'void') throw new AppError('E_DOCUMENT_VOID', 409)
-    const { photo, stage } = await ctx.request.validateUsing(documentPhotoValidator)
-    const created = await addDocumentPhoto({ type: 'contract', doc: contract }, stage, photo)
+    const { photo, stage, caption } = await ctx.request.validateUsing(documentPhotoValidator)
+    const created = await addDocumentPhoto(
+      { type: 'contract', doc: contract },
+      stage,
+      photo,
+      caption ?? null
+    )
     ctx.response.status(201)
     return { data: photoJson(created) }
+  }
+
+  /** PATCH /contracts/:id/photos/:photoId { caption } → descripción de la foto (también firmado) */
+  async updatePhoto(ctx: HttpContext) {
+    const contract = await findForTenant(Contract, ctx, ctx.params.id)
+    if (contract.status === 'void') throw new AppError('E_DOCUMENT_VOID', 409)
+    const { caption } = await ctx.request.validateUsing(documentPhotoCaptionValidator)
+    const photo = await findDocumentPhoto({ type: 'contract', doc: contract }, ctx.params.photoId)
+    photo.caption = caption || null
+    await photo.save()
+    return { data: photoJson(photo) }
   }
 
   async destroyPhoto(ctx: HttpContext) {
     const contract = await findForTenant(Contract, ctx, ctx.params.id)
     if (contract.status === 'void') throw new AppError('E_DOCUMENT_VOID', 409)
-    await removeDocumentPhoto(await findDocumentPhoto({ type: 'contract', doc: contract }, ctx.params.photoId))
+    await removeDocumentPhoto(
+      await findDocumentPhoto({ type: 'contract', doc: contract }, ctx.params.photoId)
+    )
     return { message: t(requestLocale(ctx), 'DELETED') }
   }
 
@@ -445,4 +505,3 @@ export default class ContractsController {
     return { data: allDefaultClauses() }
   }
 }
-

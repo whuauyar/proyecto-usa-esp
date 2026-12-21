@@ -16,4 +16,9 @@ export const saveSignatureValidator = vine.create({ image: signatureImage() })
 export const documentPhotoValidator = vine.create({
   photo: vine.file({ size: '20mb', extnames: PHOTO_EXTNAMES }),
   stage: vine.enum(PHOTO_STAGES),
+  caption: vine.string().trim().maxLength(500).nullable().optional(),
+})
+
+export const documentPhotoCaptionValidator = vine.create({
+  caption: vine.string().trim().maxLength(500).nullable(),
 })
