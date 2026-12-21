@@ -281,7 +281,7 @@ test.group('Enviar contratos y recibos por correo o WhatsApp', (group) => {
       .json({ ids: [receipt.id, c.id] })
     zip.assertStatus(200)
     assert.equal(zip.header('content-type'), 'application/zip')
-    assert.match(zip.header('content-disposition'), /Recibos-.*\.zip/)
+    assert.match(zip.header('content-disposition') ?? '', /Recibos-.*\.zip/)
     ;(
       await client
         .post('/receipts/export')
