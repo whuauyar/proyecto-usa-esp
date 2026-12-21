@@ -7,6 +7,7 @@ import type { Contract, Customer, Job, PaymentMethod, Receipt } from '../../lib/
 import { formatDate, today } from '../../lib/format'
 import { useAuth } from '../../auth/AuthContext'
 import Field from '../../components/Field'
+import TranslateButton from '../../components/TranslateButton'
 import Modal from '../../components/Modal'
 import StatusBadge from '../../components/StatusBadge'
 import DocumentPhotos from '../../components/photos/DocumentPhotos'
@@ -253,6 +254,7 @@ export default function ReceiptEditorPage() {
         </Field>
         <Field label={t('receipts.fields.description')} error={fieldErrors.description} className="sm:col-span-2">
           <input className="input" maxLength={2000} placeholder={t('receipts.descriptionPh')} value={form.description} disabled={locked} onChange={(e) => set('description', e.target.value)} />
+          <TranslateButton className="mt-1" value={form.description} disabled={locked} onChange={(text) => set('description', text.slice(0, 2000))} />
         </Field>
         <Field label={t('receipts.fields.paymentMethod')} error={fieldErrors.paymentMethod}>
           <select className="input" value={form.paymentMethod} disabled={locked} onChange={(e) => set('paymentMethod', e.target.value as PaymentMethod | '')}>
@@ -310,6 +312,7 @@ export default function ReceiptEditorPage() {
           </Field>
           <Field label={t('estimates.fields.notes')} error={fieldErrors.notes} className="sm:col-span-2 lg:col-span-4">
             <textarea className="input" rows={2} maxLength={2000} value={form.notes} disabled={locked} onChange={(e) => set('notes', e.target.value)} />
+            <TranslateButton className="mt-1" value={form.notes} disabled={locked} onChange={(text) => set('notes', text.slice(0, 2000))} />
           </Field>
         </div>
       </details>
