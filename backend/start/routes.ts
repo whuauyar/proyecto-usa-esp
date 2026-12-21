@@ -25,6 +25,8 @@ const EstimatesController = () => import('#controllers/estimates_controller')
 const EstimateTemplateController = () => import('#controllers/estimate_template_controller')
 const InvoicesController = () => import('#controllers/invoices_controller')
 const ContractsController = () => import('#controllers/contracts_controller')
+const ReceiptsController = () => import('#controllers/receipts_controller')
+const DocumentPhotosController = () => import('#controllers/document_photos_controller')
 const SummaryController = () => import('#controllers/summary_controller')
 const PublicController = () => import('#controllers/public_controller')
 const DocumentSendsController = () => import('#controllers/document_sends_controller')
@@ -45,6 +47,12 @@ router
   .get('/job-photos/:id/file', [JobsController, 'photoFile'])
   .where('id', router.matchers.number())
   .as('job_photos.file')
+
+// Foto Antes/Después de un contrato o recibo: URL firmada (caduca), sin token
+router
+  .get('/document-photos/:id/:size', [DocumentPhotosController, 'file'])
+  .where('id', router.matchers.number())
+  .as('document_photos.file')
 
 // Página pública de cada empresa (sin login)
 router
@@ -84,6 +92,9 @@ router
     router.patch('profile', [AccountController, 'updateProfile'])
     router.patch('email', [AccountController, 'changeEmail'])
     router.patch('password', [AccountController, 'changePassword'])
+    router.get('signature', [AccountController, 'showSignature'])
+    router.put('signature', [AccountController, 'saveSignature'])
+    router.delete('signature', [AccountController, 'deleteSignature'])
   })
   .prefix('/account')
   .use(middleware.auth())
@@ -189,6 +200,19 @@ router
     router.post('contracts/:id/copy', [ContractsController, 'copy'])
     router.post('contracts/:id/convert', [ContractsController, 'convert'])
     router.get('contracts/:id/pdf', [ContractsController, 'pdf'])
+    router.post('contracts/:id/signatures', [ContractsController, 'sign'])
+    router.delete('contracts/:id/signatures/:role', [ContractsController, 'unsign'])
+    router.post('contracts/:id/photos', [ContractsController, 'storePhoto'])
+    router.delete('contracts/:id/photos/:photoId', [ContractsController, 'destroyPhoto'])
+
+    // Recibos de pago con fotos Antes/Después y firmas en pantalla
+    router.resource('receipts', ReceiptsController).apiOnly()
+    router.post('receipts/:id/void', [ReceiptsController, 'void'])
+    router.post('receipts/:id/signatures', [ReceiptsController, 'sign'])
+    router.delete('receipts/:id/signatures/:role', [ReceiptsController, 'unsign'])
+    router.post('receipts/:id/photos', [ReceiptsController, 'storePhoto'])
+    router.delete('receipts/:id/photos/:photoId', [ReceiptsController, 'destroyPhoto'])
+    router.get('receipts/:id/pdf', [ReceiptsController, 'pdf'])
     router.get('/templates/estimate', [EstimateTemplateController, 'show'])
     router.post('/templates/estimate', [EstimateTemplateController, 'upload'])
     router.delete('/templates/estimate', [EstimateTemplateController, 'destroy'])

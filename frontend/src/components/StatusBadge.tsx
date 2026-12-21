@@ -19,7 +19,7 @@ export default function StatusBadge({
   kind,
   status,
 }: {
-  kind: 'estimate' | 'invoice' | 'job' | 'contract'
+  kind: 'estimate' | 'invoice' | 'job' | 'contract' | 'receipt'
   status: string
 }) {
   const { t } = useTranslation()

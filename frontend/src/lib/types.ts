@@ -12,6 +12,8 @@ export interface User {
   /** Entró con una contraseña temporal: debe elegir la definitiva antes de seguir */
   mustChangePassword?: boolean
   initials: string
+  /** Tiene firma guardada en "Mi cuenta" (para firmar contratos y recibos) */
+  hasSignature?: boolean
 }
 
 export interface Company {
@@ -327,4 +329,54 @@ export interface Contract {
   estimate?: { id: number; number: number | null; tempNumber: number | null } | null
   fromContract?: { id: number; label: string } | null
   payments?: ContractPayment[]
+  signatures?: DocumentSignatures
+  photos?: DocumentPhoto[]
+}
+
+export type SignerRole = 'client' | 'contractor'
+export interface DocumentSignature {
+  name: string | null
+  signedAt: string | null
+  /** PNG en data URL; solo viene en el detalle */
+  image?: string
+}
+export interface DocumentSignatures {
+  client: DocumentSignature | null
+  contractor: DocumentSignature | null
+}
+export type PhotoStage = 'before' | 'after'
+export interface DocumentPhoto {
+  id: number
+  stage: PhotoStage
+  position: number
+  url: string
+  thumbUrl: string
+  originalUrl: string
+}
+
+export type ReceiptStatus = 'draft' | 'signed' | 'void'
+export type PaymentMethod = 'cash' | 'check' | 'card' | 'transfer' | 'zelle' | 'other'
+export interface Receipt {
+  id: number
+  label: string
+  number: number
+  status: ReceiptStatus
+  locale: 'es' | 'en'
+  customerId: number | null
+  jobId: number | null
+  contractId: number | null
+  receiptDate: string
+  clientName: string | null
+  clientAddress: string | null
+  description: string | null
+  amount: number
+  paymentMethod: PaymentMethod | null
+  paymentReference: string | null
+  notes: string | null
+  voidReason: string | null
+  voidedAt: string | null
+  customer?: { id: number; name: string } | null
+  job?: { id: number; name: string; address: string | null } | null
+  signatures: DocumentSignatures
+  photos?: DocumentPhoto[]
 }

@@ -26,6 +26,11 @@ export default class User extends compose(
   @belongsTo(() => Company)
   declare company: BelongsTo<typeof Company>
 
+  /** ¿Tiene firma guardada en "Mi cuenta"? */
+  get hasSignature() {
+    return Boolean(this.signature)
+  }
+
   get isSuperadmin() {
     return this.role === 'superadmin'
   }

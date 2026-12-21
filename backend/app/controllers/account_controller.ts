@@ -7,6 +7,8 @@ import {
   changePasswordValidator,
   updateProfileValidator,
 } from '#validators/account'
+import { saveSignatureValidator } from '#validators/signed_document'
+import { normalizeSignature } from '#services/signed_documents'
 import { assertPasswordAllowed, fieldError, revokeTokens } from '#services/account_service'
 import { requestLocale, t } from '#i18n/index'
 
@@ -61,5 +63,26 @@ export default class AccountController {
     await user.save()
     await revokeTokens(user, user.currentAccessToken?.identifier)
     return { message: t(requestLocale(ctx), 'PASSWORD_CHANGED') }
+  }
+
+  /** GET /account/signature → firma guardada del usuario (para firmar contratos y recibos) */
+  async showSignature({ auth }: HttpContext) {
+    return { data: { image: auth.getUserOrFail().signature ?? null } }
+  }
+
+  /** PUT /account/signature { image } (PNG en data URL dibujado en pantalla) */
+  async saveSignature({ auth, request }: HttpContext) {
+    const user = auth.getUserOrFail()
+    const { image } = await request.validateUsing(saveSignatureValidator)
+    user.signature = await normalizeSignature(image)
+    await user.save()
+    return { data: { image: user.signature } }
+  }
+
+  async deleteSignature({ auth }: HttpContext) {
+    const user = auth.getUserOrFail()
+    user.signature = null
+    await user.save()
+    return { data: { image: null } }
   }
 }

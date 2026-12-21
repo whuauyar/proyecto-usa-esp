@@ -34,6 +34,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/jobs_controller').default['photoFile']>>>
     }
   }
+  'document_photos.file': {
+    methods: ["GET","HEAD"]
+    pattern: '/document-photos/:id/:size'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; size: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/document_photos_controller').default['file']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/document_photos_controller').default['file']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/document_photos_controller').default['file']>>>
+    }
+  }
   'public.public.company': {
     methods: ["GET","HEAD"]
     pattern: '/public/companies/:slug'
@@ -227,6 +240,45 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/account_controller').default['changePassword']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/account_controller').default['changePassword']>>> | { status: 422; response: { errors: SimpleError[] } }
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/account_controller').default['changePassword']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'account.show_signature': {
+    methods: ["GET","HEAD"]
+    pattern: '/account/signature'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/account_controller').default['showSignature']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/account_controller').default['showSignature']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/account_controller').default['showSignature']>>>
+    }
+  }
+  'account.save_signature': {
+    methods: ["PUT"]
+    pattern: '/account/signature'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/signed_document').saveSignatureValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/signed_document').saveSignatureValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/account_controller').default['saveSignature']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/account_controller').default['saveSignature']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/account_controller').default['saveSignature']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'account.delete_signature': {
+    methods: ["DELETE"]
+    pattern: '/account/signature'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/account_controller').default['deleteSignature']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/account_controller').default['deleteSignature']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/account_controller').default['deleteSignature']>>>
     }
   }
   'admin.companies.index': {
@@ -1347,6 +1399,201 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['pdf']>>>
     }
   }
+  'contracts.sign': {
+    methods: ["POST"]
+    pattern: '/contracts/:id/signatures'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/signed_document').signDocumentValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/signed_document').signDocumentValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['sign']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['sign']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['sign']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'contracts.unsign': {
+    methods: ["DELETE"]
+    pattern: '/contracts/:id/signatures/:role'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; role: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['unsign']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['unsign']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['unsign']>>>
+    }
+  }
+  'contracts.store_photo': {
+    methods: ["POST"]
+    pattern: '/contracts/:id/photos'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/signed_document').documentPhotoValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/signed_document').documentPhotoValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['storePhoto']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['storePhoto']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['storePhoto']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'contracts.destroy_photo': {
+    methods: ["DELETE"]
+    pattern: '/contracts/:id/photos/:photoId'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; photoId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['destroyPhoto']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['destroyPhoto']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['destroyPhoto']>>>
+    }
+  }
+  'receipts.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/receipts'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['index']>>>
+    }
+  }
+  'receipts.store': {
+    methods: ["POST"]
+    pattern: '/receipts'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/receipt').createReceiptValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/receipt').createReceiptValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'receipts.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/receipts/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['show']>>>
+    }
+  }
+  'receipts.update': {
+    methods: ["PUT","PATCH"]
+    pattern: '/receipts/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/receipt').updateReceiptValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/receipt').updateReceiptValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'receipts.destroy': {
+    methods: ["DELETE"]
+    pattern: '/receipts/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['destroy']>>>
+    }
+  }
+  'receipts.void': {
+    methods: ["POST"]
+    pattern: '/receipts/:id/void'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/receipt').voidReceiptValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/receipt').voidReceiptValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['void']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['void']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['void']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'receipts.sign': {
+    methods: ["POST"]
+    pattern: '/receipts/:id/signatures'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/signed_document').signDocumentValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/signed_document').signDocumentValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['sign']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['sign']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['sign']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'receipts.unsign': {
+    methods: ["DELETE"]
+    pattern: '/receipts/:id/signatures/:role'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; role: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['unsign']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['unsign']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['unsign']>>>
+    }
+  }
+  'receipts.store_photo': {
+    methods: ["POST"]
+    pattern: '/receipts/:id/photos'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/signed_document').documentPhotoValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/signed_document').documentPhotoValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['storePhoto']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['storePhoto']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['storePhoto']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'receipts.destroy_photo': {
+    methods: ["DELETE"]
+    pattern: '/receipts/:id/photos/:photoId'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; photoId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['destroyPhoto']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['destroyPhoto']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['destroyPhoto']>>>
+    }
+  }
+  'receipts.pdf': {
+    methods: ["GET","HEAD"]
+    pattern: '/receipts/:id/pdf'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['pdf']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['pdf']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['pdf']>>>
+    }
+  }
   'estimate_template.show': {
     methods: ["GET","HEAD"]
     pattern: '/templates/estimate'
@@ -1592,6 +1839,32 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['bulk']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['bulk']>>> | { status: 422; response: { errors: SimpleError[] } }
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['bulk']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'portfolio.store_photo': {
+    methods: ["POST"]
+    pattern: '/portfolio/photos'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/portfolio').portfolioPhotoValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/portfolio').portfolioPhotoValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['storePhoto']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['storePhoto']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['storePhoto']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'portfolio.update_photo': {
+    methods: ["PATCH"]
+    pattern: '/portfolio/photos/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/portfolio').updatePortfolioPhotoValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/portfolio').updatePortfolioPhotoValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['updatePhoto']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['updatePhoto']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/portfolio_controller').default['updatePhoto']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'ratings.index': {

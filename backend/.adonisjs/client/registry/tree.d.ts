@@ -8,6 +8,9 @@ export interface ApiDefinition {
   jobPhotos: {
     file: typeof routes['job_photos.file']
   }
+  documentPhotos: {
+    file: typeof routes['document_photos.file']
+  }
   public: {
     public: {
       company: typeof routes['public.public.company']
@@ -34,6 +37,9 @@ export interface ApiDefinition {
     updateProfile: typeof routes['account.update_profile']
     changeEmail: typeof routes['account.change_email']
     changePassword: typeof routes['account.change_password']
+    showSignature: typeof routes['account.show_signature']
+    saveSignature: typeof routes['account.save_signature']
+    deleteSignature: typeof routes['account.delete_signature']
   }
   admin: {
     companies: {
@@ -158,6 +164,23 @@ export interface ApiDefinition {
     copy: typeof routes['contracts.copy']
     convert: typeof routes['contracts.convert']
     pdf: typeof routes['contracts.pdf']
+    sign: typeof routes['contracts.sign']
+    unsign: typeof routes['contracts.unsign']
+    storePhoto: typeof routes['contracts.store_photo']
+    destroyPhoto: typeof routes['contracts.destroy_photo']
+  }
+  receipts: {
+    index: typeof routes['receipts.index']
+    store: typeof routes['receipts.store']
+    show: typeof routes['receipts.show']
+    update: typeof routes['receipts.update']
+    destroy: typeof routes['receipts.destroy']
+    void: typeof routes['receipts.void']
+    sign: typeof routes['receipts.sign']
+    unsign: typeof routes['receipts.unsign']
+    storePhoto: typeof routes['receipts.store_photo']
+    destroyPhoto: typeof routes['receipts.destroy_photo']
+    pdf: typeof routes['receipts.pdf']
   }
   estimateTemplate: {
     show: typeof routes['estimate_template.show']
@@ -185,6 +208,8 @@ export interface ApiDefinition {
     destroyCategory: typeof routes['portfolio.destroy_category']
     photos: typeof routes['portfolio.photos']
     bulk: typeof routes['portfolio.bulk']
+    storePhoto: typeof routes['portfolio.store_photo']
+    updatePhoto: typeof routes['portfolio.update_photo']
   }
   ratings: {
     index: typeof routes['ratings.index']

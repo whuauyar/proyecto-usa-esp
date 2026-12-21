@@ -4,6 +4,7 @@ import type Company from '#models/company'
 import type Contract from '#models/contract'
 import { logoNode } from '#services/pdf_service'
 import { clausesFor, contractLabel } from '#services/contract_service'
+import { photosPdfSection, signatureOf, signaturePdfBlock } from '#services/signed_documents'
 
 /**
  * PDF del pre-contrato / contrato con el layout del modelo "Construction Contract":
@@ -45,6 +46,9 @@ const L = {
     clientSig: 'Client Signature:',
     contractorSig: 'Contractor Signature:',
     date: 'Date:',
+    photos: 'Photos',
+    before: 'Before',
+    after: 'After',
     page: (x: number, y: number) => `Page ${x} of ${y}`,
   },
   es: {
@@ -80,6 +84,9 @@ const L = {
     clientSig: 'Firma del cliente:',
     contractorSig: 'Firma del contratista:',
     date: 'Fecha:',
+    photos: 'Fotos',
+    before: 'Antes',
+    after: 'Después',
     page: (x: number, y: number) => `Página ${x} de ${y}`,
   },
 } as const
@@ -145,13 +152,13 @@ export async function renderContractPdf(company: Company, contract: Contract): P
       ? [termination[0], fill(days === null ? null : String(days), 10), termination.slice(1).join(String(days ?? ''))]
       : [clauses.termination]
 
-  const signature = (who: string, date: string | null) => ({
-    columns: [
-      { width: '*', text: [who, ' ', fill(null, 55)] },
-      { width: 'auto', text: [t.date, ' ', date ? fill(date) : '__/__/____'] },
-    ],
-    columnGap: 12,
-    margin: [0, 14, 0, 0],
+  // Firma dibujada en pantalla si la hay; si no, la línea para firmar a mano
+  const signature = (who: string, role: 'client' | 'contractor') =>
+    signaturePdfBlock(who, t.date, signatureOf(contract, role), (d) => dateText(d, loc))
+  const photos = await photosPdfSection(contract.$preloaded.photos ? contract.photos : [], {
+    title: `${t.photos} · ${label}`,
+    before: t.before,
+    after: t.after,
   })
 
   const companyLines = [
@@ -214,11 +221,12 @@ export async function renderContractPdf(company: Company, contract: Contract): P
         stack: [
           { text: t.s6, bold: true, margin: [0, 14, 0, 4] },
           clauses.signature_note ? { text: clauses.signature_note, fontSize: 9, color: '#444444' } : null,
-          signature(t.clientSig, null),
-          signature(t.contractorSig, null),
+          signature(t.clientSig, 'client'),
+          signature(t.contractorSig, 'contractor'),
         ].filter(Boolean),
         unbreakable: true,
       },
+      ...photos,
     ].filter(Boolean),
   }
   return Buffer.from(await pdfmake.createPdf(definition).getBuffer())

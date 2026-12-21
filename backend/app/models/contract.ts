@@ -5,6 +5,7 @@ import Customer from '#models/customer'
 import Job from '#models/job'
 import Estimate from '#models/estimate'
 import ContractPayment from '#models/contract_payment'
+import DocumentPhoto from '#models/document_photo'
 import type { ClauseKey } from '#services/contract_clauses'
 
 export const CONTRACT_KINDS = ['pre_contract', 'contract'] as const
@@ -36,4 +37,7 @@ export default class Contract extends ContractSchema {
 
   @hasMany(() => ContractPayment, { onQuery: (q) => q.orderBy('position').orderBy('id') })
   declare payments: HasMany<typeof ContractPayment>
+
+  @hasMany(() => DocumentPhoto, { onQuery: (q) => q.orderBy('stage').orderBy('position').orderBy('id') })
+  declare photos: HasMany<typeof DocumentPhoto>
 }

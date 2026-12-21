@@ -13,6 +13,7 @@ export default class UserTransformer extends BaseTransformer<User> {
       'isActive',
       'mustChangePassword',
       'initials',
+      'hasSignature',
       'createdAt',
       'updatedAt',
     ])

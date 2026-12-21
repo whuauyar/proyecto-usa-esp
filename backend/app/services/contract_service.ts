@@ -10,6 +10,7 @@ import type Company from '#models/company'
 import type Customer from '#models/customer'
 import type Estimate from '#models/estimate'
 import { resolveClauses } from '#services/contract_clauses'
+import { photoJson, signaturesJson } from '#services/signed_documents'
 
 const PREFIX: Record<ContractKind, string> = { pre_contract: 'PC', contract: 'C' }
 const FILE_WORD: Record<ContractKind, string> = { pre_contract: 'PreContrato', contract: 'Contrato' }
@@ -198,6 +199,9 @@ export function contractJson(c: Contract) {
           dueCondition: p.dueCondition,
         }))
       : undefined,
+    // Con las fotos cargadas (detalle) van también las imágenes de las firmas
+    signatures: signaturesJson(c, c.$preloaded.photos !== undefined),
+    photos: c.$preloaded.photos ? c.photos.map(photoJson) : undefined,
     createdAt: c.createdAt,
     updatedAt: c.updatedAt,
   }

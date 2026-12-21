@@ -11,6 +11,8 @@ import Field from '../../components/Field'
 import StatusBadge from '../../components/StatusBadge'
 import ActionsMenu from '../../components/estimates/ActionsMenu'
 import { useContractActions } from '../../components/contracts/useContractActions'
+import DocumentPhotos from '../../components/photos/DocumentPhotos'
+import DocumentSignatures from '../../components/signatures/DocumentSignatures'
 import { canConvert, canDeleteContract, canEditContract, canVoidContract, CONTRACT_TRANSITIONS } from '../../components/contracts/contractRules'
 
 interface Form {
@@ -524,6 +526,36 @@ export default function ContractEditorPage() {
           <TranslateButton className="mt-1" value={form.notes} disabled={locked} onChange={(text) => set('notes', text)} />
         </Field>
       </section>
+
+      {/* Fotos Antes/Después y firmas en pantalla (en el teléfono, con la cámara y el dedo) */}
+      {contract ? (
+        <>
+          <DocumentPhotos
+            basePath={`/contracts/${contract.id}`}
+            photos={contract.photos ?? []}
+            editable={contract.status !== 'void'}
+            onChanged={async () => {
+              const fresh = await api<Contract>(`/contracts/${contract.id}`)
+              setContract((c) => (c ? { ...c, photos: fresh.photos } : c))
+            }}
+          />
+          {contract.status !== 'void' && (
+            <DocumentSignatures<Contract>
+              basePath={`/contracts/${contract.id}`}
+              signatures={contract.signatures}
+              editable={!locked}
+              clientName={form.clientName || contract.clientName}
+              onChanged={apply}
+              beforeSign={async () => {
+                // Lo que se firma es lo que se ve: guarda antes los cambios pendientes
+                if (!(await handleSave())) throw new Error(t('signatures.saveFirst'))
+              }}
+            />
+          )}
+        </>
+      ) : (
+        <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">{t('signatures.afterSaving')}</p>
+      )}
 
       {(error ?? actionError) && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error ?? actionError}</p>}
 

@@ -258,7 +258,8 @@
     "contracts": "Contratos",
     "companies": "Empresas",
     "superadmins": "Superadmins",
-    "email": "Correo"
+    "email": "Correo",
+    "receipts": "Recibos"
   },
   "status": {
     "estimate": {
@@ -283,6 +284,11 @@
     "contract": {
       "draft": "Borrador",
       "sent": "Enviado",
+      "signed": "Firmado",
+      "void": "Anulado"
+    },
+    "receipt": {
+      "draft": "Falta firmar",
       "signed": "Firmado",
       "void": "Anulado"
     }
@@ -1041,5 +1047,79 @@
       "en": "inglés",
       "es": "español"
     }
+  },
+  "signatures": {
+    "title": "Firmas",
+    "help": "El cliente/propietario firma con el dedo en la pantalla del teléfono. El contratista usa la firma guardada en Mi cuenta. Con las dos firmas el documento queda firmado y bloqueado.",
+    "roles": {
+      "client": "Cliente / Propietario",
+      "contractor": "Contratista"
+    },
+    "signNow": "El cliente firma en pantalla",
+    "useSaved": "Firmar con mi firma guardada",
+    "noSaved": "Aún no tienes firma guardada. Dibújala una vez en",
+    "notSigned": "Sin firmar",
+    "remove": "Quitar firma",
+    "confirmRemove": "¿Quitar esta firma?",
+    "clientHelp": "Pásale el teléfono al cliente: que firme dentro del recuadro con el dedo.",
+    "padLabel": "Recuadro de firma",
+    "signHere": "Firme aquí",
+    "clear": "Borrar",
+    "signerName": "Nombre de quien firma",
+    "accept": "Aceptar firma",
+    "saveFirst": "Corrige los errores del formulario antes de firmar",
+    "afterSaving": "Guarda el documento primero para agregar fotos Antes/Después y las firmas.",
+    "mine": "Mi firma (contratista)",
+    "mineHelp": "Dibújala una vez. Se usa al firmar contratos y recibos por la empresa.",
+    "noneSaved": "Sin firma guardada",
+    "draw": "Dibujar mi firma",
+    "redraw": "Dibujar de nuevo",
+    "savedMine": "Firma guardada",
+    "confirmRemoveMine": "¿Borrar tu firma guardada? Los documentos ya firmados la conservan."
+  },
+  "docPhotos": {
+    "title": "Fotos",
+    "stages": {
+      "before": "Antes",
+      "after": "Después"
+    },
+    "none": "Sin fotos aún",
+    "view": "Ver foto",
+    "original": "Abrir original",
+    "confirmDelete": "¿Borrar esta foto? No se puede deshacer."
+  },
+  "receipts": {
+    "title": "Recibos",
+    "subtitle": "Recibos de pago con fotos Antes/Después y firmas en pantalla",
+    "new": "Nuevo recibo",
+    "one": "Recibo",
+    "back": "Recibos",
+    "empty": "Aún no hay recibos",
+    "create": "Crear recibo",
+    "signedInfo": "Firmado por las dos partes: ya no se puede editar. Aún puedes agregar fotos.",
+    "fields": {
+      "number": "N.º",
+      "date": "Fecha",
+      "clientName": "Recibimos de",
+      "clientAddress": "Dirección",
+      "description": "Concepto",
+      "amount": "Monto",
+      "paymentMethod": "Forma de pago",
+      "paymentReference": "Referencia",
+      "contract": "Contrato"
+    },
+    "descriptionPh": "p. ej. Depósito pintura exterior",
+    "referenceHelp": "N.º de cheque, confirmación Zelle…",
+    "methods": {
+      "cash": "Efectivo",
+      "check": "Cheque",
+      "card": "Tarjeta",
+      "transfer": "Transferencia",
+      "zelle": "Zelle",
+      "other": "Otro"
+    },
+    "more": "Contrato, cliente, obra y notas (opcional)",
+    "confirmDelete": "¿Eliminar el recibo {{label}} y sus fotos?",
+    "voidTitle": "Anular recibo {{label}}"
   }
 }

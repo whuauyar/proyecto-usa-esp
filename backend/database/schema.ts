@@ -189,7 +189,7 @@ export class ContractPaymentSchema extends BaseModel {
 }
 
 export class ContractSchema extends BaseModel {
-  static $columns = ['clauses', 'clientAddress', 'clientName', 'clientPhone', 'companyId', 'contractDate', 'contractorAddress', 'contractorName', 'contractorPhone', 'contractorRegistration', 'copiedFromId', 'createdAt', 'customerId', 'endDate', 'estimateId', 'fromContractId', 'id', 'jobId', 'kind', 'locale', 'notes', 'number', 'scopeDescription', 'signedAt', 'startDate', 'status', 'tempNumber', 'terminationNoticeDays', 'totalPrice', 'updatedAt', 'voidReason', 'voidedAt'] as const
+  static $columns = ['clauses', 'clientAddress', 'clientName', 'clientPhone', 'clientSignature', 'clientSignedAt', 'clientSignerName', 'companyId', 'contractDate', 'contractorAddress', 'contractorName', 'contractorPhone', 'contractorRegistration', 'contractorSignature', 'contractorSignedAt', 'contractorSignerName', 'copiedFromId', 'createdAt', 'customerId', 'endDate', 'estimateId', 'fromContractId', 'id', 'jobId', 'kind', 'locale', 'notes', 'number', 'scopeDescription', 'signedAt', 'startDate', 'status', 'tempNumber', 'terminationNoticeDays', 'totalPrice', 'updatedAt', 'voidReason', 'voidedAt'] as const
   $columns = ContractSchema.$columns
   @column()
   declare clauses: any | null
@@ -199,6 +199,12 @@ export class ContractSchema extends BaseModel {
   declare clientName: string | null
   @column()
   declare clientPhone: string | null
+  @column()
+  declare clientSignature: string | null
+  @column.dateTime()
+  declare clientSignedAt: DateTime | null
+  @column()
+  declare clientSignerName: string | null
   @column()
   declare companyId: number
   @column.date()
@@ -211,6 +217,12 @@ export class ContractSchema extends BaseModel {
   declare contractorPhone: string | null
   @column()
   declare contractorRegistration: string | null
+  @column()
+  declare contractorSignature: string | null
+  @column.dateTime()
+  declare contractorSignedAt: DateTime | null
+  @column()
+  declare contractorSignerName: string | null
   @column()
   declare copiedFromId: number | null
   @column.dateTime({ autoCreate: true })
@@ -305,6 +317,31 @@ export class DocumentLinkSchema extends BaseModel {
   declare revokedAt: DateTime | null
   @column()
   declare tokenHash: string
+}
+
+export class DocumentPhotoSchema extends BaseModel {
+  static $columns = ['companyId', 'contractId', 'createdAt', 'hasVariants', 'id', 'path', 'position', 'receiptId', 'stage', 'updatedAt'] as const
+  $columns = DocumentPhotoSchema.$columns
+  @column()
+  declare companyId: number
+  @column()
+  declare contractId: number | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime | null
+  @column()
+  declare hasVariants: boolean
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare path: string
+  @column()
+  declare position: number
+  @column()
+  declare receiptId: number | null
+  @column()
+  declare stage: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
 }
 
 export class DocumentSendSchema extends BaseModel {
@@ -616,8 +653,65 @@ export class RatingSchema extends BaseModel {
   declare userAgentHash: string | null
 }
 
+export class ReceiptSchema extends BaseModel {
+  static $columns = ['amount', 'clientAddress', 'clientName', 'clientSignature', 'clientSignedAt', 'clientSignerName', 'companyId', 'contractId', 'contractorSignature', 'contractorSignedAt', 'contractorSignerName', 'createdAt', 'customerId', 'description', 'id', 'jobId', 'locale', 'notes', 'number', 'paymentMethod', 'paymentReference', 'receiptDate', 'status', 'updatedAt', 'voidReason', 'voidedAt'] as const
+  $columns = ReceiptSchema.$columns
+  @column()
+  declare amount: number
+  @column()
+  declare clientAddress: string | null
+  @column()
+  declare clientName: string | null
+  @column()
+  declare clientSignature: string | null
+  @column.dateTime()
+  declare clientSignedAt: DateTime | null
+  @column()
+  declare clientSignerName: string | null
+  @column()
+  declare companyId: number
+  @column()
+  declare contractId: number | null
+  @column()
+  declare contractorSignature: string | null
+  @column.dateTime()
+  declare contractorSignedAt: DateTime | null
+  @column()
+  declare contractorSignerName: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime | null
+  @column()
+  declare customerId: number | null
+  @column()
+  declare description: string | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare jobId: number | null
+  @column()
+  declare locale: string
+  @column()
+  declare notes: string | null
+  @column()
+  declare number: number
+  @column()
+  declare paymentMethod: string | null
+  @column()
+  declare paymentReference: string | null
+  @column.date()
+  declare receiptDate: DateTime
+  @column()
+  declare status: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare voidReason: string | null
+  @column.dateTime()
+  declare voidedAt: DateTime | null
+}
+
 export class UserSchema extends BaseModel {
-  static $columns = ['companyId', 'createdAt', 'email', 'fullName', 'id', 'isActive', 'locale', 'mustChangePassword', 'password', 'role', 'updatedAt'] as const
+  static $columns = ['companyId', 'createdAt', 'email', 'fullName', 'id', 'isActive', 'locale', 'mustChangePassword', 'password', 'role', 'signature', 'updatedAt'] as const
   $columns = UserSchema.$columns
   @column()
   declare companyId: number | null
@@ -639,6 +733,8 @@ export class UserSchema extends BaseModel {
   declare password: string
   @column()
   declare role: string
+  @column()
+  declare signature: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }

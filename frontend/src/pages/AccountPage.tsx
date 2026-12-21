@@ -7,6 +7,7 @@ import { chooseLanguage } from '../i18n'
 import Field from '../components/Field'
 import PageHeader from '../components/PageHeader'
 import PasswordFields from '../components/PasswordFields'
+import MySignatureCard from '../components/signatures/MySignatureCard'
 
 /** Tarjeta con su propio formulario, error y aviso de guardado */
 function Section({
@@ -200,6 +201,9 @@ export default function AccountPage() {
             />
           </div>
         </Section>
+
+        {/* Solo quien firma contratos y recibos por la empresa */}
+        {user.role === 'company_admin' && <MySignatureCard />}
       </div>
     </div>
   )

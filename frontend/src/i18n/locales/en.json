@@ -258,7 +258,8 @@
     "contracts": "Contracts",
     "companies": "Companies",
     "superadmins": "Superadmins",
-    "email": "Email delivery"
+    "email": "Email delivery",
+    "receipts": "Receipts"
   },
   "status": {
     "estimate": {
@@ -283,6 +284,11 @@
     "contract": {
       "draft": "Draft",
       "sent": "Sent",
+      "signed": "Signed",
+      "void": "Void"
+    },
+    "receipt": {
+      "draft": "Pending signatures",
       "signed": "Signed",
       "void": "Void"
     }
@@ -1041,5 +1047,79 @@
       "en": "English",
       "es": "Spanish"
     }
+  },
+  "signatures": {
+    "title": "Signatures",
+    "help": "The client/owner signs with a finger on the phone screen. The contractor uses the signature saved in My account. With both signatures the document is signed and locked.",
+    "roles": {
+      "client": "Client / Owner",
+      "contractor": "Contractor"
+    },
+    "signNow": "Client signs on screen",
+    "useSaved": "Sign with my saved signature",
+    "noSaved": "You have no saved signature yet. Draw it once in",
+    "notSigned": "Not signed",
+    "remove": "Remove signature",
+    "confirmRemove": "Remove this signature?",
+    "clientHelp": "Hand the phone to the client: sign inside the box with a finger.",
+    "padLabel": "Signature box",
+    "signHere": "Sign here",
+    "clear": "Clear",
+    "signerName": "Name of the person signing",
+    "accept": "Accept signature",
+    "saveFirst": "Fix the errors in the form before signing",
+    "afterSaving": "Save the document first to add before/after photos and the signatures.",
+    "mine": "My signature (contractor)",
+    "mineHelp": "Draw it once. It is used when you sign contracts and receipts for the company.",
+    "noneSaved": "No saved signature",
+    "draw": "Draw my signature",
+    "redraw": "Draw again",
+    "savedMine": "Signature saved",
+    "confirmRemoveMine": "Delete your saved signature? Documents already signed keep it."
+  },
+  "docPhotos": {
+    "title": "Photos",
+    "stages": {
+      "before": "Before",
+      "after": "After"
+    },
+    "none": "No photos yet",
+    "view": "View photo",
+    "original": "Open original",
+    "confirmDelete": "Delete this photo? This cannot be undone."
+  },
+  "receipts": {
+    "title": "Receipts",
+    "subtitle": "Payment receipts with before/after photos and on-screen signatures",
+    "new": "New receipt",
+    "one": "Receipt",
+    "back": "Receipts",
+    "empty": "No receipts yet",
+    "create": "Create receipt",
+    "signedInfo": "Signed by both parties: it can no longer be edited. You can still add photos.",
+    "fields": {
+      "number": "No.",
+      "date": "Date",
+      "clientName": "Received from",
+      "clientAddress": "Address",
+      "description": "For",
+      "amount": "Amount",
+      "paymentMethod": "Payment method",
+      "paymentReference": "Reference",
+      "contract": "Contract"
+    },
+    "descriptionPh": "e.g. Deposit for exterior painting",
+    "referenceHelp": "Check no., Zelle confirmation…",
+    "methods": {
+      "cash": "Cash",
+      "check": "Check",
+      "card": "Card",
+      "transfer": "Bank transfer",
+      "zelle": "Zelle",
+      "other": "Other"
+    },
+    "more": "Contract, customer, job and notes (optional)",
+    "confirmDelete": "Delete receipt {{label}} and its photos?",
+    "voidTitle": "Void receipt {{label}}"
   }
 }

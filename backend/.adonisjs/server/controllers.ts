@@ -18,6 +18,7 @@ export const controllers = {
   Contracts: () => import('#controllers/contracts_controller'),
   Customers: () => import('#controllers/customers_controller'),
   DevMails: () => import('#controllers/dev_mails_controller'),
+  DocumentPhotos: () => import('#controllers/document_photos_controller'),
   DocumentSends: () => import('#controllers/document_sends_controller'),
   DocumentTexts: () => import('#controllers/document_texts_controller'),
   EstimateTemplate: () => import('#controllers/estimate_template_controller'),
@@ -29,6 +30,7 @@ export const controllers = {
   Portfolio: () => import('#controllers/portfolio_controller'),
   Public: () => import('#controllers/public_controller'),
   Ratings: () => import('#controllers/ratings_controller'),
+  Receipts: () => import('#controllers/receipts_controller'),
   Summary: () => import('#controllers/summary_controller'),
   Translate: () => import('#controllers/translate_controller'),
 }

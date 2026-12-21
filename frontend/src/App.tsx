@@ -26,6 +26,8 @@ import InvoicesPage from './pages/company/InvoicesPage'
 import InvoiceEditorPage from './pages/company/InvoiceEditorPage'
 import ContractsPage from './pages/company/ContractsPage'
 import ContractEditorPage from './pages/company/ContractEditorPage'
+import ReceiptsPage from './pages/company/ReceiptsPage'
+import ReceiptEditorPage from './pages/company/ReceiptEditorPage'
 import ContactsPage from './pages/company/ContactsPage'
 import PortfolioPage from './pages/company/PortfolioPage'
 import RatingsPage from './pages/company/RatingsPage'
@@ -76,6 +78,9 @@ export default function App() {
           <Route path="/contracts" element={<ContractsPage />} />
           <Route path="/contracts/new" element={<ContractEditorPage key="new" />} />
           <Route path="/contracts/:id" element={<ContractEditorPage />} />
+          <Route path="/receipts" element={<ReceiptsPage />} />
+          <Route path="/receipts/new" element={<ReceiptEditorPage key="new" />} />
+          <Route path="/receipts/:id" element={<ReceiptEditorPage />} />
           <Route path="/contacts" element={<ContactsPage />} />
           <Route path="/portfolio" element={<PortfolioPage />} />
           <Route path="/ratings" element={<RatingsPage />} />

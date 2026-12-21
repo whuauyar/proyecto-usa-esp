@@ -6,6 +6,7 @@ import { DateTime } from 'luxon'
 import Contract from '#models/contract'
 import type { ContractStatus } from '#models/contract'
 import Customer from '#models/customer'
+import type Company from '#models/company'
 import Estimate from '#models/estimate'
 import Job from '#models/job'
 import AppError from '#exceptions/app_error'
@@ -38,6 +39,18 @@ import {
   voidContractValidator,
 } from '#validators/contract'
 import { requestLocale, t } from '#i18n/index'
+import { documentPhotoValidator, signDocumentValidator } from '#validators/signed_document'
+import {
+  addDocumentPhoto,
+  applySignature,
+  bothSigned,
+  clearSignature,
+  deleteAllPhotoFiles,
+  findDocumentPhoto,
+  photoJson,
+  removeDocumentPhoto,
+} from '#services/signed_documents'
+import type { SignerRole } from '#services/signed_documents'
 
 /** Cambios de estado manuales; 'void' solo con POST /contracts/:id/void */
 const TRANSITIONS: Record<ContractStatus, ContractStatus[]> = {
@@ -62,7 +75,18 @@ export default class ContractsController {
     await contract.load('job')
     await contract.load('estimate')
     await contract.load('fromContract')
+    await contract.load('photos')
     return contract
+  }
+
+  /** Emite el contrato si aún no lo está: número definitivo y copia de cláusulas y contratista */
+  private async issue(contract: Contract, company: Company, number?: number) {
+    if (contract.number === null) {
+      const definitive = number ?? (await nextContractNumber(contract.companyId, contract.kind))
+      if (await this.numberTaken(contract, definitive)) throw duplicateNumber()
+      contract.number = definitive
+    }
+    if (!contract.clauses) await snapshotOnIssue(contract, company)
   }
 
   private async numberTaken(c: Contract, number: number) {
@@ -179,6 +203,7 @@ export default class ContractsController {
   async destroy(ctx: HttpContext) {
     const contract = await findForTenant(Contract, ctx, ctx.params.id)
     if (contract.status !== 'draft') throw new AppError('E_CONTRACT_NOT_DRAFT', 409)
+    await deleteAllPhotoFiles({ type: 'contract', doc: contract })
     await contract.delete()
     return { message: t(requestLocale(ctx), 'DELETED') }
   }
@@ -193,12 +218,7 @@ export default class ContractsController {
     }
     if (status === 'sent' || status === 'signed') {
       // Al emitir: número definitivo (PC-0001 / C-0001) y copia de cláusulas y contratista
-      if (contract.number === null) {
-        const definitive = number ?? (await nextContractNumber(contract.companyId, contract.kind))
-        if (await this.numberTaken(contract, definitive)) throw duplicateNumber()
-        contract.number = definitive
-      }
-      if (!contract.clauses) await snapshotOnIssue(contract, company)
+      await this.issue(contract, company, number)
     }
     if (status === 'signed') contract.signedAt = signedAt ?? today()
     if (status === 'draft') contract.signedAt = null
@@ -352,7 +372,7 @@ export default class ContractsController {
   /** POST /contracts/export { ids } → .zip con los PDF */
   async exportMany(ctx: HttpContext) {
     const { ids } = await ctx.request.validateUsing(exportContractsValidator)
-    const contracts = await forTenant(Contract.query(), ctx).whereIn('id', ids).preload('payments').orderBy('contract_date')
+    const contracts = await forTenant(Contract.query(), ctx).whereIn('id', ids).preload('payments').preload('photos').orderBy('contract_date')
     if (contracts.length !== ids.length) throw new AppError('E_ROW_NOT_FOUND', 404)
     const zip = new JSZip()
     const used = new Set<string>()
@@ -369,6 +389,54 @@ export default class ContractsController {
     ctx.response.header('Content-Disposition', attachment(`${word}-${DateTime.now().toFormat('MM-dd-yyyy')}.zip`))
     ctx.response.header('Cache-Control', 'no-store')
     return ctx.response.send(bytes)
+  }
+
+  /**
+   * POST /contracts/:id/signatures { role, image?, name? }
+   * Cliente: firma dibujada en pantalla. Contratista: la firma guardada en "Mi cuenta".
+   * Con las dos firmas el contrato queda firmado (número definitivo y cláusulas copiadas).
+   */
+  async sign(ctx: HttpContext) {
+    const company = ctx.tenant.company
+    const contract = await findForTenant(Contract, ctx, ctx.params.id)
+    if (!EDITABLE.includes(contract.status)) throw new AppError('E_CONTRACT_LOCKED', 409)
+    const { role, image, name } = await ctx.request.validateUsing(signDocumentValidator)
+    await applySignature(contract, role, ctx.auth.getUserOrFail(), { image, name })
+    if (bothSigned(contract)) {
+      await this.issue(contract, company)
+      contract.status = 'signed'
+      contract.signedAt = today()
+    }
+    await contract.save()
+    return { data: contractJson(await this.load(ctx)) }
+  }
+
+  /** DELETE /contracts/:id/signatures/:role → quita una firma mientras no esté firmado */
+  async unsign(ctx: HttpContext) {
+    const contract = await findForTenant(Contract, ctx, ctx.params.id)
+    if (!EDITABLE.includes(contract.status)) throw new AppError('E_CONTRACT_LOCKED', 409)
+    const role = ctx.params.role as SignerRole
+    if (role !== 'client' && role !== 'contractor') throw new AppError('E_ROW_NOT_FOUND', 404)
+    clearSignature(contract, role)
+    await contract.save()
+    return { data: contractJson(await this.load(ctx)) }
+  }
+
+  /** POST /contracts/:id/photos (multipart: photo, stage before|after). Se permite aun firmado. */
+  async storePhoto(ctx: HttpContext) {
+    const contract = await findForTenant(Contract, ctx, ctx.params.id)
+    if (contract.status === 'void') throw new AppError('E_DOCUMENT_VOID', 409)
+    const { photo, stage } = await ctx.request.validateUsing(documentPhotoValidator)
+    const created = await addDocumentPhoto({ type: 'contract', doc: contract }, stage, photo)
+    ctx.response.status(201)
+    return { data: photoJson(created) }
+  }
+
+  async destroyPhoto(ctx: HttpContext) {
+    const contract = await findForTenant(Contract, ctx, ctx.params.id)
+    if (contract.status === 'void') throw new AppError('E_DOCUMENT_VOID', 409)
+    await removeDocumentPhoto(await findDocumentPhoto({ type: 'contract', doc: contract }, ctx.params.photoId))
+    return { message: t(requestLocale(ctx), 'DELETED') }
   }
 
   /** GET /contracts/clauses-defaults → textos por defecto (ejemplos en Textos de documentos) */
