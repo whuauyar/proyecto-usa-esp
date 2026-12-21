@@ -9,7 +9,7 @@ import { api, errorMessage } from '../../lib/api'
 import { formatDate, money } from '../../lib/format'
 import { useAuth } from '../../auth/AuthContext'
 
-export type SendableType = 'estimate' | 'invoice'
+export type SendableType = 'estimate' | 'invoice' | 'contract' | 'receipt'
 
 interface SetupGroup {
   customerId: number | null
@@ -64,7 +64,7 @@ function GroupHeader({ group, type }: { group: SetupGroup; type: SendableType })
     <div className="flex flex-wrap items-baseline justify-between gap-2">
       <span className="font-medium text-slate-900">{group.customerName ?? t('sending.noCustomer')}</span>
       <span className="text-xs text-slate-500">
-        {t(`sending.docs.${type}`, { count: group.documents.length })}: {group.documents.map((d) => `#${d.label.replace(/^#/, '')}`).join(', ')} ·{' '}
+        {t(`sending.docs.${type}`, { count: group.documents.length })}: {group.documents.map((d) => d.label).join(', ')} ·{' '}
         {money(groupTotal(group))}
       </span>
     </div>
@@ -231,7 +231,7 @@ export function EmailDialog({
             <TranslateButton className="mt-1" value={body} onChange={(text) => setBody(text.slice(0, 10000))} />
           </label>
           <Variables />
-          <p className="text-xs text-slate-500">{t(type === 'estimate' ? 'sending.estimateHint' : 'sending.invoiceHint')}</p>
+          <p className="text-xs text-slate-500">{t(`sending.hint.${type}`)}</p>
           {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
           <div className="flex justify-end gap-2">
             <button type="button" className="btn-secondary" onClick={onClose}>

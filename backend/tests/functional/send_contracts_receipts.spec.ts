@@ -1,0 +1,250 @@
+import { test } from '@japa/runner'
+import { ApiRequest } from '@japa/api-client'
+import testUtils from '@adonisjs/core/services/test_utils'
+import mail from '@adonisjs/mail/services/main'
+import db from '@adonisjs/lucid/services/db'
+import { DateTime } from 'luxon'
+import Company from '#models/company'
+import User from '#models/user'
+import Customer from '#models/customer'
+import Job from '#models/job'
+import Contract from '#models/contract'
+import Receipt from '#models/receipt'
+
+const ADMIN = { email: 'send@acme.test', password: 'Secret123!' }
+const OTHER = { email: 'send@blue.test', password: 'Secret123!' }
+
+function binaryParser(res: any, cb: (err: Error | null, body: Buffer) => void) {
+  const chunks: Buffer[] = []
+  res.on('data', (c: Buffer) => chunks.push(Buffer.from(c)))
+  res.on('end', () => cb(null, Buffer.concat(chunks)))
+}
+
+async function seed() {
+  const a = await Company.create({
+    name: 'Acme Painting',
+    slug: 'acme-send-cr',
+    primaryColor: '#1F5C99',
+    notificationEmail: 'owner@acme.test',
+  })
+  const b = await Company.create({ name: 'Blue', slug: 'blue-send-cr', primaryColor: '#1F5C99' })
+  await User.create({ ...ADMIN, fullName: 'Ana', role: 'company_admin', companyId: a.id })
+  await User.create({ ...OTHER, fullName: 'B', role: 'company_admin', companyId: b.id })
+  const customer = await Customer.create({
+    companyId: a.id,
+    name: 'Jane Owner',
+    email: 'jane@owner.test',
+  })
+  const job = await Job.create({ companyId: a.id, customerId: customer.id, name: 'Elm St' })
+  const contract = await Contract.create({
+    companyId: a.id,
+    kind: 'contract',
+    customerId: customer.id,
+    jobId: job.id,
+    tempNumber: 1,
+    contractDate: DateTime.fromISO('2026-12-20'),
+    clientName: 'Jane Owner',
+    clientPhone: '(401) 555-0123',
+    contractorName: 'Acme Painting LLC',
+    totalPrice: 1000,
+    status: 'draft',
+    locale: 'en',
+  })
+  const receipt = await Receipt.create({
+    companyId: a.id,
+    number: 1,
+    customerId: customer.id,
+    jobId: job.id,
+    receiptDate: DateTime.fromISO('2026-12-21'),
+    clientName: 'Jane Owner',
+    amount: 450.5,
+    description: 'Deposit',
+    paymentMethod: 'zelle',
+    status: 'draft',
+    locale: 'en',
+  })
+  return { a, b, customer, contract, receipt }
+}
+
+const login = async (client: any, who: typeof ADMIN) =>
+  (await client.post('/auth/login').json(who)).body().data.token as string
+
+test.group('Enviar contratos y recibos por correo o WhatsApp', (group) => {
+  group.each.setup(() => testUtils.db().withGlobalTransaction())
+  group.setup(() => {
+    ApiRequest.addParser('application/pdf', binaryParser)
+    return () => ApiRequest.removeParser('application/pdf')
+  })
+
+  test('contrato por correo: PDF adjunto, queda emitido (C-0001) y enviado, con historial', async ({
+    client,
+    assert,
+  }) => {
+    const { customer, contract } = await seed()
+    const token = await login(client, ADMIN)
+
+    const setup = await client
+      .post('/document-sends/setup')
+      .bearerToken(token)
+      .json({ type: 'contract', ids: [contract.id] })
+    setup.assertStatus(200)
+    const g = setup.body().data.groups[0]
+    assert.equal(g.email, 'jane@owner.test')
+    assert.equal(g.phone, '(401) 555-0123')
+    assert.isTrue(g.phoneValid)
+    assert.equal(g.documents[0].label, 'C-BORR-0001')
+    assert.equal(g.documents[0].total, 1000)
+
+    const fake = mail.fake()
+    try {
+      const res = await client
+        .post('/document-sends/email')
+        .bearerToken(token)
+        .json({
+          type: 'contract',
+          ids: [contract.id],
+          recipients: [{ customerId: customer.id, to: 'jane@owner.test' }],
+        })
+      res.assertStatus(200)
+      assert.equal(res.body().data.results[0].status, 'sent')
+      const sent = fake.mails.sent()
+      assert.lengthOf(sent, 1)
+      const msg = sent[0].message.toJSON().message as any
+      assert.equal(msg.subject, 'Contract C-0001 – Acme Painting')
+      assert.include(String(msg.text), '$1,000.00')
+      assert.lengthOf(msg.attachments, 1)
+      assert.equal(msg.attachments[0].filename, '12-20-2026-Contrato-C-0001.pdf')
+    } finally {
+      mail.restore()
+    }
+
+    const after = await Contract.findOrFail(contract.id)
+    assert.equal(after.status, 'sent')
+    assert.equal(after.number, 1)
+    assert.isNotNull(after.clauses)
+
+    const history = await client
+      .get('/document-sends')
+      .qs({ type: 'contract', documentId: contract.id })
+      .bearerToken(token)
+    history.assertStatus(200)
+    assert.lengthOf(history.body().data.sends, 1)
+    assert.equal(history.body().data.sends[0].channel, 'email')
+  })
+
+  test('contrato: si el correo falla no cambia nada', async ({ client, assert }) => {
+    const { customer, contract } = await seed()
+    const token = await login(client, ADMIN)
+    const send = mail.send
+    mail.send = (async () => {
+      throw new Error('SMTP down')
+    }) as any
+    try {
+      const res = await client
+        .post('/document-sends/email')
+        .bearerToken(token)
+        .json({
+          type: 'contract',
+          ids: [contract.id],
+          recipients: [{ customerId: customer.id, to: 'jane@owner.test' }],
+        })
+      assert.equal(res.body().data.results[0].status, 'failed')
+    } finally {
+      mail.send = send
+    }
+    const after = await Contract.findOrFail(contract.id)
+    assert.equal(after.status, 'draft')
+    assert.isNull(after.number)
+    assert.isNull(after.clauses)
+  })
+
+  test('recibo por WhatsApp: wa.me con enlace público al PDF; teléfono del contrato o el dado', async ({
+    client,
+    assert,
+  }) => {
+    const { customer, receipt, contract } = await seed()
+    const token = await login(client, ADMIN)
+
+    // El cliente no tiene teléfono: hace falta darlo
+    const noPhone = await client
+      .post('/document-sends/whatsapp')
+      .bearerToken(token)
+      .json({ type: 'receipt', ids: [receipt.id] })
+    noPhone.assertStatus(422)
+
+    const res = await client
+      .post('/document-sends/whatsapp')
+      .bearerToken(token)
+      .json({
+        type: 'receipt',
+        ids: [receipt.id],
+        phones: [{ customerId: customer.id, phone: '401 555 0199', saveToCustomer: true }],
+      })
+    res.assertStatus(200)
+    const chat = res.body().data.chats[0]
+    assert.equal(chat.phone, '+14015550199')
+    assert.include(chat.text, 'receipt R-0001')
+    assert.include(chat.text, '$450.50')
+    const url = chat.text.match(/\/api\/public\/documents\/([\w-]+)/)
+    const pdf = await client.get(`/public/documents/${url[1]}`)
+    pdf.assertStatus(200)
+    assert.equal(pdf.body().subarray(0, 4).toString(), '%PDF')
+    assert.equal((await Customer.findOrFail(customer.id)).phone, '+14015550199')
+    assert.equal((await Receipt.findOrFail(receipt.id)).status, 'draft')
+
+    // Contrato por WhatsApp: se emite (el cliente ve el número definitivo) pero sigue en borrador
+    const c = await client
+      .post('/document-sends/whatsapp')
+      .bearerToken(token)
+      .json({ type: 'contract', ids: [contract.id] })
+    c.assertStatus(200)
+    assert.include(c.body().data.chats[0].text, 'C-0001')
+    const after = await Contract.findOrFail(contract.id)
+    assert.equal(after.number, 1)
+    assert.equal(after.status, 'draft')
+
+    const rows = await db.from('document_sends').where('channel', 'whatsapp').orderBy('id')
+    assert.deepEqual(
+      rows.map((r) => r.document_type),
+      ['receipt', 'contract']
+    )
+  })
+
+  test('recibo anulado no se envía ni se abre por enlace; otra empresa → 404', async ({
+    client,
+    assert,
+  }) => {
+    const { receipt } = await seed()
+    const token = await login(client, ADMIN)
+    const tokenB = await login(client, OTHER)
+
+    ;(
+      await client
+        .post('/document-sends/setup')
+        .bearerToken(tokenB)
+        .json({ type: 'receipt', ids: [receipt.id] })
+    ).assertStatus(404)
+    ;(
+      await client
+        .get('/document-sends')
+        .qs({ type: 'receipt', documentId: receipt.id })
+        .bearerToken(tokenB)
+    ).assertStatus(404)
+
+    const res = await client
+      .post('/document-sends/whatsapp')
+      .bearerToken(token)
+      .json({ type: 'receipt', ids: [receipt.id], phones: [{ customerId: receipt.customerId, phone: '4015550199' }] })
+    const url = res.body().data.chats[0].text.match(/\/api\/public\/documents\/([\w-]+)/)
+
+    receipt.status = 'void'
+    await receipt.save()
+    ;(await client.get(`/public/documents/${url[1]}`)).assertStatus(404)
+    const setup = await client
+      .post('/document-sends/setup')
+      .bearerToken(token)
+      .json({ type: 'receipt', ids: [receipt.id] })
+    assert.lengthOf(setup.body().data.groups, 0)
+    assert.equal(setup.body().data.skipped[0].label, 'R-0001')
+  })
+})

@@ -1,7 +1,7 @@
 import { DocumentSendSchema } from '#database/schema'
 import { column } from '@adonisjs/lucid/orm'
 
-export const SENDABLE_TYPES = ['estimate', 'invoice'] as const
+export const SENDABLE_TYPES = ['estimate', 'invoice', 'contract', 'receipt'] as const
 export type SendableType = (typeof SENDABLE_TYPES)[number]
 export type SendChannel = 'email' | 'whatsapp'
 export type SendStatus = 'sent' | 'failed' | 'prepared'

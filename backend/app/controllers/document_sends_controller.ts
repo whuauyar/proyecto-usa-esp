@@ -5,12 +5,17 @@ import DocumentLink from '#models/document_link'
 import Company from '#models/company'
 import Estimate from '#models/estimate'
 import Invoice from '#models/invoice'
+import Contract from '#models/contract'
+import Receipt from '#models/receipt'
 import User from '#models/user'
 import AppError from '#exceptions/app_error'
 import { findForTenant, forTenant } from '#helpers/tenant'
 import {
+  docCustomerName,
+  docCustomerPhone,
   docFileName,
   docLabel,
+  docTotal,
   groupByCustomer,
   hashToken,
   loadDocuments,
@@ -30,7 +35,7 @@ import {
 } from '#validators/document_send'
 
 /**
- * Enviar presupuestos e invoices por correo (PDF adjuntos, un correo por cliente)
+ * Enviar presupuestos, invoices, contratos y recibos por correo (PDF adjuntos, un correo por cliente)
  * o por WhatsApp (click-to-chat con enlaces públicos al PDF), e historial de envíos.
  */
 export default class DocumentSendsController {
@@ -45,14 +50,14 @@ export default class DocumentSendsController {
         templates: await templatesFor(ctx.tenant.company, type),
         groups: groups.map((g) => ({
           customerId: g.customerId,
-          customerName: g.customer?.name ?? null,
+          customerName: docCustomerName(g.docs[0]),
           email: g.customer?.email ?? null,
-          phone: g.customer?.phone ?? null,
-          phoneValid: Boolean(toE164Digits(g.customer?.phone)),
+          phone: docCustomerPhone(g.docs[0]),
+          phoneValid: Boolean(toE164Digits(docCustomerPhone(g.docs[0]))),
           documents: g.docs.map((d) => ({
             id: d.id,
             label: docLabel(type, d),
-            total: d.total,
+            total: docTotal(type, d),
             status: d.status,
           })),
         })),
@@ -98,7 +103,8 @@ export default class DocumentSendsController {
     const { type, documentId } = await ctx.request.validateUsing(sendHistoryValidator, {
       data: ctx.request.qs(),
     })
-    await findForTenant(type === 'estimate' ? Estimate : Invoice, ctx, documentId)
+    const model = { estimate: Estimate, invoice: Invoice, contract: Contract, receipt: Receipt }[type]
+    await findForTenant(model as typeof Estimate, ctx, documentId)
     const sends = await forTenant(DocumentSend.query(), ctx)
       .where('document_type', type)
       .whereRaw('document_ids @> ?::jsonb', [JSON.stringify([documentId])])

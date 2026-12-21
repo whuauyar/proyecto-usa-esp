@@ -7,6 +7,8 @@ import type Company from '#models/company'
 import type Customer from '#models/customer'
 import Estimate from '#models/estimate'
 import Invoice from '#models/invoice'
+import Contract from '#models/contract'
+import Receipt from '#models/receipt'
 import CompanyDocumentText from '#models/company_document_text'
 import DocumentSend from '#models/document_send'
 import type { SendableType } from '#models/document_send'
@@ -17,9 +19,18 @@ import { frontendUrl } from '#mails/password_reset_mail'
 import { estimateFileName, estimateLabel } from '#services/estimate_numbering'
 import { nextEstimateNumber } from '#services/invoice_service'
 import { renderEstimatePdf, renderInvoicePdf } from '#services/pdf_service'
+import { renderContractPdf } from '#services/contract_pdf'
+import { renderReceiptPdf } from '#services/receipt_pdf'
+import {
+  contractFileName,
+  contractLabel,
+  nextContractNumber,
+  snapshotOnIssue,
+} from '#services/contract_service'
+import { receiptFileName, receiptLabel } from '#services/receipt_service'
 import { splitEmails } from '#validators/rules/notification'
 
-export type Doc = Estimate | Invoice
+export type Doc = Estimate | Invoice | Contract | Receipt
 type Locale = 'en' | 'es'
 
 export const LINK_TTL_DAYS = 30
@@ -34,8 +45,24 @@ export const companyLocale = (company: Company): Locale =>
 /* ───────────── Plantillas ───────────── */
 
 const NOUN: Record<Locale, Record<SendableType, [string, string]>> = {
-  en: { estimate: ['invoice', 'invoices'], invoice: ['invoice', 'invoices'] },
-  es: { estimate: ['invoice', 'invoices'], invoice: ['invoice', 'invoices'] },
+  en: {
+    estimate: ['invoice', 'invoices'],
+    invoice: ['invoice', 'invoices'],
+    contract: ['contract', 'contracts'],
+    receipt: ['receipt', 'receipts'],
+  },
+  es: {
+    estimate: ['invoice', 'invoices'],
+    invoice: ['invoice', 'invoices'],
+    contract: ['contrato', 'contratos'],
+    receipt: ['recibo', 'recibos'],
+  },
+}
+
+/** Pre-contrato y contrato comparten tipo de envío pero no nombre */
+const PRE_CONTRACT_NOUN: Record<Locale, [string, string]> = {
+  en: ['pre-contract', 'pre-contracts'],
+  es: ['pre-contrato', 'pre-contratos'],
 }
 
 /** Textos por defecto; la empresa los cambia en Textos (claves email_subject, email_body, whatsapp_body) */
@@ -61,7 +88,10 @@ export const DEFAULT_TEMPLATES: Record<
 
 export async function templatesFor(company: Company, type: SendableType) {
   const locale = companyLocale(company)
-  const rows = await CompanyDocumentText.query()
+  // Los textos de envío editables existen para presupuestos/invoices; contratos y recibos usan los de por defecto
+  const rows = !['estimate', 'invoice'].includes(type)
+    ? []
+    : await CompanyDocumentText.query()
     .where('company_id', company.id)
     .where('document_type', type)
     .where('locale', locale)
@@ -82,34 +112,100 @@ export function fillTemplate(text: string, vars: Record<string, string>) {
 
 /* ───────────── Documentos ───────────── */
 
-export const docLabel = (type: SendableType, doc: Doc) =>
-  type === 'estimate' ? `#${estimateLabel(doc as Estimate)}` : `#${(doc as Invoice).number}`
+export function docLabel(type: SendableType, doc: Doc) {
+  switch (type) {
+    case 'estimate':
+      return `#${estimateLabel(doc as Estimate)}`
+    case 'invoice':
+      return `#${(doc as Invoice).number}`
+    case 'contract':
+      return contractLabel(doc as Contract)
+    case 'receipt':
+      return receiptLabel(doc as Receipt)
+  }
+}
 
 export function docFileName(type: SendableType, doc: Doc) {
-  return type === 'estimate'
-    ? estimateFileName(doc as Estimate, 'pdf')
-    : `${doc.issueDate.toFormat('MM-dd-yyyy')}-Invoice-${(doc as Invoice).number}.pdf`
+  switch (type) {
+    case 'estimate':
+      return estimateFileName(doc as Estimate, 'pdf')
+    case 'invoice':
+      return `${(doc as Invoice).issueDate.toFormat('MM-dd-yyyy')}-Invoice-${(doc as Invoice).number}.pdf`
+    case 'contract':
+      return contractFileName(doc as Contract)
+    case 'receipt':
+      return receiptFileName(doc as Receipt)
+  }
 }
 
 export function renderPdf(type: SendableType, company: Company, doc: Doc) {
-  return type === 'estimate'
-    ? renderEstimatePdf(company, doc as Estimate)
-    : renderInvoicePdf(company, doc as Invoice)
+  switch (type) {
+    case 'estimate':
+      return renderEstimatePdf(company, doc as Estimate)
+    case 'invoice':
+      return renderInvoicePdf(company, doc as Invoice)
+    case 'contract':
+      return renderContractPdf(company, doc as Contract)
+    case 'receipt':
+      return renderReceiptPdf(company, doc as Receipt)
+  }
 }
+
+export function docTotal(type: SendableType, doc: Doc): number {
+  switch (type) {
+    case 'contract':
+      return Number((doc as Contract).totalPrice ?? 0)
+    case 'receipt':
+      return Number((doc as Receipt).amount ?? 0)
+    default:
+      return Number((doc as Estimate | Invoice).total ?? 0)
+  }
+}
+
+/** Nombre y teléfono del cliente: los del cliente o, si falta, los copiados en el contrato/recibo */
+export const docCustomerName = (doc: Doc): string | null =>
+  doc.customer?.name ??
+  (doc instanceof Contract || doc instanceof Receipt ? doc.clientName : null) ??
+  null
+export const docCustomerPhone = (doc: Doc): string | null =>
+  doc.customer?.phone || (doc instanceof Contract ? doc.clientPhone : null) || null
 
 /** Carga los documentos de la empresa (404 si alguno no existe o es de otra empresa) */
 export async function loadDocuments(type: SendableType, companyId: number, ids: number[]) {
   const unique = [...new Set(ids)]
-  const model = type === 'estimate' ? Estimate : Invoice
-  const docs = (await model
-    .query()
-    .where('company_id', companyId)
-    .whereIn('id', unique)
-    .preload('lines')
-    .preload('customer')
-    .preload('job')
-    .orderBy('issue_date')
-    .orderBy('id')) as Doc[]
+  let docs: Doc[]
+  if (type === 'contract') {
+    docs = await Contract.query()
+      .where('company_id', companyId)
+      .whereIn('id', unique)
+      .preload('payments')
+      .preload('customer')
+      .preload('job')
+      .preload('photos')
+      .orderBy('contract_date')
+      .orderBy('id')
+  } else if (type === 'receipt') {
+    docs = await Receipt.query()
+      .where('company_id', companyId)
+      .whereIn('id', unique)
+      .preload('customer')
+      .preload('job')
+      .preload('photos')
+      .preload('contract')
+      .orderBy('receipt_date')
+      .orderBy('id')
+  } else {
+    const model = type === 'estimate' ? Estimate : Invoice
+    docs = (await model
+      .query()
+      .where('company_id', companyId)
+      .whereIn('id', unique)
+      .preload('lines')
+      .preload('customer')
+      .preload('job')
+      .orderBy('issue_date')
+      .orderBy('id')) as Doc[]
+  }
   if (docs.length !== unique.length) throw new AppError('E_ROW_NOT_FOUND', 404)
   return docs
 }
@@ -138,13 +234,15 @@ export function groupByCustomer(docs: Doc[]) {
 }
 
 function varsFor(type: SendableType, company: Company, group: Group, locale: Locale) {
-  const [one, many] = NOUN[locale][type]
+  const allPre =
+    type === 'contract' && group.docs.every((d) => (d as Contract).kind === 'pre_contract')
+  const [one, many] = allPre ? PRE_CONTRACT_NOUN[locale] : NOUN[locale][type]
   const noun = group.docs.length === 1 ? one : many
   return {
-    customer: group.customer?.name ?? '',
+    customer: group.customer?.name ?? docCustomerName(group.docs[0]) ?? '',
     company: company.name,
     numbers: group.docs.map((d) => docLabel(type, d)).join(', '),
-    total: money(group.docs.reduce((s, d) => s + Number(d.total || 0), 0)),
+    total: money(group.docs.reduce((s, d) => s + docTotal(type, d), 0)),
     document: noun,
     Document: noun.charAt(0).toUpperCase() + noun.slice(1),
   }
@@ -154,7 +252,13 @@ function varsFor(type: SendableType, company: Company, group: Group, locale: Loc
  * Los presupuestos en borrador sin número definitivo lo reciben al enviarse.
  * Se asigna en memoria (para el PDF) y se guarda solo si el envío sale bien.
  */
-async function assignNumbers(type: SendableType, docs: Doc[], taken: Map<number, number>) {
+async function assignNumbers(
+  type: SendableType,
+  company: Company,
+  docs: Doc[],
+  taken: Map<number, number>
+) {
+  if (type === 'contract') return issueContracts(company, docs as Contract[], taken)
   if (type !== 'estimate') return
   for (const doc of docs as Estimate[]) {
     if (doc.status !== 'draft' || doc.number !== null) continue
@@ -164,6 +268,37 @@ async function assignNumbers(type: SendableType, docs: Doc[], taken: Map<number,
     )
     doc.number = next
     taken.set(doc.jobId, next + 1)
+  }
+}
+
+/**
+ * Un contrato en borrador recibe al enviarse su número definitivo (PC-0001 / C-0001) y la
+ * copia de cláusulas y contratista, como al emitirlo a mano. La clave de `taken` es el tipo.
+ */
+async function issueContracts(company: Company, docs: Contract[], taken: Map<number, number>) {
+  for (const doc of docs) {
+    if (doc.number === null) {
+      const key = doc.kind === 'pre_contract' ? -1 : -2
+      const next = Math.max(taken.get(key) ?? 0, await nextContractNumber(doc.companyId, doc.kind))
+      doc.number = next
+      taken.set(key, next + 1)
+    }
+    if (!doc.clauses) await snapshotOnIssue(doc, company)
+  }
+}
+
+/** Contratos en borrador enviados por correo: quedan emitidos y como enviados */
+async function markContractsSent(docs: Contract[]) {
+  for (const doc of docs) {
+    if (doc.status === 'draft') doc.status = 'sent'
+    if (doc.$isDirty) await doc.save()
+  }
+}
+
+/** Si el envío falla, nada de lo asignado en memoria se guarda */
+function revertUnsaved(docs: Doc[]) {
+  for (const doc of docs) {
+    for (const key of Object.keys(doc.$dirty)) (doc as any)[key] = (doc.$original as any)[key]
   }
 }
 
@@ -259,7 +394,7 @@ export async function sendByEmail(opts: {
       await group.customer.save()
     }
 
-    await assignNumbers(type, group.docs, taken)
+    await assignNumbers(type, company, group.docs, taken)
     const vars = varsFor(type, company, group, templates.locale)
     const subject = fillTemplate(opts.subject?.trim() || templates.emailSubject, vars).slice(0, 300)
     const body = fillTemplate(opts.body?.trim() || templates.emailBody, vars)
@@ -295,10 +430,11 @@ export async function sendByEmail(opts: {
     }
 
     if (status === 'sent' && type === 'estimate') await markEstimatesSent(group.docs as Estimate[])
-    else if (type === 'estimate') {
+    else if (status === 'sent' && type === 'contract')
+      await markContractsSent(group.docs as Contract[])
+    else if (type === 'estimate' || type === 'contract') {
       // El envío falló: el número asignado en memoria no se guarda
-      for (const doc of group.docs as Estimate[])
-        if (doc.$dirty.number !== undefined) doc.number = doc.$original.number
+      revertUnsaved(group.docs)
     }
 
     await DocumentSend.create({
@@ -317,7 +453,7 @@ export async function sendByEmail(opts: {
 
     results.push({
       customerId: group.customerId,
-      customerName: group.customer?.name ?? null,
+      customerName: docCustomerName(group.docs[0]),
       to,
       documentIds: group.docs.map((d) => d.id),
       labels: group.docs.map((d) => docLabel(type, d)),
@@ -374,10 +510,11 @@ export async function prepareWhatsApp(opts: {
   const { groups, skipped } = groupByCustomer(docs)
   const templates = await templatesFor(company, type)
   const chats = []
+  const taken = new Map<number, number>()
 
   const plan = groups.map((group) => {
     const given = opts.phones.find((p) => (p.customerId ?? null) === group.customerId)
-    const digits = toE164Digits(given?.phone || group.customer?.phone)
+    const digits = toE164Digits(given?.phone || docCustomerPhone(group.docs[0]))
     if (!digits) throw new AppError('E_PHONE_REQUIRED', 422)
     return { group, given, digits }
   })
@@ -386,6 +523,12 @@ export async function prepareWhatsApp(opts: {
     if (given?.saveToCustomer && group.customer && !group.customer.phone) {
       group.customer.phone = `+${digits}`
       await group.customer.save()
+    }
+
+    // El cliente verá el PDF por el enlace: un contrato en borrador se emite (número y cláusulas)
+    if (type === 'contract') {
+      await issueContracts(company, group.docs as Contract[], taken)
+      for (const doc of group.docs) if (doc.$isDirty) await doc.save()
     }
 
     const links = []
@@ -414,7 +557,7 @@ export async function prepareWhatsApp(opts: {
 
     chats.push({
       customerId: group.customerId,
-      customerName: group.customer?.name ?? null,
+      customerName: docCustomerName(group.docs[0]),
       phone: `+${digits}`,
       documentIds: group.docs.map((d) => d.id),
       labels: group.docs.map((d) => docLabel(type, d)),

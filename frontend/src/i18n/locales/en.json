@@ -992,8 +992,6 @@
     "saveEmail": "Save this email in the customer's record",
     "oneEmailPerCustomer": "The selection has {{count}} customers: one email is sent to each, with their PDFs attached.",
     "variables": "Variables: {customer}, {numbers}, {total}, {company}, {document}, {links} (WhatsApp)",
-    "estimateHint": "PDFs are attached. Draft invoices change to Sent (and get their final number) when the email goes out. Replies go to the company notification email.",
-    "invoiceHint": "PDFs are attached. Replies go to the company notification email.",
     "send": "Send",
     "sending": "Sending…",
     "sentTo": "Sent to {{to}}",
@@ -1001,7 +999,11 @@
       "estimate_one": "{{count}} invoice",
       "estimate_other": "{{count}} invoices",
       "invoice_one": "{{count}} invoice",
-      "invoice_other": "{{count}} invoices"
+      "invoice_other": "{{count}} invoices",
+      "contract_one": "{{count}} contract",
+      "contract_other": "{{count}} contracts",
+      "receipt_one": "{{count}} receipt",
+      "receipt_other": "{{count}} receipts"
     },
     "noCustomer": "No customer",
     "skippedVoid": "Void documents are not sent: {{list}}",
@@ -1030,6 +1032,12 @@
       "sent": "Sent",
       "failed": "Failed",
       "prepared": "WhatsApp prepared"
+    },
+    "hint": {
+      "estimate": "PDFs are attached. Draft invoices change to Sent (and get their final number) when the email goes out. Replies go to the company notification email.",
+      "invoice": "PDFs are attached. Replies go to the company notification email.",
+      "contract": "The PDF (with photos and signatures) is attached. A draft contract gets its final number and changes to Sent when the email goes out. Replies go to the company notification email.",
+      "receipt": "The PDF (with photos and signatures) is attached. Replies go to the company notification email."
     }
   },
   "translate": {

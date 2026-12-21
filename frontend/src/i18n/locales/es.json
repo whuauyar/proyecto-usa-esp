@@ -992,8 +992,6 @@
     "saveEmail": "Guardar este correo en la ficha del cliente",
     "oneEmailPerCustomer": "La selección tiene {{count}} clientes: se envía un correo a cada uno con sus PDF adjuntos.",
     "variables": "Variables: {customer}, {numbers}, {total}, {company}, {document}, {links} (WhatsApp)",
-    "estimateHint": "Se adjuntan los PDF. Los invoices en borrador pasan a Enviado (y reciben su número definitivo) al salir el correo. Las respuestas llegan al correo de avisos de la empresa.",
-    "invoiceHint": "Se adjuntan los PDF. Las respuestas llegan al correo de avisos de la empresa.",
     "send": "Enviar",
     "sending": "Enviando…",
     "sentTo": "Enviado a {{to}}",
@@ -1001,7 +999,11 @@
       "estimate_one": "{{count}} invoice",
       "estimate_other": "{{count}} invoices",
       "invoice_one": "{{count}} invoice",
-      "invoice_other": "{{count}} invoices"
+      "invoice_other": "{{count}} invoices",
+      "contract_one": "{{count}} contrato",
+      "contract_other": "{{count}} contratos",
+      "receipt_one": "{{count}} recibo",
+      "receipt_other": "{{count}} recibos"
     },
     "noCustomer": "Sin cliente",
     "skippedVoid": "Los documentos anulados no se envían: {{list}}",
@@ -1030,6 +1032,12 @@
       "sent": "Enviado",
       "failed": "Fallido",
       "prepared": "WhatsApp preparado"
+    },
+    "hint": {
+      "estimate": "Se adjuntan los PDF. Los invoices en borrador pasan a Enviado (y reciben su número definitivo) al salir el correo. Las respuestas llegan al correo de avisos de la empresa.",
+      "invoice": "Se adjuntan los PDF. Las respuestas llegan al correo de avisos de la empresa.",
+      "contract": "Se adjunta el PDF (con fotos y firmas). Un contrato en borrador recibe su número definitivo y pasa a Enviado al salir el correo. Las respuestas llegan al correo de avisos de la empresa.",
+      "receipt": "Se adjunta el PDF (con fotos y firmas). Las respuestas llegan al correo de avisos de la empresa."
     }
   },
   "translate": {

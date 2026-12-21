@@ -11,6 +11,8 @@ import TranslateButton from '../../components/TranslateButton'
 import Modal from '../../components/Modal'
 import StatusBadge from '../../components/StatusBadge'
 import DocumentPhotos from '../../components/photos/DocumentPhotos'
+import { SendHistory, useDocumentSending } from '../../components/documents/DocumentSending'
+import WhatsAppIcon from '../../components/WhatsAppIcon'
 import DocumentSignatures from '../../components/signatures/DocumentSignatures'
 
 const METHODS: PaymentMethod[] = ['cash', 'check', 'zelle', 'transfer', 'card', 'other']
@@ -118,6 +120,12 @@ export default function ReceiptEditorPage() {
   const locked = receipt?.status === 'void'
   const signed = receipt?.status === 'signed'
 
+  // Enviar por correo (PDF adjunto) o WhatsApp (enlace al PDF); al terminar se recarga el estado
+  const [sentKey, setSentKey] = useState(0)
+  const sending = useDocumentSending('receipt', async () => {
+    setSentKey((n) => n + 1)
+    if (receipt) apply(await api<Receipt>(`/receipts/${receipt.id}`))
+  })
   if (!form) {
     return error ? <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p> : <p className="text-sm text-slate-500">{t('common.loading')}</p>
   }
@@ -209,6 +217,13 @@ export default function ReceiptEditorPage() {
   const run = (fn: () => Promise<unknown>) => fn().catch((err) => setError(errorMessage(err)))
   const clientJobs = jobs.filter((j) => j.customerId === matchCustomer(form.clientName)?.id)
 
+  async function openSend(channel: 'email' | 'whatsapp') {
+    if (!receipt) return
+    // Lo que se envía es lo guardado: guarda antes los cambios pendientes
+    if (receipt.status === 'draft' && !(await handleSave())) return
+    sending.open[channel]([receipt.id])
+  }
+
   return (
     <form onSubmit={handleSave} className="space-y-5">
       <Link to="/receipts" className="text-sm text-brand hover:underline">
@@ -228,6 +243,16 @@ export default function ReceiptEditorPage() {
             <button type="button" className="btn-secondary" onClick={() => run(() => downloadFile(`/receipts/${receipt.id}/pdf?download=1`, {}, `${receipt.label}.pdf`))}>
               ⬇ PDF
             </button>
+            {receipt.status !== 'void' && (
+              <>
+                <button type="button" className="btn-secondary" onClick={() => openSend('email')}>
+                  ✉ {t('sending.emailShort')}
+                </button>
+                <button type="button" className="btn-secondary inline-flex items-center gap-1.5" onClick={() => openSend('whatsapp')}>
+                  <WhatsAppIcon className="size-4 text-[#25D366]" /> {t('sending.whatsappShort')}
+                </button>
+              </>
+            )}
             {receipt.status === 'signed' && (
               <button type="button" className="btn-danger" onClick={() => setVoiding(true)}>
                 {t('estimates.actions.void')}
@@ -367,6 +392,9 @@ export default function ReceiptEditorPage() {
       )}
 
       {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+
+      {receipt && <SendHistory type="receipt" documentId={receipt.id} refreshKey={sentKey} />}
+      {sending.dialogs}
 
       {!locked && (
         <div className="sticky bottom-0 -mx-4 flex items-center justify-between gap-2 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border">

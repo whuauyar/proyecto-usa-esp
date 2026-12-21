@@ -12,6 +12,8 @@ import StatusBadge from '../../components/StatusBadge'
 import ActionsMenu from '../../components/estimates/ActionsMenu'
 import { useContractActions } from '../../components/contracts/useContractActions'
 import DocumentPhotos from '../../components/photos/DocumentPhotos'
+import { SendHistory, useDocumentSending } from '../../components/documents/DocumentSending'
+import WhatsAppIcon from '../../components/WhatsAppIcon'
 import DocumentSignatures from '../../components/signatures/DocumentSignatures'
 import { canConvert, canDeleteContract, canEditContract, canVoidContract, CONTRACT_TRANSITIONS } from '../../components/contracts/contractRules'
 
@@ -144,6 +146,12 @@ export default function ContractEditorPage() {
   const paid = useMemo(() => (form ? form.payments.reduce((sum, p) => sum + cents(p.amount ?? 0), 0) / 100 : 0), [form])
   const balanced = !form || form.payments.length === 0 || (total !== null && cents(paid) === cents(total))
 
+  // Enviar por correo (PDF adjunto) o WhatsApp (enlace al PDF); al terminar se recarga el estado
+  const [sentKey, setSentKey] = useState(0)
+  const sending = useDocumentSending('contract', async () => {
+    setSentKey((n) => n + 1)
+    if (contract) apply(await api<Contract>(`/contracts/${contract.id}`))
+  })
   if (!form) {
     return error ? <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p> : <p className="text-sm text-slate-500">{t('common.loading')}</p>
   }
@@ -255,6 +263,13 @@ export default function ContractEditorPage() {
   const title = isNew ? t(`contracts.new.${kind}`) : `${t(`contracts.kinds.${kind}`)} ${contract?.label}`
   const backTo = `/contracts?kind=${kind}`
 
+  async function openSend(channel: 'email' | 'whatsapp') {
+    if (!contract) return
+    // Lo que se envía es lo guardado: guarda antes los cambios pendientes
+    if (!locked && !(await handleSave())) return
+    sending.open[channel]([contract.id])
+  }
+
   return (
     <form onSubmit={handleSave} className="space-y-5">
       <Link to={backTo} className="text-sm text-brand hover:underline">
@@ -275,6 +290,16 @@ export default function ContractEditorPage() {
             <button type="button" className="btn-secondary" onClick={() => actions.downloadPdf(contract)}>
               ⬇ PDF
             </button>
+            {contract.status !== 'void' && (
+              <>
+                <button type="button" className="btn-secondary" onClick={() => openSend('email')}>
+                  ✉ {t('sending.emailShort')}
+                </button>
+                <button type="button" className="btn-secondary inline-flex items-center gap-1.5" onClick={() => openSend('whatsapp')}>
+                  <WhatsAppIcon className="size-4 text-[#25D366]" /> {t('sending.whatsappShort')}
+                </button>
+              </>
+            )}
             {canConvert(contract) && (
               <button type="button" className="btn-primary" onClick={() => actions.convert(contract)}>
                 {t('contracts.actions.convert')}
@@ -558,6 +583,9 @@ export default function ContractEditorPage() {
       )}
 
       {(error ?? actionError) && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error ?? actionError}</p>}
+
+      {contract && <SendHistory type="contract" documentId={contract.id} refreshKey={sentKey} />}
+      {sending.dialogs}
 
       {!locked && (
         <div className="sticky bottom-0 -mx-4 flex items-center justify-between gap-2 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border">
