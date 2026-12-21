@@ -171,11 +171,13 @@ export interface ApiDefinition {
     updatePhoto: typeof routes['contracts.update_photo']
   }
   receipts: {
+    exportMany: typeof routes['receipts.export_many']
     index: typeof routes['receipts.index']
     store: typeof routes['receipts.store']
     show: typeof routes['receipts.show']
     update: typeof routes['receipts.update']
     destroy: typeof routes['receipts.destroy']
+    copy: typeof routes['receipts.copy']
     void: typeof routes['receipts.void']
     sign: typeof routes['receipts.sign']
     unsign: typeof routes['receipts.unsign']

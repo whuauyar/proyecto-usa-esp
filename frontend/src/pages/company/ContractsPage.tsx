@@ -9,6 +9,7 @@ import StatusBadge from '../../components/StatusBadge'
 import ActionsMenu from '../../components/estimates/ActionsMenu'
 import { useContractActions } from '../../components/contracts/useContractActions'
 import { CONTRACT_STATUSES } from '../../components/contracts/contractRules'
+import { SendButtons, useDocumentSending } from '../../components/documents/DocumentSending'
 
 const MAX_BATCH = 50
 const KINDS: ContractKind[] = ['pre_contract', 'contract']
@@ -40,8 +41,12 @@ export default function ContractsPage() {
   const [error, setError] = useState<string | null>(null)
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [exporting, setExporting] = useState(false)
+  const [reload, setReload] = useState(0)
+  // Tras enviar: los borradores enviados por correo pasan a Enviado con número definitivo
+  const sending = useDocumentSending('contract', () => setReload((n) => n + 1))
 
   const { itemsFor, dialogs, error: actionError } = useContractActions({
+    onSend: (channel, c) => sending.open[channel]([c.id]),
     onChanged: (c) => setContracts((list) => list.map((x) => (x.id === c.id ? { ...x, ...c } : x))),
     onDeleted: (c) => setContracts((list) => list.filter((x) => x.id !== c.id)),
   })
@@ -56,7 +61,7 @@ export default function ContractsPage() {
       })
       .catch((err) => setError(errorMessage(err)))
       .finally(() => setLoading(false))
-  }, [kind, status])
+  }, [kind, status, reload])
 
   const allSelected = contracts.length > 0 && contracts.every((c) => selected.has(c.id))
   const toggle = (id: number) =>
@@ -133,6 +138,7 @@ export default function ContractsPage() {
           <button type="button" className="btn-secondary px-3 py-1.5" disabled={exporting} onClick={exportSelected}>
             ⬇ {exporting ? t('common.loading') : t('estimates.zipPdf')}
           </button>
+          <SendButtons type="contract" ids={[...selected]} open={sending.open} compact />
           <button type="button" className="ml-auto px-2 text-sm text-slate-500 hover:text-slate-900" onClick={() => setSelected(new Set())}>
             {t('estimates.clearSelection')}
           </button>
@@ -240,6 +246,7 @@ export default function ContractsPage() {
         </>
       )}
       {dialogs}
+      {sending.dialogs}
     </div>
   )
 }

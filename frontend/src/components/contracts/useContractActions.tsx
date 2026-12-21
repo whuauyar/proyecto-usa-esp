@@ -9,7 +9,16 @@ import { SignDialog, VoidContractDialog } from './ContractDialogs'
 import { canConvert, canDeleteContract, canEditContract, canVoidContract } from './contractRules'
 
 /** Acciones de un pre-contrato / contrato (lista y detalle) */
-export function useContractActions({ onChanged, onDeleted }: { onChanged: (c: Contract) => void; onDeleted: (c: Contract) => void }) {
+export function useContractActions({
+  onChanged,
+  onDeleted,
+  onSend,
+}: {
+  onChanged: (c: Contract) => void
+  onDeleted: (c: Contract) => void
+  /** Si se da, el menú ofrece Enviar por correo / WhatsApp (diálogos de useDocumentSending) */
+  onSend?: (channel: 'email' | 'whatsapp', c: Contract) => void
+}) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [voiding, setVoiding] = useState<Contract | null>(null)
@@ -54,6 +63,8 @@ export function useContractActions({ onChanged, onDeleted }: { onChanged: (c: Co
     { key: 'sign', label: `✍ ${t('contracts.actions.sign')}`, onClick: () => actions.sign(c), hidden: !canEditContract(c) },
     { key: 'convert', label: t('contracts.actions.convert'), onClick: () => actions.convert(c), hidden: !canConvert(c) },
     { key: 'copy', label: t('estimates.actions.copy'), onClick: () => actions.copy(c) },
+    { key: 'email', label: t('sending.emailShort'), onClick: () => onSend?.('email', c), hidden: !onSend || c.status === 'void', divider: true },
+    { key: 'whatsapp', label: t('sending.whatsappShort'), onClick: () => onSend?.('whatsapp', c), hidden: !onSend || c.status === 'void' },
     { key: 'print', label: t('estimates.actions.printPdf'), onClick: () => actions.printPdf(c), divider: true },
     { key: 'pdf', label: t('estimates.actions.downloadPdf'), onClick: () => actions.downloadPdf(c) },
     { key: 'delete', label: t('estimates.actions.delete'), onClick: () => actions.remove(c), danger: true, hidden: !canDeleteContract(c), divider: true },

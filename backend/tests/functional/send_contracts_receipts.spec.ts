@@ -247,4 +247,47 @@ test.group('Enviar contratos y recibos por correo o WhatsApp', (group) => {
     assert.lengthOf(setup.body().data.groups, 0)
     assert.equal(setup.body().data.skipped[0].label, 'R-0001')
   })
+
+  test('recibos: copiar (borrador nuevo sin firmas ni fotos) y exportar varios PDF en .zip', async ({
+    client,
+    assert,
+  }) => {
+    const { receipt } = await seed()
+    const token = await login(client, ADMIN)
+    const tokenB = await login(client, OTHER)
+    receipt.merge({ status: 'signed', clientSignature: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=' })
+    await receipt.save()
+
+    const copy = await client
+      .post(`/receipts/${receipt.id}/copy`)
+      .bearerToken(token)
+      .json({ receiptDate: '2026-12-22' })
+    copy.assertStatus(201)
+    const c = copy.body().data
+    assert.equal(c.label, 'R-0002')
+    assert.equal(c.status, 'draft')
+    assert.equal(c.amount, 450.5)
+    assert.equal(c.description, 'Deposit')
+    assert.equal(c.customerId, receipt.customerId)
+    assert.equal(c.receiptDate, '2026-12-22')
+    assert.isNull(c.signatures.client)
+    ;(await client.post(`/receipts/${receipt.id}/copy`).bearerToken(tokenB).json({})).assertStatus(
+      404
+    )
+
+    const zip = await client
+      .post('/receipts/export')
+      .bearerToken(token)
+      .json({ ids: [receipt.id, c.id] })
+    zip.assertStatus(200)
+    assert.equal(zip.header('content-type'), 'application/zip')
+    assert.match(zip.header('content-disposition'), /Recibos-.*\.zip/)
+    ;(
+      await client
+        .post('/receipts/export')
+        .bearerToken(tokenB)
+        .json({ ids: [receipt.id] })
+    ).assertStatus(404)
+  })
 })
+

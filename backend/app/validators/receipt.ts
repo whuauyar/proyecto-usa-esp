@@ -46,3 +46,11 @@ export const updateReceiptValidator = vine.withMetaData<Meta>().create({
 export const voidReceiptValidator = vine.create({
   reason: vine.string().trim().minLength(3).maxLength(500),
 })
+
+export const exportReceiptsValidator = vine.create({
+  ids: vine.array(vine.number().withoutDecimals().min(1)).minLength(1).maxLength(50).distinct(),
+})
+
+export const copyReceiptValidator = vine.create({
+  receiptDate: vine.date({ formats: ['YYYY-MM-DD'] }).optional(),
+})

@@ -116,11 +116,13 @@ export type ScannedRoutes = {
     'contracts.store_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'contracts.destroy_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'contracts.update_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'receipts.export_many': { paramsTuple?: []; params?: {} }
     'receipts.index': { paramsTuple?: []; params?: {} }
     'receipts.store': { paramsTuple?: []; params?: {} }
     'receipts.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'receipts.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'receipts.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'receipts.copy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'receipts.void': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'receipts.sign': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'receipts.unsign': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'role': ParamValue} }
@@ -308,7 +310,9 @@ export type ScannedRoutes = {
     'contracts.convert': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'contracts.sign': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'contracts.store_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'receipts.export_many': { paramsTuple?: []; params?: {} }
     'receipts.store': { paramsTuple?: []; params?: {} }
+    'receipts.copy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'receipts.void': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'receipts.sign': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'receipts.store_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

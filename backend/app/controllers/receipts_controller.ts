@@ -1,6 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import db from '@adonisjs/lucid/services/db'
 import { DateTime } from 'luxon'
+import JSZip from 'jszip'
 import Receipt from '#models/receipt'
 import Customer from '#models/customer'
 import Job from '#models/job'
@@ -33,7 +34,9 @@ import {
 } from '#services/signed_documents'
 import type { SignerRole } from '#services/signed_documents'
 import {
+  copyReceiptValidator,
   createReceiptValidator,
+  exportReceiptsValidator,
   updateReceiptValidator,
   voidReceiptValidator,
 } from '#validators/receipt'
@@ -331,5 +334,71 @@ export default class ReceiptsController {
     ctx.response.header('Content-Disposition', attachment(receiptFileName(receipt), !download))
     ctx.response.header('Cache-Control', 'no-store')
     return ctx.response.send(pdf)
+  }
+
+  /**
+   * POST /receipts/:id/copy { receiptDate? } → recibo nuevo en borrador con los mismos datos
+   * (cliente, obra, monto, concepto, pago). Sin fotos, firmas ni historial.
+   */
+  async copy(ctx: HttpContext) {
+    const company = ctx.tenant.company
+    const source = await findForTenant(Receipt, ctx, ctx.params.id)
+    const { receiptDate } = await ctx.request.validateUsing(copyReceiptValidator)
+    const created = await db.transaction(async (trx) => {
+      await trx.from('companies').where('id', company.id).forUpdate().first()
+      return Receipt.create(
+        {
+          companyId: company.id,
+          number: await nextReceiptNumber(company.id, trx),
+          status: 'draft',
+          receiptDate: receiptDate ?? DateTime.now().startOf('day'),
+          customerId: source.customerId,
+          jobId: source.jobId,
+          contractId: source.contractId,
+          clientName: source.clientName,
+          clientAddress: source.clientAddress,
+          amount: source.amount,
+          description: source.description,
+          details: source.details,
+          paymentMethod: source.paymentMethod,
+          paymentReference: source.paymentReference,
+          notes: source.notes,
+          locale: source.locale,
+        },
+        { client: trx }
+      )
+    })
+    ctx.response.status(201)
+    return { data: receiptJson(await this.load(ctx, created.id)) }
+  }
+
+  /** POST /receipts/export { ids } → .zip con los PDF */
+  async exportMany(ctx: HttpContext) {
+    const { ids } = await ctx.request.validateUsing(exportReceiptsValidator)
+    const receipts = await forTenant(Receipt.query(), ctx)
+      .whereIn('id', ids)
+      .preload('customer')
+      .preload('job')
+      .preload('photos')
+      .preload('contract')
+      .orderBy('receipt_date')
+      .orderBy('id')
+    if (receipts.length !== ids.length) throw new AppError('E_ROW_NOT_FOUND', 404)
+    const zip = new JSZip()
+    const used = new Set<string>()
+    for (const r of receipts) {
+      let name = receiptFileName(r)
+      for (let i = 2; used.has(name); i++) name = receiptFileName(r).replace(/\.pdf$/, ` (${i}).pdf`)
+      used.add(name)
+      zip.file(name, await renderReceiptPdf(ctx.tenant.company, r))
+    }
+    const bytes = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
+    ctx.response.header('Content-Type', 'application/zip')
+    ctx.response.header(
+      'Content-Disposition',
+      attachment(`Recibos-${DateTime.now().toFormat('MM-dd-yyyy')}.zip`)
+    )
+    ctx.response.header('Cache-Control', 'no-store')
+    return ctx.response.send(bytes)
   }
 }

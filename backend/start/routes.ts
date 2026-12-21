@@ -207,7 +207,9 @@ router
     router.patch('contracts/:id/photos/:photoId', [ContractsController, 'updatePhoto'])
 
     // Recibos de pago con fotos Antes/Después y firmas en pantalla
+    router.post('receipts/export', [ReceiptsController, 'exportMany'])
     router.resource('receipts', ReceiptsController).apiOnly()
+    router.post('receipts/:id/copy', [ReceiptsController, 'copy'])
     router.post('receipts/:id/void', [ReceiptsController, 'void'])
     router.post('receipts/:id/signatures', [ReceiptsController, 'sign'])
     router.delete('receipts/:id/signatures/:role', [ReceiptsController, 'unsign'])

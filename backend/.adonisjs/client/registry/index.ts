@@ -680,6 +680,12 @@ const routes = {
     tokens: [[0,"contracts"],[1,"id"],[0,"photos"],[1,"photoId"]],
     types: placeholder as Registry['contracts.update_photo']['types'],
   },
+  'receipts.export_many': {
+    methods: ["POST"],
+    pattern: '/receipts/export',
+    tokens: [[0,"receipts"],[0,"export"]],
+    types: placeholder as Registry['receipts.export_many']['types'],
+  },
   'receipts.index': {
     methods: ["GET","HEAD"],
     pattern: '/receipts',
@@ -709,6 +715,12 @@ const routes = {
     pattern: '/receipts/:id',
     tokens: [[0,"receipts"],[1,"id"]],
     types: placeholder as Registry['receipts.destroy']['types'],
+  },
+  'receipts.copy': {
+    methods: ["POST"],
+    pattern: '/receipts/:id/copy',
+    tokens: [[0,"receipts"],[1,"id"],[0,"copy"]],
+    types: placeholder as Registry['receipts.copy']['types'],
   },
   'receipts.void': {
     methods: ["POST"],

@@ -418,7 +418,7 @@ export default function ReceiptEditorPage() {
   )
 }
 
-function VoidReceiptDialog({ receipt, onClose, onDone }: { receipt: Receipt; onClose: () => void; onDone: (r: Receipt) => void }) {
+export function VoidReceiptDialog({ receipt, onClose, onDone }: { receipt: Receipt; onClose: () => void; onDone: (r: Receipt) => void }) {
   const { t } = useTranslation()
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)

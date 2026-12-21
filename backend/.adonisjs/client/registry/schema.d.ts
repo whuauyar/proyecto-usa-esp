@@ -1464,6 +1464,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/contracts_controller').default['updatePhoto']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'receipts.export_many': {
+    methods: ["POST"]
+    pattern: '/receipts/export'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/receipt').exportReceiptsValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/receipt').exportReceiptsValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['exportMany']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['exportMany']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['exportMany']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'receipts.index': {
     methods: ["GET","HEAD"]
     pattern: '/receipts'
@@ -1527,6 +1540,19 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['destroy']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['destroy']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['destroy']>>>
+    }
+  }
+  'receipts.copy': {
+    methods: ["POST"]
+    pattern: '/receipts/:id/copy'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/receipt').copyReceiptValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/receipt').copyReceiptValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['copy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['copy']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/receipts_controller').default['copy']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'receipts.void': {
