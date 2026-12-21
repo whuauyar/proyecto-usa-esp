@@ -21,6 +21,8 @@ interface Form {
   /** Cliente, dirección y obra se escriben; el servidor los busca por nombre o los crea */
   customerName: string
   address: string
+  /** Se guarda en la ficha del cliente; lo propone "Enviar por correo" */
+  customerEmail: string
   jobName: string
   number: number | ''
   issueDate: string
@@ -51,6 +53,7 @@ export default function EstimateEditorPage() {
   const fromEstimate = (e: Estimate): Form => ({
     customerName: e.customer?.name ?? '',
     address: e.customer?.address ?? e.job?.address ?? '',
+    customerEmail: e.customer?.email ?? '',
     jobName: e.job?.name ?? '',
     number: e.number ?? '',
     issueDate: e.issueDate,
@@ -86,6 +89,7 @@ export default function EstimateEditorPage() {
           setForm({
             customerName: customer?.name ?? '',
             address: customer?.address ?? job?.address ?? '',
+            customerEmail: customer?.email ?? '',
             jobName: job?.name ?? '',
             number: defaults.number,
             issueDate: today(),
@@ -134,8 +138,13 @@ export default function EstimateEditorPage() {
     if (!form) return
     setNotice(false)
     const c = matchCustomer(customerName)
-    // Cliente existente: trae su dirección
-    setForm({ ...form, customerName, address: c ? (c.address ?? '') : form.address })
+    // Cliente existente: trae su dirección y su correo
+    setForm({
+      ...form,
+      customerName,
+      address: c ? (c.address ?? '') : form.address,
+      customerEmail: c ? (c.email ?? '') : form.customerEmail,
+    })
   }
 
   function changeJobName(jobName: string) {
@@ -165,10 +174,16 @@ export default function EstimateEditorPage() {
       setForm(fromEstimate(e))
     },
     onDeleted: () => navigate('/estimates'),
-    send: sending.open,
+    send: { ...sending.open, email: (ids: number[]) => void openEmail(ids) },
   })
   // Solo borradores y enviados se editan; el resto, en solo lectura
   const locked = estimate !== null && !canEdit(estimate)
+
+  /** Lo que se envía es lo guardado (también el correo del cliente): guarda antes si se puede editar */
+  async function openEmail(ids: number[]) {
+    if (!locked && !(await handleSave())) return
+    sending.open.email(ids)
+  }
 
   async function handleSave(e?: FormEvent) {
     e?.preventDefault()
@@ -180,6 +195,7 @@ export default function EstimateEditorPage() {
     const body = {
       ...form,
       address: form.address || null,
+      customerEmail: form.customerEmail.trim() || null,
       number: form.number === '' ? undefined : form.number,
       validUntil: form.validUntil || null,
       termsText: form.termsText || null,
@@ -287,7 +303,7 @@ export default function EstimateEditorPage() {
             )}
             {estimate.status !== 'void' && (
               <>
-                <button type="button" className="btn-secondary" onClick={() => sending.open.email([estimate.id])}>
+                <button type="button" className="btn-secondary" onClick={() => void openEmail([estimate.id])}>
                   ✉ {t('sending.emailShort')}
                 </button>
                 <button type="button" className="btn-secondary inline-flex items-center gap-1.5" onClick={() => sending.open.whatsapp([estimate.id])}>
@@ -389,6 +405,17 @@ export default function EstimateEditorPage() {
         </Field>
         <Field label={t('estimates.fields.address')} error={fieldErrors.address} className="sm:col-span-2">
           <input className="input" value={form.address} disabled={locked} onChange={(e) => set('address', e.target.value)} />
+        </Field>
+        <Field label={t('common.customerEmail')} error={fieldErrors.customerEmail} help={t('common.customerEmailHint')} className="sm:col-span-2">
+          <input
+            className="input"
+            type="email"
+            maxLength={254}
+            autoComplete="off"
+            value={form.customerEmail}
+            disabled={locked}
+            onChange={(e) => set('customerEmail', e.target.value)}
+          />
         </Field>
         <Field label={t('estimates.fields.job')} error={fieldErrors.jobName ?? fieldErrors.jobId} className="sm:col-span-2">
           <input

@@ -177,7 +177,7 @@ export function contractJson(c: Contract) {
     voidReason: c.voidReason,
     voidedAt: c.voidedAt,
     notes: c.notes,
-    customer: c.$preloaded.customer ? (c.customer ? { id: c.customer.id, name: c.customer.name } : null) : undefined,
+    customer: c.$preloaded.customer ? (c.customer ? { id: c.customer.id, name: c.customer.name, email: c.customer.email } : null) : undefined,
     job: c.$preloaded.job ? (c.job ? { id: c.job.id, name: c.job.name, address: c.job.address } : null) : undefined,
     estimate: c.$preloaded.estimate
       ? c.estimate

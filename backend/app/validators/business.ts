@@ -125,6 +125,8 @@ const customerJobFields = {
   customerName: vine.string().trim().minLength(2).maxLength(200).optional(),
   address: text(300),
   jobName: vine.string().trim().minLength(2).maxLength(200).optional(),
+  /** Correo del cliente: se guarda en su ficha */
+  customerEmail: vine.string().trim().email().maxLength(254).nullable().optional(),
 }
 export const createEstimateValidator = vine.withMetaData<Meta>().create({
   jobId: ownedBy('jobs').optional(),

@@ -324,7 +324,7 @@ export interface Contract {
   voidReason: string | null
   voidedAt: string | null
   notes: string | null
-  customer?: { id: number; name: string } | null
+  customer?: { id: number; name: string; email?: string | null } | null
   job?: { id: number; name: string; address: string | null } | null
   estimate?: { id: number; number: number | null; tempNumber: number | null } | null
   fromContract?: { id: number; label: string } | null
@@ -381,7 +381,7 @@ export interface Receipt {
   /** Se cambió después de tener las dos firmas */
   editedAfterSigningAt: string | null
   edits?: ReceiptEdit[]
-  customer?: { id: number; name: string } | null
+  customer?: { id: number; name: string; email?: string | null } | null
   job?: { id: number; name: string; address: string | null } | null
   signatures: DocumentSignatures
   photos?: DocumentPhoto[]

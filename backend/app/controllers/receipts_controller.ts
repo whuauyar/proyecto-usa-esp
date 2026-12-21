@@ -10,7 +10,7 @@ import AppError from '#exceptions/app_error'
 import { findForTenant, forTenant } from '#helpers/tenant'
 import { attachment } from '#services/estimate_numbering'
 import { customerAddress } from '#services/contract_service'
-import { resolveCustomerJob } from '#services/customer_job_resolver'
+import { resolveCustomerJob, saveCustomerEmail } from '#services/customer_job_resolver'
 import { nextCustomerCode } from '#services/customer_codes'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import {
@@ -146,7 +146,7 @@ export default class ReceiptsController {
     const data = await ctx.request.validateUsing(createReceiptValidator, {
       meta: { companyId: company.id },
     })
-    const { jobName, ...fields } = data
+    const { jobName, customerEmail, ...fields } = data
     const related = await this.related(ctx, fields)
     const { contract } = related
     const created = await db.transaction(async (trx) => {
@@ -164,6 +164,7 @@ export default class ReceiptsController {
             trx
           )
         : related
+      await saveCustomerEmail(customer, customerEmail, trx)
       return Receipt.create(
         {
           clientName: contract?.clientName ?? customer?.name ?? null,
@@ -198,7 +199,7 @@ export default class ReceiptsController {
     const data = await ctx.request.validateUsing(updateReceiptValidator, {
       meta: { companyId: company.id },
     })
-    const { customerId, jobId, contractId, receiptDate, jobName, ...rest } = data
+    const { customerId, jobId, contractId, receiptDate, jobName, customerEmail, ...rest } = data
     const related = await this.related(ctx, {
       customerId: customerId === undefined ? receipt.customerId : customerId,
       jobId: jobId === undefined ? receipt.jobId : jobId,
@@ -218,6 +219,7 @@ export default class ReceiptsController {
             trx
           )
         : related
+      await saveCustomerEmail(customer, customerEmail, trx)
       receipt.useTransaction(trx)
       receipt.merge({
         customerId: customer?.id ?? null,

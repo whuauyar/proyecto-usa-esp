@@ -22,6 +22,8 @@ interface Form {
   amount: string
   clientName: string
   clientAddress: string
+  /** Se guarda en la ficha del cliente; lo propone "Enviar por correo" */
+  customerEmail: string
   jobName: string
   description: string
   details: string
@@ -38,6 +40,7 @@ const toForm = (r: Receipt): Form => ({
   amount: String(r.amount),
   clientName: s(r.clientName),
   clientAddress: s(r.clientAddress),
+  customerEmail: s(r.customer?.email),
   jobName: s(r.job?.name),
   description: s(r.description),
   details: s(r.details),
@@ -87,6 +90,7 @@ export default function ReceiptEditorPage() {
             amount: '',
             clientName: '',
             clientAddress: '',
+            customerEmail: '',
             jobName: '',
             description: '',
             details: '',
@@ -142,7 +146,9 @@ export default function ReceiptEditorPage() {
   function changeClientName(clientName: string) {
     const c = matchCustomer(clientName)
     setNotice(false)
-    setForm((f) => (f ? { ...f, clientName, clientAddress: c ? addressOf(c) || f.clientAddress : f.clientAddress } : f))
+    setForm((f) =>
+      f ? { ...f, clientName, clientAddress: c ? addressOf(c) || f.clientAddress : f.clientAddress, customerEmail: c ? s(c.email) : f.customerEmail } : f
+    )
   }
   function chooseContract(contractId: number | null) {
     const k = contracts.find((x) => x.id === contractId)
@@ -179,6 +185,7 @@ export default function ReceiptEditorPage() {
       amount: form.amount === '' ? undefined : Number(form.amount),
       clientName: nul(form.clientName),
       clientAddress: nul(form.clientAddress),
+      customerEmail: nul(form.customerEmail),
       jobName: nul(form.jobName),
       description: nul(form.description),
       details: nul(form.details),
@@ -220,7 +227,10 @@ export default function ReceiptEditorPage() {
   async function openSend(channel: 'email' | 'whatsapp') {
     if (!receipt) return
     // Lo que se envía es lo guardado: guarda antes los cambios pendientes
-    if (receipt.status === 'draft' && !(await handleSave())) return
+    // Un recibo firmado solo se guarda si cambió el correo del cliente
+    const typed = form?.customerEmail.trim().toLowerCase() ?? ''
+    const emailChanged = typed !== '' && typed !== s(receipt.customer?.email)
+    if ((receipt.status === 'draft' || (channel === 'email' && emailChanged)) && !(await handleSave())) return
     sending.open[channel]([receipt.id])
   }
 
@@ -305,6 +315,9 @@ export default function ReceiptEditorPage() {
         </Field>
         <Field label={t('receipts.fields.clientAddress')} error={fieldErrors.clientAddress}>
           <input className="input" maxLength={300} value={form.clientAddress} disabled={locked} onChange={(e) => set('clientAddress', e.target.value)} />
+        </Field>
+        <Field label={t('common.customerEmail')} error={fieldErrors.customerEmail} help={t('common.customerEmailHint')} className="sm:col-span-2">
+          <input className="input" type="email" maxLength={254} autoComplete="off" value={form.customerEmail} disabled={locked} onChange={(e) => set('customerEmail', e.target.value)} />
         </Field>
         <Field label={t('receipts.fields.job')} error={fieldErrors.jobName} help={t('receipts.jobHelp')} className="sm:col-span-2">
           <input className="input" list="receipt-jobs" maxLength={200} value={form.jobName} disabled={locked} placeholder={t('estimates.jobHint')} onChange={(e) => set('jobName', e.target.value)} />

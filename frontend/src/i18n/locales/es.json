@@ -24,7 +24,9 @@
     "actions": "Acciones",
     "logout": "Cerrar sesión",
     "comingSoon": "Próximamente",
-    "optional": "opcional"
+    "optional": "opcional",
+    "customerEmail": "Correo del cliente",
+    "customerEmailHint": "Se guarda en la ficha del cliente; lo usa \"Enviar por correo\"."
   },
   "auth": {
     "title": "Iniciar sesión",

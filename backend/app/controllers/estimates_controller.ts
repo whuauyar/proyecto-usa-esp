@@ -5,7 +5,8 @@ import Estimate from '#models/estimate'
 import type { EstimateStatus } from '#models/estimate'
 import Job from '#models/job'
 import Invoice from '#models/invoice'
-import { resolveCustomerJob } from '#services/customer_job_resolver'
+import { resolveCustomerJob, saveCustomerEmail } from '#services/customer_job_resolver'
+import Customer from '#models/customer'
 import AppError from '#exceptions/app_error'
 import { findForTenant, forTenant } from '#helpers/tenant'
 import { estimateJson, invoiceJson } from '#serializers/business'
@@ -137,7 +138,7 @@ export default class EstimatesController {
     const { lines, ...payload } = await ctx.request.validateUsing(createEstimateValidator, {
       meta: { companyId },
     })
-    const { customerName, address, jobName, ...fields } = payload
+    const { customerName, address, jobName, customerEmail, ...fields } = payload
     const manual = manualCustomerJob({ customerName, address, jobName })
     if (!manual && !fields.jobId) throw missingJob()
 
@@ -147,6 +148,7 @@ export default class EstimatesController {
         : await findForTenant(Job, ctx, fields.jobId!)
       if (!job.customerId) throw jobWithoutCustomer()
       if (await this.numberTaken(companyId, job.id, fields.number)) throw duplicateNumber()
+      await saveCustomerEmail(await Customer.find(job.customerId, { client: trx }), customerEmail, trx)
       const created = await Estimate.create(
         {
           ...fields,
@@ -179,7 +181,7 @@ export default class EstimatesController {
     const { lines, ...payload } = await ctx.request.validateUsing(updateEstimateValidator, {
       meta: { companyId, id: estimate.id },
     })
-    const { customerName, address, jobName, ...fields } = payload
+    const { customerName, address, jobName, customerEmail, ...fields } = payload
     const manual = manualCustomerJob({ customerName, address, jobName })
 
     await db.transaction(async (trx) => {
@@ -202,6 +204,8 @@ export default class EstimatesController {
       }
       if (lines) estimate.merge(await replaceLines('estimate', estimate.id, lines, trx))
       await estimate.save()
+      if (customerEmail && estimate.customerId)
+        await saveCustomerEmail(await Customer.find(estimate.customerId, { client: trx }), customerEmail, trx)
     })
     return { data: estimateJson(await this.load(ctx)) }
   }

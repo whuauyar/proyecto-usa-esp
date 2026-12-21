@@ -33,6 +33,8 @@ const fields = {
   clientName: text(200),
   clientPhone: text(30),
   clientAddress: text(300),
+  /** Correo del cliente: se guarda en su ficha (si no hay cliente, se busca o crea por nombre) */
+  customerEmail: vine.string().trim().email().maxLength(254).nullable().optional(),
   contractorName: text(200),
   contractorPhone: text(30),
   contractorAddress: text(300),

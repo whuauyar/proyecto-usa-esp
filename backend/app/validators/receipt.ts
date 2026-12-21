@@ -27,6 +27,8 @@ const fields = {
   clientAddress: text(300),
   /** Obra escrita a mano: se busca por nombre en el cliente o se crea */
   jobName: text(200),
+  /** Correo del cliente: se guarda en su ficha */
+  customerEmail: vine.string().trim().email().maxLength(254).nullable().optional(),
   description: text(2000),
   details: text(5000),
   paymentMethod: vine.enum(PAYMENT_METHODS).nullable().optional(),

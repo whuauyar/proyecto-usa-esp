@@ -54,7 +54,7 @@ export function receiptJson(r: Receipt) {
     voidedAt: r.voidedAt,
     customer: r.$preloaded.customer
       ? r.customer
-        ? { id: r.customer.id, name: r.customer.name }
+        ? { id: r.customer.id, name: r.customer.name, email: r.customer.email }
         : null
       : undefined,
     job: r.$preloaded.job

@@ -24,7 +24,9 @@
     "actions": "Actions",
     "logout": "Sign out",
     "comingSoon": "Coming soon",
-    "optional": "optional"
+    "optional": "optional",
+    "customerEmail": "Customer email",
+    "customerEmailHint": "Saved on the customer; used by \"Send by email\"."
   },
   "auth": {
     "title": "Sign in",

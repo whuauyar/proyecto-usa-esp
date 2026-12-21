@@ -51,3 +51,44 @@ export async function resolveCustomerJob(
   }
   return { customer, job }
 }
+
+/**
+ * Correo del cliente escrito en el invoice, recibo o contrato: se guarda en la ficha del
+ * cliente (es el que propone "Enviar por correo"). Vacío no borra el que ya tenía.
+ */
+export async function saveCustomerEmail(
+  customer: Customer | null | undefined,
+  email: string | null | undefined,
+  trx?: TransactionClientContract
+) {
+  const value = email?.trim().toLowerCase()
+  if (!customer || !value || customer.email === value) return
+  if (trx) customer.useTransaction(trx)
+  customer.email = value
+  await customer.save()
+}
+
+/** Cliente por nombre (sin distinguir mayúsculas) o uno nuevo con su Customer ID */
+export async function findOrCreateCustomerByName(
+  companyId: number,
+  name: string,
+  data: { address?: string | null; phone?: string | null },
+  trx?: TransactionClientContract
+) {
+  const existing = await Customer.query(trx ? { client: trx } : {})
+    .where('company_id', companyId)
+    .whereRaw('lower(name) = ?', [name.trim().toLowerCase()])
+    .orderBy('id')
+    .first()
+  if (existing) return existing
+  return Customer.create(
+    {
+      companyId,
+      name: name.trim(),
+      address: data.address ?? null,
+      phone: data.phone ?? null,
+      externalCode: await nextCustomerCode(companyId, trx),
+    },
+    trx ? { client: trx } : {}
+  )
+}

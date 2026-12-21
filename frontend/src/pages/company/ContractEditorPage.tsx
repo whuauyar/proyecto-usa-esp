@@ -25,6 +25,8 @@ interface Form {
   clientName: string
   clientPhone: string
   clientAddress: string
+  /** Se guarda en la ficha del cliente; lo propone "Enviar por correo" */
+  customerEmail: string
   contractorName: string
   contractorPhone: string
   contractorAddress: string
@@ -50,6 +52,7 @@ const toForm = (c: Contract): Form => ({
   clientName: s(c.clientName),
   clientPhone: s(c.clientPhone),
   clientAddress: s(c.clientAddress),
+  customerEmail: s(c.customer?.email),
   contractorName: s(c.contractorName),
   contractorPhone: s(c.contractorPhone),
   contractorAddress: s(c.contractorAddress),
@@ -103,6 +106,7 @@ export default function ContractEditorPage() {
             clientName: '',
             clientPhone: '',
             clientAddress: '',
+            customerEmail: '',
             contractorName: company?.legalName || company?.name || '',
             contractorPhone: s(company?.phone),
             contractorAddress: s(company?.address),
@@ -170,7 +174,7 @@ export default function ContractEditorPage() {
             ...f,
             customerId,
             jobId: f.jobId && jobs.find((j) => j.id === f.jobId)?.customerId === customerId ? f.jobId : null,
-            ...(c ? { clientName: c.name, clientPhone: s(c.phone), clientAddress: addressOf(c) } : {}),
+            ...(c ? { clientName: c.name, clientPhone: s(c.phone), clientAddress: addressOf(c), customerEmail: s(c.email) } : {}),
           }
         : f
     )
@@ -215,6 +219,7 @@ export default function ContractEditorPage() {
       clientName: nul(form.clientName),
       clientPhone: nul(form.clientPhone),
       clientAddress: nul(form.clientAddress),
+      customerEmail: nul(form.customerEmail),
       contractorName: nul(form.contractorName),
       contractorPhone: nul(form.contractorPhone),
       contractorAddress: nul(form.contractorAddress),
@@ -404,6 +409,9 @@ export default function ContractEditorPage() {
           </Field>
           <Field label={t('contracts.fields.address')} error={fieldErrors.clientAddress}>
             <input className="input" maxLength={300} value={form.clientAddress} disabled={locked} onChange={(e) => set('clientAddress', e.target.value)} />
+          </Field>
+          <Field label={t('common.customerEmail')} error={fieldErrors.customerEmail} help={t('common.customerEmailHint')}>
+            <input className="input" type="email" maxLength={254} autoComplete="off" value={form.customerEmail} disabled={locked} onChange={(e) => set('customerEmail', e.target.value)} />
           </Field>
         </section>
         <section className="card space-y-3 p-5">

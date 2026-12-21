@@ -289,5 +289,69 @@ test.group('Enviar contratos y recibos por correo o WhatsApp', (group) => {
         .json({ ids: [receipt.id] })
     ).assertStatus(404)
   })
+
+  test('correo del cliente escrito en invoice, recibo y contrato: se guarda en el cliente y lo propone el envío', async ({
+    client,
+    assert,
+  }) => {
+    const { a, customer, contract, receipt } = await seed()
+    const token = await login(client, ADMIN)
+    const setupEmail = async (type: string, id: number) =>
+      (
+        await client.post('/document-sends/setup').bearerToken(token).json({ type, ids: [id] })
+      ).body().data.groups[0].email
+
+    // Invoice con cliente nuevo escrito a mano
+    const inv = await client
+      .post('/estimates')
+      .bearerToken(token)
+      .json({
+        customerName: 'New Owner',
+        jobName: 'Oak St',
+        customerEmail: 'New.Owner@Example.test',
+        number: 1,
+        issueDate: '2026-12-21',
+        lines: [{ description: 'Painting', amount: 500 }],
+      })
+    inv.assertStatus(201)
+    assert.equal(inv.body().data.customer.email, 'new.owner@example.test')
+    assert.equal(await setupEmail('estimate', inv.body().data.id), 'new.owner@example.test')
+    // Correo inválido → 422
+    ;(
+      await client
+        .put(`/estimates/${inv.body().data.id}`)
+        .bearerToken(token)
+        .json({ customerEmail: 'nope' })
+    ).assertStatus(422)
+
+    // Recibo: cambia el correo del cliente existente
+    ;(
+      await client
+        .put(`/receipts/${receipt.id}`)
+        .bearerToken(token)
+        .json({ customerEmail: 'jane.new@owner.test' })
+    ).assertStatus(200)
+    assert.equal((await Customer.findOrFail(customer.id)).email, 'jane.new@owner.test')
+    assert.equal(await setupEmail('receipt', receipt.id), 'jane.new@owner.test')
+
+    // Contrato con cliente elegido
+    const c = await client
+      .put(`/contracts/${contract.id}`)
+      .bearerToken(token)
+      .json({ customerEmail: 'jane@contract.test' })
+    c.assertStatus(200)
+    assert.equal(c.body().data.customer.email, 'jane@contract.test')
+    assert.equal(await setupEmail('contract', contract.id), 'jane@contract.test')
+
+    // Contrato sin cliente pero con nombre: busca o crea el cliente y lo enlaza
+    const loose = await client
+      .post('/contracts')
+      .bearerToken(token)
+      .json({ kind: 'contract', clientName: 'Walk In Client', customerEmail: 'walkin@client.test' })
+    loose.assertStatus(201)
+    const created = await Customer.query().where('company_id', a.id).where('name', 'Walk In Client').firstOrFail()
+    assert.equal(created.email, 'walkin@client.test')
+    assert.equal(loose.body().data.customerId, created.id)
+  })
 })
 

@@ -28,6 +28,7 @@ import {
 } from '#services/contract_service'
 import type { PaymentInput } from '#services/contract_service'
 import { renderContractPdf } from '#services/contract_pdf'
+import { findOrCreateCustomerByName, saveCustomerEmail } from '#services/customer_job_resolver'
 import {
   contractStatusValidator,
   convertContractValidator,
@@ -114,6 +115,25 @@ export default class ContractsController {
     return { job, customer }
   }
 
+  /**
+   * Correo escrito en el contrato: va a la ficha del cliente. Sin cliente elegido pero con
+   * nombre, se busca el cliente por nombre o se crea (con su Customer ID) y queda enlazado.
+   */
+  private async customerForEmail(
+    companyId: number,
+    customer: Customer | null,
+    clientName: string | null | undefined,
+    email: string | null | undefined,
+    data: { address?: string | null; phone?: string | null }
+  ) {
+    if (!email) return customer
+    const target =
+      customer ??
+      (clientName?.trim() ? await findOrCreateCustomerByName(companyId, clientName, data) : null)
+    await saveCustomerEmail(target, email)
+    return target
+  }
+
   async index(ctx: HttpContext) {
     const { kind, status, estimateId } = ctx.request.qs()
     const q = forTenant(Contract.query(), ctx)
@@ -138,11 +158,16 @@ export default class ContractsController {
     const {
       payments = [],
       kind,
-      ...data
+      ...input
     } = await ctx.request.validateUsing(createContractValidator, {
       meta: { companyId: company.id },
     })
-    const { job, customer } = await this.clientData(ctx, data.customerId, data.jobId)
+    const { customerEmail, ...data } = input
+    const { job, customer: chosen } = await this.clientData(ctx, data.customerId, data.jobId)
+    const customer = await this.customerForEmail(company.id, chosen, data.clientName, customerEmail, {
+      address: data.clientAddress,
+      phone: data.clientPhone,
+    })
     const totalPrice = data.totalPrice ?? null
     const rows = normalizePayments(payments as PaymentInput[], totalPrice)
     const created = await db.transaction(async (trx) => {
@@ -176,9 +201,10 @@ export default class ContractsController {
     const company = ctx.tenant.company
     const contract = await findForTenant(Contract, ctx, ctx.params.id)
     if (!EDITABLE.includes(contract.status)) throw new AppError('E_CONTRACT_LOCKED', 409)
-    const { payments, ...data } = await ctx.request.validateUsing(updateContractValidator, {
-      meta: { companyId: company.id },
-    })
+    const { payments, customerEmail, ...data } = await ctx.request.validateUsing(
+      updateContractValidator,
+      { meta: { companyId: company.id } }
+    )
     if (data.jobId !== undefined || data.customerId !== undefined) {
       const { job, customer } = await this.clientData(
         ctx,
@@ -187,6 +213,17 @@ export default class ContractsController {
       )
       if (data.jobId !== undefined) contract.jobId = job?.id ?? null
       contract.customerId = customer?.id ?? null
+    }
+    if (customerEmail) {
+      const current = contract.customerId ? await Customer.find(contract.customerId) : null
+      const customer = await this.customerForEmail(
+        company.id,
+        current,
+        data.clientName ?? contract.clientName,
+        customerEmail,
+        { address: data.clientAddress ?? contract.clientAddress, phone: data.clientPhone ?? contract.clientPhone }
+      )
+      contract.customerId = customer?.id ?? contract.customerId
     }
     const { customerId, jobId, ...rest } = data
     void customerId
