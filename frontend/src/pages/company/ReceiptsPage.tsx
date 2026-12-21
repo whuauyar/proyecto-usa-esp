@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { api, errorMessage } from '../../lib/api'
+import { api, errorMessage, openPdf } from '../../lib/api'
 import type { Receipt, ReceiptStatus } from '../../lib/types'
 import { formatDate, money } from '../../lib/format'
 import PageHeader from '../../components/PageHeader'
@@ -31,6 +31,7 @@ export default function ReceiptsPage() {
 
   const active = receipts.filter((r) => r.status !== 'void')
   const total = active.reduce((s, r) => s + r.amount, 0)
+  const print = (r: Receipt) => openPdf(`/receipts/${r.id}/pdf`).catch((err) => setError(errorMessage(err)))
   const who = (r: Receipt) => r.clientName ?? r.customer?.name ?? '—'
 
   return (
@@ -76,9 +77,21 @@ export default function ReceiptsPage() {
                   <StatusBadge kind="receipt" status={r.status} />
                 </div>
                 <p className="mt-1 truncate text-sm text-slate-600">{who(r)}</p>
-                <div className="mt-1 flex justify-between text-sm">
+                <div className="mt-1 flex items-center justify-between text-sm">
                   <span className="text-slate-500">{formatDate(r.receiptDate)}</span>
-                  <span className="font-medium">{money(r.amount)}</span>
+                  <span className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      className="rounded px-2 py-1 text-slate-600 ring-1 ring-slate-200"
+                      onClick={(e) => {
+                        e.preventDefault()
+                        void print(r)
+                      }}
+                    >
+                      🖨 {t('receipts.print')}
+                    </button>
+                    <span className="font-medium">{money(r.amount)}</span>
+                  </span>
                 </div>
               </Link>
             ))}
@@ -93,6 +106,9 @@ export default function ReceiptsPage() {
                   <th className="px-4 py-2.5">{t('receipts.fields.description')}</th>
                   <th className="px-4 py-2.5">{t('estimates.fields.status')}</th>
                   <th className="px-4 py-2.5 text-right">{t('receipts.fields.amount')}</th>
+                  <th className="w-12 px-2 py-2.5">
+                    <span className="sr-only">{t('receipts.print')}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -106,6 +122,11 @@ export default function ReceiptsPage() {
                       <StatusBadge kind="receipt" status={r.status} />
                     </td>
                     <td className="px-4 py-2.5 text-right font-medium">{money(r.amount)}</td>
+                    <td className="px-2 py-1.5 text-right" onClick={(ev) => ev.stopPropagation()}>
+                      <button type="button" className="rounded px-2 py-1 hover:bg-slate-100" title={t('receipts.print')} aria-label={t('receipts.print')} onClick={() => void print(r)}>
+                        🖨
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -115,6 +136,7 @@ export default function ReceiptsPage() {
                     {t('lines.total')} ({active.length})
                   </td>
                   <td className="px-4 py-2.5 text-right">{money(total)}</td>
+                  <td />
                 </tr>
               </tfoot>
             </table>

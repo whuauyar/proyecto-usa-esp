@@ -5,6 +5,7 @@ import Customer from '#models/customer'
 import Job from '#models/job'
 import Contract from '#models/contract'
 import DocumentPhoto from '#models/document_photo'
+import ReceiptEdit from '#models/receipt_edit'
 
 export const RECEIPT_STATUSES = ['draft', 'signed', 'void'] as const
 export type ReceiptStatus = (typeof RECEIPT_STATUSES)[number]
@@ -33,4 +34,9 @@ export default class Receipt extends ReceiptSchema {
     onQuery: (q) => q.orderBy('stage').orderBy('position').orderBy('id'),
   })
   declare photos: HasMany<typeof DocumentPhoto>
+
+  @hasMany(() => ReceiptEdit, {
+    onQuery: (q) => q.orderBy('created_at', 'desc').orderBy('id', 'desc'),
+  })
+  declare edits: HasMany<typeof ReceiptEdit>
 }

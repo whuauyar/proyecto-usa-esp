@@ -1096,7 +1096,7 @@
     "back": "Receipts",
     "empty": "No receipts yet",
     "create": "Create receipt",
-    "signedInfo": "Signed by both parties: it can no longer be edited. You can still add photos.",
+    "signedInfo": "Signed by both parties. You can still edit it: every change is recorded and the PDF shows it was edited after signing.",
     "fields": {
       "number": "No.",
       "date": "Date",
@@ -1107,7 +1107,8 @@
       "paymentMethod": "Payment method",
       "paymentReference": "Reference",
       "contract": "Contract",
-      "job": "Job"
+      "job": "Job",
+      "details": "Description"
     },
     "descriptionPh": "e.g. Deposit for exterior painting",
     "referenceHelp": "Check no., Zelle confirmation…",
@@ -1123,6 +1124,23 @@
     "confirmDelete": "Delete receipt {{label}} and its photos?",
     "voidTitle": "Void receipt {{label}}",
     "clientHint": "Type or pick a customer",
-    "jobHelp": "Customer and job are saved; a new name creates them."
+    "jobHelp": "Customer and job are saved; a new name creates them.",
+    "detailsPh": "Details of the work done or what the payment covers",
+    "confirmEditSigned": "This receipt is already signed by both parties. The change will be saved and recorded in its history (\"edited after signing\"). Continue?",
+    "editedAfterSigning": "Edited after both signatures (last change {{date}}). See history",
+    "print": "Print",
+    "historyFields": {
+      "receiptDate": "Date",
+      "amount": "Amount",
+      "clientName": "Received from",
+      "clientAddress": "Address",
+      "job": "Job",
+      "description": "For",
+      "details": "Description",
+      "paymentMethod": "Payment method",
+      "paymentReference": "Reference",
+      "notes": "Notes",
+      "locale": "Language"
+    }
   }
 }

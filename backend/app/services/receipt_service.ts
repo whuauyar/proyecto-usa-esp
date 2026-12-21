@@ -36,10 +36,20 @@ export function receiptJson(r: Receipt) {
     clientName: r.clientName,
     clientAddress: r.clientAddress,
     description: r.description,
+    details: r.details,
     amount: Number(r.amount),
     paymentMethod: r.paymentMethod,
     paymentReference: r.paymentReference,
     notes: r.notes,
+    editedAfterSigningAt: r.editedAfterSigningAt?.toISO() ?? null,
+    edits: r.$preloaded.edits
+      ? r.edits.map((e) => ({
+          id: e.id,
+          userName: e.userName,
+          changes: e.changes,
+          createdAt: e.createdAt?.toISO() ?? null,
+        }))
+      : undefined,
     voidReason: r.voidReason,
     voidedAt: r.voidedAt,
     customer: r.$preloaded.customer
@@ -57,4 +67,33 @@ export function receiptJson(r: Receipt) {
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
   }
+}
+
+/** Campos que se comparan para el historial de cambios después de firmar */
+export function receiptSnapshot(r: Receipt, jobName: string | null): Record<string, string | null> {
+  const str = (v: unknown) => (v === null || v === undefined || v === '' ? null : String(v))
+  return {
+    receiptDate: r.receiptDate?.toISODate() ?? null,
+    amount: str(Number(r.amount).toFixed(2)),
+    clientName: str(r.clientName),
+    clientAddress: str(r.clientAddress),
+    job: str(jobName),
+    description: str(r.description),
+    details: str(r.details),
+    paymentMethod: str(r.paymentMethod),
+    paymentReference: str(r.paymentReference),
+    notes: str(r.notes),
+    locale: str(r.locale),
+  }
+}
+
+export function diffSnapshots(
+  before: Record<string, string | null>,
+  after: Record<string, string | null>
+) {
+  const changes: Record<string, { from: string | null; to: string | null }> = {}
+  for (const key of Object.keys(after)) {
+    if (before[key] !== after[key]) changes[key] = { from: before[key], to: after[key] }
+  }
+  return changes
 }

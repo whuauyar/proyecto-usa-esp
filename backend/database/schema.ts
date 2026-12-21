@@ -653,8 +653,25 @@ export class RatingSchema extends BaseModel {
   declare userAgentHash: string | null
 }
 
+export class ReceiptEditSchema extends BaseModel {
+  static $columns = ['changes', 'createdAt', 'id', 'receiptId', 'userId', 'userName'] as const
+  $columns = ReceiptEditSchema.$columns
+  @column()
+  declare changes: any
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare receiptId: number
+  @column()
+  declare userId: number | null
+  @column()
+  declare userName: string | null
+}
+
 export class ReceiptSchema extends BaseModel {
-  static $columns = ['amount', 'clientAddress', 'clientName', 'clientSignature', 'clientSignedAt', 'clientSignerName', 'companyId', 'contractId', 'contractorSignature', 'contractorSignedAt', 'contractorSignerName', 'createdAt', 'customerId', 'description', 'id', 'jobId', 'locale', 'notes', 'number', 'paymentMethod', 'paymentReference', 'receiptDate', 'status', 'updatedAt', 'voidReason', 'voidedAt'] as const
+  static $columns = ['amount', 'clientAddress', 'clientName', 'clientSignature', 'clientSignedAt', 'clientSignerName', 'companyId', 'contractId', 'contractorSignature', 'contractorSignedAt', 'contractorSignerName', 'createdAt', 'customerId', 'description', 'details', 'editedAfterSigningAt', 'id', 'jobId', 'locale', 'notes', 'number', 'paymentMethod', 'paymentReference', 'receiptDate', 'status', 'updatedAt', 'voidReason', 'voidedAt'] as const
   $columns = ReceiptSchema.$columns
   @column()
   declare amount: number
@@ -684,6 +701,10 @@ export class ReceiptSchema extends BaseModel {
   declare customerId: number | null
   @column()
   declare description: string | null
+  @column()
+  declare details: string | null
+  @column.dateTime()
+  declare editedAfterSigningAt: DateTime | null
   @column({ isPrimary: true })
   declare id: number
   @column()

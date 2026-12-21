@@ -5,6 +5,7 @@ import type Receipt from '#models/receipt'
 import { logoNode } from '#services/pdf_service'
 import { photosPdfSection, signatureOf, signaturePdfBlock } from '#services/signed_documents'
 import { receiptLabel } from '#services/receipt_service'
+import { contractLabel } from '#services/contract_service'
 
 /**
  * PDF del recibo: una sola hoja con quién paga, cuánto, por qué y cómo, y las dos
@@ -17,6 +18,10 @@ const L = {
     receivedFrom: 'Received from:',
     address: 'Address:',
     job: 'Job:',
+    details: 'Description:',
+    contract: 'Contract:',
+    customerId: 'Customer ID:',
+    edited: (d: string) => `Edited after both parties signed (last change: ${d}).`,
     amount: 'Amount:',
     concept: 'For:',
     method: 'Payment method:',
@@ -42,6 +47,10 @@ const L = {
     receivedFrom: 'Recibimos de:',
     address: 'Dirección:',
     job: 'Obra:',
+    details: 'Descripción:',
+    contract: 'Contrato:',
+    customerId: 'Customer ID:',
+    edited: (d: string) => `Editado después de las dos firmas (último cambio: ${d}).`,
     amount: 'Monto:',
     concept: 'Concepto:',
     method: 'Forma de pago:',
@@ -81,11 +90,17 @@ export async function renderReceiptPdf(company: Company, receipt: Receipt): Prom
   const rows = [
     row(t.date, fmt(receipt.receiptDate)),
     row(t.receivedFrom, receipt.clientName),
+    row(t.customerId, receipt.$preloaded.customer ? receipt.customer?.externalCode : null),
     row(t.address, receipt.clientAddress),
     row(t.job, receipt.$preloaded.job ? receipt.job?.name : null),
     row(t.concept, receipt.description),
+    row(t.details, receipt.details),
     row(t.method, receipt.paymentMethod ? t.methods[receipt.paymentMethod] : null),
     row(t.reference, receipt.paymentReference),
+    row(
+      t.contract,
+      receipt.$preloaded.contract && receipt.contract ? contractLabel(receipt.contract) : null
+    ),
   ].filter(Boolean)
 
   const companyLines = [
@@ -94,11 +109,15 @@ export async function renderReceiptPdf(company: Company, receipt: Receipt): Prom
     { text: [company.phone, company.email].filter(Boolean).join(' · '), fontSize: 8 },
   ].filter(Boolean)
 
-  const photos = await photosPdfSection(receipt.photos ?? [], {
-    title: `${t.photos} · ${label}`,
-    before: t.before,
-    after: t.after,
-  })
+  const photos = await photosPdfSection(
+    receipt.photos ?? [],
+    {
+      title: `${t.photos} · ${label}`,
+      before: t.before,
+      after: t.after,
+    },
+    { newPage: false, perRow: 3 }
+  )
 
   const definition: any = {
     pageSize: 'LETTER',
@@ -150,6 +169,14 @@ export async function renderReceiptPdf(company: Company, receipt: Receipt): Prom
       },
       rows.length ? { table: { widths: [110, '*'], body: rows }, layout: 'noBorders' } : null,
       receipt.notes ? { text: receipt.notes, italics: true, margin: [0, 10, 0, 0] } : null,
+      receipt.editedAfterSigningAt
+        ? {
+            text: t.edited(fmt(receipt.editedAfterSigningAt) ?? ''),
+            fontSize: 8,
+            color: '#b45309',
+            margin: [0, 8, 0, 0],
+          }
+        : null,
       signaturePdfBlock(t.clientSig, t.date, signatureOf(receipt, 'client'), (d) => fmt(d)),
       signaturePdfBlock(t.contractorSig, t.date, signatureOf(receipt, 'contractor'), (d) => fmt(d)),
       ...photos,

@@ -22,6 +22,7 @@ interface Form {
   clientAddress: string
   jobName: string
   description: string
+  details: string
   paymentMethod: PaymentMethod | ''
   paymentReference: string
   notes: string
@@ -37,6 +38,7 @@ const toForm = (r: Receipt): Form => ({
   clientAddress: s(r.clientAddress),
   jobName: s(r.job?.name),
   description: s(r.description),
+  details: s(r.details),
   paymentMethod: r.paymentMethod ?? '',
   paymentReference: s(r.paymentReference),
   notes: s(r.notes),
@@ -85,6 +87,7 @@ export default function ReceiptEditorPage() {
             clientAddress: '',
             jobName: '',
             description: '',
+            details: '',
             paymentMethod: '',
             paymentReference: '',
             notes: '',
@@ -111,7 +114,9 @@ export default function ReceiptEditorPage() {
     setReceipt(r)
     setForm(toForm(r))
   }
-  const locked = receipt !== null && receipt.status !== 'draft'
+  // Firmado también se edita (queda historial); solo un recibo anulado es de solo lectura
+  const locked = receipt?.status === 'void'
+  const signed = receipt?.status === 'signed'
 
   if (!form) {
     return error ? <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p> : <p className="text-sm text-slate-500">{t('common.loading')}</p>
@@ -155,6 +160,7 @@ export default function ReceiptEditorPage() {
   async function handleSave(e?: FormEvent) {
     e?.preventDefault()
     if (!form || locked) return
+    if (signed && !confirm(t('receipts.confirmEditSigned'))) return
     setSaving(true)
     setError(null)
     setNotice(false)
@@ -167,6 +173,7 @@ export default function ReceiptEditorPage() {
       clientAddress: nul(form.clientAddress),
       jobName: nul(form.jobName),
       description: nul(form.description),
+      details: nul(form.details),
       paymentMethod: form.paymentMethod || null,
       paymentReference: nul(form.paymentReference),
       notes: nul(form.notes),
@@ -233,7 +240,28 @@ export default function ReceiptEditorPage() {
       {receipt?.status === 'void' && (
         <p className="rounded-lg bg-slate-100 p-3 text-sm text-slate-700">{t('estimates.voidedInfo', { date: formatDate(receipt.voidedAt), reason: receipt.voidReason })}</p>
       )}
-      {receipt?.status === 'signed' && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{t('receipts.signedInfo')}</p>}
+      {signed && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{t('receipts.signedInfo')}</p>}
+      {receipt?.editedAfterSigningAt && (
+        <details className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+          <summary className="cursor-pointer">⚠️ {t('receipts.editedAfterSigning', { date: new Date(receipt.editedAfterSigningAt).toLocaleString() })}</summary>
+          <ul className="mt-2 space-y-2">
+            {(receipt.edits ?? []).map((e) => (
+              <li key={e.id}>
+                <p className="font-medium">
+                  {e.createdAt ? new Date(e.createdAt).toLocaleString() : ''} · {e.userName}
+                </p>
+                <ul className="ml-4 list-disc">
+                  {Object.entries(e.changes).map(([field, c]) => (
+                    <li key={field}>
+                      {t(`receipts.historyFields.${field}`, { defaultValue: field })}: <span className="line-through">{c.from ?? '—'}</span> → {c.to ?? '—'}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
 
       <section className="card grid gap-4 p-5 sm:grid-cols-2">
         <Field label={`${t('receipts.fields.amount')} *`} error={fieldErrors.amount}>
@@ -264,6 +292,10 @@ export default function ReceiptEditorPage() {
         <Field label={t('receipts.fields.description')} error={fieldErrors.description} className="sm:col-span-2">
           <input className="input" maxLength={2000} placeholder={t('receipts.descriptionPh')} value={form.description} disabled={locked} onChange={(e) => set('description', e.target.value)} />
           <TranslateButton className="mt-1" value={form.description} disabled={locked} onChange={(text) => set('description', text.slice(0, 2000))} />
+        </Field>
+        <Field label={t('receipts.fields.details')} error={fieldErrors.details} className="sm:col-span-2">
+          <textarea className="input min-h-24" maxLength={5000} placeholder={t('receipts.detailsPh')} value={form.details} disabled={locked} onChange={(e) => set('details', e.target.value)} />
+          <TranslateButton className="mt-1" value={form.details} disabled={locked} onChange={(text) => set('details', text.slice(0, 5000))} />
         </Field>
         <Field label={t('receipts.fields.paymentMethod')} error={fieldErrors.paymentMethod}>
           <select className="input" value={form.paymentMethod} disabled={locked} onChange={(e) => set('paymentMethod', e.target.value as PaymentMethod | '')}>
@@ -321,7 +353,7 @@ export default function ReceiptEditorPage() {
             <DocumentSignatures<Receipt>
               basePath={`/receipts/${receipt.id}`}
               signatures={receipt.signatures}
-              editable={!locked}
+              editable={receipt.status === 'draft'}
               clientName={form.clientName || receipt.clientName}
               onChanged={apply}
               beforeSign={async () => {
@@ -339,7 +371,7 @@ export default function ReceiptEditorPage() {
       {!locked && (
         <div className="sticky bottom-0 -mx-4 flex items-center justify-between gap-2 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border">
           <div>
-            {receipt && (
+            {receipt?.status === 'draft' && (
               <button type="button" className="btn-danger" onClick={remove}>
                 {t('doc.delete')}
               </button>

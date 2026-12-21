@@ -239,7 +239,26 @@ test.group('Firmas en pantalla, fotos Antes/Después y recibos', (group) => {
     assert.equal(signed.status, 'signed')
     assert.equal(signed.photos.length, 1)
 
-    ;(await client.put(`/receipts/${r.id}`).bearerToken(token).json({ amount: 1 })).assertStatus(409)
+    // Firmado se puede editar, pero queda el historial y la marca "editado después de firmar"
+    assert.isNull(signed.editedAfterSigningAt)
+    const afterSign = await client
+      .put(`/receipts/${r.id}`)
+      .bearerToken(token)
+      .json({ amount: 450, details: 'Two coats on the porch' })
+    afterSign.assertStatus(200)
+    const e = afterSign.body().data
+    assert.equal(e.status, 'signed')
+    assert.equal(e.amount, 450)
+    assert.equal(e.details, 'Two coats on the porch')
+    assert.isNotNull(e.editedAfterSigningAt)
+    assert.lengthOf(e.edits, 1)
+    assert.equal(e.edits[0].userName, 'Bob Builder')
+    assert.deepEqual(e.edits[0].changes.amount, { from: '400.00', to: '450.00' })
+    assert.deepEqual(e.edits[0].changes.details, { from: null, to: 'Two coats on the porch' })
+    // Guardar sin cambios no agrega historial; las firmas siguen bloqueadas
+    const same = await client.put(`/receipts/${r.id}`).bearerToken(token).json({ amount: 450 })
+    assert.lengthOf(same.body().data.edits, 1)
+    ;(await client.delete(`/receipts/${r.id}/signatures/client`).bearerToken(token)).assertStatus(409)
     ;(await client.delete(`/receipts/${r.id}`).bearerToken(token)).assertStatus(409)
 
     const pdf = await client.get(`/receipts/${r.id}/pdf`).bearerToken(token)
@@ -249,6 +268,8 @@ test.group('Firmas en pantalla, fotos Antes/Después y recibos', (group) => {
     const voided = await client.post(`/receipts/${r.id}/void`).bearerToken(token).json({ reason: 'Wrong amount' })
     voided.assertStatus(200)
     assert.equal(voided.body().data.status, 'void')
+    // Anulado ya no se edita
+    ;(await client.put(`/receipts/${r.id}`).bearerToken(token).json({ amount: 5 })).assertStatus(409)
 
     // Un borrador sí se borra, con sus fotos
     const draftId = second.body().data.id

@@ -1096,7 +1096,7 @@
     "back": "Recibos",
     "empty": "Aún no hay recibos",
     "create": "Crear recibo",
-    "signedInfo": "Firmado por las dos partes: ya no se puede editar. Aún puedes agregar fotos.",
+    "signedInfo": "Firmado por las dos partes. Aún puedes editarlo: cada cambio queda registrado y el PDF indica que se editó después de firmar.",
     "fields": {
       "number": "N.º",
       "date": "Fecha",
@@ -1107,7 +1107,8 @@
       "paymentMethod": "Forma de pago",
       "paymentReference": "Referencia",
       "contract": "Contrato",
-      "job": "Obra"
+      "job": "Obra",
+      "details": "Descripción"
     },
     "descriptionPh": "p. ej. Depósito pintura exterior",
     "referenceHelp": "N.º de cheque, confirmación Zelle…",
@@ -1123,6 +1124,23 @@
     "confirmDelete": "¿Eliminar el recibo {{label}} y sus fotos?",
     "voidTitle": "Anular recibo {{label}}",
     "clientHint": "Escribe o elige un cliente",
-    "jobHelp": "Cliente y obra se guardan; un nombre nuevo los crea."
+    "jobHelp": "Cliente y obra se guardan; un nombre nuevo los crea.",
+    "detailsPh": "Detalle del trabajo realizado o de lo que cubre el pago",
+    "confirmEditSigned": "Este recibo ya tiene las dos firmas. El cambio se guardará y quedará en su historial (\"editado después de firmar\"). ¿Continuar?",
+    "editedAfterSigning": "Editado después de las dos firmas (último cambio {{date}}). Ver historial",
+    "print": "Imprimir",
+    "historyFields": {
+      "receiptDate": "Fecha",
+      "amount": "Monto",
+      "clientName": "Recibimos de",
+      "clientAddress": "Dirección",
+      "job": "Obra",
+      "description": "Concepto",
+      "details": "Descripción",
+      "paymentMethod": "Forma de pago",
+      "paymentReference": "Referencia",
+      "notes": "Notas",
+      "locale": "Idioma"
+    }
   }
 }

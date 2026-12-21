@@ -369,14 +369,25 @@ export interface Receipt {
   clientName: string | null
   clientAddress: string | null
   description: string | null
+  details: string | null
   amount: number
   paymentMethod: PaymentMethod | null
   paymentReference: string | null
   notes: string | null
   voidReason: string | null
   voidedAt: string | null
+  /** Se cambió después de tener las dos firmas */
+  editedAfterSigningAt: string | null
+  edits?: ReceiptEdit[]
   customer?: { id: number; name: string } | null
   job?: { id: number; name: string; address: string | null } | null
   signatures: DocumentSignatures
   photos?: DocumentPhoto[]
+}
+
+export interface ReceiptEdit {
+  id: number
+  userName: string | null
+  changes: Record<string, { from: string | null; to: string | null }>
+  createdAt: string | null
 }

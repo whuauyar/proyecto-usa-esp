@@ -12,7 +12,14 @@ import { customerAddress } from '#services/contract_service'
 import { resolveCustomerJob } from '#services/customer_job_resolver'
 import { nextCustomerCode } from '#services/customer_codes'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
-import { nextReceiptNumber, receiptFileName, receiptJson } from '#services/receipt_service'
+import {
+  diffSnapshots,
+  nextReceiptNumber,
+  receiptFileName,
+  receiptJson,
+  receiptSnapshot,
+} from '#services/receipt_service'
+import ReceiptEdit from '#models/receipt_edit'
 import { renderReceiptPdf } from '#services/receipt_pdf'
 import {
   addDocumentPhoto,
@@ -47,6 +54,8 @@ export default class ReceiptsController {
     await receipt.load('customer')
     await receipt.load('job')
     await receipt.load('photos')
+    await receipt.load('edits')
+    await receipt.load('contract')
     return receipt
   }
 
@@ -173,7 +182,12 @@ export default class ReceiptsController {
   async update(ctx: HttpContext) {
     const company = ctx.tenant.company
     const receipt = await findForTenant(Receipt, ctx, ctx.params.id)
-    this.editable(receipt)
+    // Firmado también se edita (lo pidió William), pero queda el historial de cambios
+    if (receipt.status === 'void') throw new AppError('E_RECEIPT_LOCKED', 409)
+    const signed = receipt.status === 'signed'
+    const jobNameOf = async (jobId: number | null) =>
+      jobId ? ((await Job.find(jobId))?.name ?? null) : null
+    const before = receiptSnapshot(receipt, await jobNameOf(receipt.jobId))
     const data = await ctx.request.validateUsing(updateReceiptValidator, {
       meta: { companyId: company.id },
     })
@@ -205,6 +219,22 @@ export default class ReceiptsController {
       })
       if (receiptDate) receipt.receiptDate = receiptDate
       receipt.merge(defined(rest))
+      if (signed) {
+        const changes = diffSnapshots(before, receiptSnapshot(receipt, job?.name ?? null))
+        if (Object.keys(changes).length) {
+          const user = ctx.auth.getUserOrFail()
+          await ReceiptEdit.create(
+            {
+              receiptId: receipt.id,
+              userId: user.id,
+              userName: user.fullName || user.email,
+              changes,
+            },
+            { client: trx }
+          )
+          receipt.editedAfterSigningAt = DateTime.now()
+        }
+      }
       await receipt.save()
     })
     return { data: receiptJson(await this.load(ctx)) }

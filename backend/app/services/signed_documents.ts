@@ -207,31 +207,38 @@ export async function photoForPdf(p: DocumentPhoto): Promise<string | null> {
 /** Fotos Antes / Después para el PDF, en dos columnas por fila */
 export async function photosPdfSection(
   photos: DocumentPhoto[],
-  labels: { title: string; before: string; after: string }
+  labels: { title: string; before: string; after: string },
+  { newPage = true, perRow = 2 } = {}
 ) {
   if (!photos.length) return []
-  const blocks: any[] = [
-    { text: labels.title, bold: true, fontSize: 12, margin: [0, 0, 0, 6], pageBreak: 'before' },
-  ]
+  const width = perRow === 3 ? 160 : 250
+  const blocks: any[] = []
+  // El título y el nombre de cada grupo van pegados a su primera fila de fotos
+  let heading: any[] = [{ text: labels.title, bold: true, fontSize: 12, margin: [0, 0, 0, 2] }]
   for (const stage of ['before', 'after'] as const) {
     const list = photos.filter((p) => p.stage === stage)
     if (!list.length) continue
-    blocks.push({
+    const images = (await Promise.all(list.map(photoForPdf))).filter((x): x is string => Boolean(x))
+    const label = {
       text: stage === 'before' ? labels.before : labels.after,
       bold: true,
-      margin: [0, 8, 0, 4],
-    })
-    const images = (await Promise.all(list.map(photoForPdf))).filter((x): x is string => Boolean(x))
-    for (let i = 0; i < images.length; i += 2) {
-      blocks.push({
-        columns: [0, 1].map((j) =>
-          images[i + j] ? { image: images[i + j], fit: [250, 190] } : { text: '' }
+      margin: [0, 6, 0, 4],
+    }
+    for (let i = 0; i < images.length || i === 0; i += perRow) {
+      const row = {
+        columns: Array.from({ length: perRow }, (_, j) =>
+          images[i + j] ? { image: images[i + j], fit: [width, (width * 3) / 4] } : { text: '' }
         ),
         columnGap: 12,
         margin: [0, 0, 0, 8],
-        unbreakable: true,
-      })
+      }
+      blocks.push({ stack: i === 0 ? [...heading, label, row] : [row], unbreakable: true })
+      heading = []
     }
+  }
+  if (blocks.length) {
+    blocks[0].margin = [0, newPage ? 0 : 16, 0, 0]
+    if (newPage) blocks[0].pageBreak = 'before'
   }
   return blocks
 }
@@ -262,7 +269,7 @@ export function signaturePdfBlock(
         width: '*',
         stack: [
           { text: label },
-          { image: signature.image, fit: [220, 70], margin: [0, 2, 0, 0] },
+          { image: signature.image, fit: [200, 55], margin: [0, 2, 0, 0] },
           { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 240, y2: 0, lineWidth: 0.7 }] },
           signature.name ? { text: signature.name, fontSize: 9, margin: [0, 2, 0, 0] } : null,
         ].filter(Boolean),
