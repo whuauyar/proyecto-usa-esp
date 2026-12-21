@@ -5,6 +5,7 @@ import Estimate from '#models/estimate'
 import type { EstimateStatus } from '#models/estimate'
 import Job from '#models/job'
 import Invoice from '#models/invoice'
+import { resolveCustomerJob } from '#services/customer_job_resolver'
 import AppError from '#exceptions/app_error'
 import { findForTenant, forTenant } from '#helpers/tenant'
 import { estimateJson, invoiceJson } from '#serializers/business'
@@ -53,6 +54,23 @@ async function hasActiveInvoice(estimate: Estimate) {
 const EDITABLE: EstimateStatus[] = ['draft', 'sent']
 /** Se anulan (conservando el número) los enviados, aprobados y rechazados */
 const VOIDABLE: EstimateStatus[] = ['sent', 'approved', 'rejected', 'invoiced']
+
+/** Cliente y obra escritos a mano: hacen falta los dos nombres (la dirección es opcional) */
+function manualCustomerJob(input: { customerName?: string; address?: string | null; jobName?: string }) {
+  if (!input.customerName && !input.jobName) return null
+  const missing = [
+    !input.customerName && { field: 'customerName', rule: 'required', message: 'Required' },
+    !input.jobName && { field: 'jobName', rule: 'required', message: 'Required' },
+  ].filter(Boolean) as { field: string; rule: string; message: string }[]
+  if (missing.length) throw new vineErrors.E_VALIDATION_ERROR(missing)
+  return { customerName: input.customerName!, address: input.address, jobName: input.jobName! }
+}
+
+function missingJob() {
+  return new vineErrors.E_VALIDATION_ERROR([
+    { field: 'jobName', rule: 'required', message: 'Required' },
+  ])
+}
 
 function jobWithoutCustomer() {
   return new vineErrors.E_VALIDATION_ERROR([
@@ -119,14 +137,24 @@ export default class EstimatesController {
     const { lines, ...payload } = await ctx.request.validateUsing(createEstimateValidator, {
       meta: { companyId },
     })
-    const job = await findForTenant(Job, ctx, payload.jobId)
-    if (!job.customerId) throw jobWithoutCustomer()
-    const customerId = job.customerId
-    if (await this.numberTaken(companyId, job.id, payload.number)) throw duplicateNumber()
+    const { customerName, address, jobName, ...fields } = payload
+    const manual = manualCustomerJob({ customerName, address, jobName })
+    if (!manual && !fields.jobId) throw missingJob()
 
     const estimate = await db.transaction(async (trx) => {
+      const job = manual
+        ? (await resolveCustomerJob(companyId, manual, trx)).job
+        : await findForTenant(Job, ctx, fields.jobId!)
+      if (!job.customerId) throw jobWithoutCustomer()
+      if (await this.numberTaken(companyId, job.id, fields.number)) throw duplicateNumber()
       const created = await Estimate.create(
-        { ...payload, companyId, customerId, status: payload.status ?? 'draft' },
+        {
+          ...fields,
+          jobId: job.id,
+          companyId,
+          customerId: job.customerId,
+          status: fields.status ?? 'draft',
+        },
         { client: trx }
       )
       const totals = await replaceLines('estimate', created.id, lines, trx)
@@ -151,18 +179,27 @@ export default class EstimatesController {
     const { lines, ...payload } = await ctx.request.validateUsing(updateEstimateValidator, {
       meta: { companyId, id: estimate.id },
     })
-    const job = payload.jobId ? await findForTenant(Job, ctx, payload.jobId) : null
-    if (job && !job.customerId) throw jobWithoutCustomer()
-    const jobId = job?.id ?? estimate.jobId
-    const number = payload.number ?? estimate.number
-    if (number !== null && (await this.numberTaken(companyId, jobId, number, estimate.id))) {
-      throw duplicateNumber()
-    }
+    const { customerName, address, jobName, ...fields } = payload
+    const manual = manualCustomerJob({ customerName, address, jobName })
 
     await db.transaction(async (trx) => {
+      const job = manual
+        ? (await resolveCustomerJob(companyId, manual, trx)).job
+        : fields.jobId
+          ? await findForTenant(Job, ctx, fields.jobId)
+          : null
+      if (job && !job.customerId) throw jobWithoutCustomer()
+      const jobId = job?.id ?? estimate.jobId
+      const number = fields.number ?? estimate.number
+      if (number !== null && (await this.numberTaken(companyId, jobId, number, estimate.id))) {
+        throw duplicateNumber()
+      }
       estimate.useTransaction(trx)
-      estimate.merge(payload)
-      if (job?.customerId) estimate.customerId = job.customerId
+      estimate.merge(fields)
+      if (job?.customerId) {
+        estimate.jobId = job.id
+        estimate.customerId = job.customerId
+      }
       if (lines) estimate.merge(await replaceLines('estimate', estimate.id, lines, trx))
       await estimate.save()
     })

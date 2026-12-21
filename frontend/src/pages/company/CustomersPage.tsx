@@ -17,7 +17,7 @@ const EMPTY: Form = {
   phone: null,
   notes: null,
 }
-const TEXT_FIELDS = ['address', 'cityStateZip', 'externalCode', 'email', 'phone'] as const
+const TEXT_FIELDS = ['address', 'cityStateZip', 'email', 'phone'] as const
 
 export default function CustomersPage() {
   const { t } = useTranslation()
@@ -169,6 +169,10 @@ function CustomerModal({
           <input className="input" required value={form.name} onChange={(e) => set('name', e.target.value)} autoFocus />
         </Field>
         <div className="grid gap-3 sm:grid-cols-2">
+          {/* Customer ID: lo genera el sistema (1.001, 1.002…) y no se edita */}
+          <Field label={t('customers.fields.externalCode')}>
+            <input className="input bg-slate-50 font-mono" value={form.externalCode ?? ''} placeholder={t('customers.autoCode')} readOnly disabled />
+          </Field>
           {TEXT_FIELDS.map((key) => (
             <Field key={key} label={t(`customers.fields.${key}`)} error={fieldErrors[key]}>
               <input

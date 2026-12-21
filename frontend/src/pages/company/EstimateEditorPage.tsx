@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError, errorMessage } from '../../lib/api'
-import type { DocLine, Estimate, EstimateStatus, Job } from '../../lib/types'
+import type { Customer, DocLine, Estimate, EstimateStatus, Job } from '../../lib/types'
 import { formatDate, today } from '../../lib/format'
 import { followHeaderDate } from '../../lib/lineDates'
 import TranslateButton from '../../components/TranslateButton'
@@ -18,7 +18,10 @@ import { canDelete, canEdit, canVoid, needsNumber, TRANSITIONS } from '../../com
 import { useEstimateActions } from '../../components/estimates/useEstimateActions'
 
 interface Form {
-  jobId: number
+  /** Cliente, dirección y obra se escriben; el servidor los busca por nombre o los crea */
+  customerName: string
+  address: string
+  jobName: string
   number: number | ''
   issueDate: string
   validUntil: string
@@ -36,6 +39,7 @@ export default function EstimateEditorPage() {
   const navigate = useNavigate()
 
   const [jobs, setJobs] = useState<Job[]>([])
+  const [customers, setCustomers] = useState<Customer[]>([])
   const [estimate, setEstimate] = useState<Estimate | null>(null)
   const [form, setForm] = useState<Form | null>(null)
   const [saving, setSaving] = useState(false)
@@ -45,7 +49,9 @@ export default function EstimateEditorPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
   const fromEstimate = (e: Estimate): Form => ({
-    jobId: e.jobId,
+    customerName: e.customer?.name ?? '',
+    address: e.customer?.address ?? e.job?.address ?? '',
+    jobName: e.job?.name ?? '',
     number: e.number ?? '',
     issueDate: e.issueDate,
     validUntil: e.validUntil ?? '',
@@ -61,11 +67,15 @@ export default function EstimateEditorPage() {
     async function init() {
       try {
         // Solo obras con cliente se pueden presupuestar
-        const jobList = (await api<Job[]>('/jobs')).filter((j) => j.customerId)
+        const [jobList, customerList] = await Promise.all([api<Job[]>('/jobs'), api<Customer[]>('/customers')])
         if (cancelled) return
-        setJobs(jobList)
+        setJobs(jobList.filter((j) => j.customerId))
+        setCustomers(customerList)
         if (isNew) {
-          const jobId = Number(searchParams.get('jobId')) || jobList[0]?.id || 0
+          // Desde una obra (?jobId=) se rellenan su cliente, dirección y nombre
+          const jobId = Number(searchParams.get('jobId')) || 0
+          const job = jobList.find((j) => j.id === jobId)
+          const customer = customerList.find((c) => c.id === job?.customerId)
           const defaults = jobId
             ? await api<{ number: number; termsText: string | null; reminderText: string | null }>(
                 `/estimates/defaults?jobId=${jobId}`
@@ -74,7 +84,9 @@ export default function EstimateEditorPage() {
           if (cancelled) return
           setEstimate(null)
           setForm({
-            jobId,
+            customerName: customer?.name ?? '',
+            address: customer?.address ?? job?.address ?? '',
+            jobName: job?.name ?? '',
             number: defaults.number,
             issueDate: today(),
             validUntil: '',
@@ -99,17 +111,38 @@ export default function EstimateEditorPage() {
     }
   }, [id, isNew, searchParams])
 
-  async function changeJob(jobId: number) {
-    if (!form) return
-    setForm({ ...form, jobId })
-    if (isNew) {
-      try {
-        const d = await api<{ number: number }>(`/estimates/defaults?jobId=${jobId}`)
-        setForm((f) => (f ? { ...f, jobId, number: d.number } : f))
-      } catch {
-        /* se mantiene el número actual */
-      }
+  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+  const matchCustomer = (name: string) => customers.find((c) => same(c.name, name))
+  const matchJob = (customerName: string, jobName: string) => {
+    const c = matchCustomer(customerName)
+    return c ? jobs.find((j) => j.customerId === c.id && same(j.name, jobName)) : undefined
+  }
+
+  /** Nuevo invoice: número sugerido de la obra (si ya existe) o 1 para una obra nueva */
+  async function suggestNumber(customerName: string, jobName: string) {
+    if (!isNew) return
+    const job = matchJob(customerName, jobName)
+    try {
+      const d = job ? await api<{ number: number }>(`/estimates/defaults?jobId=${job.id}`) : { number: 1 }
+      setForm((f) => (f && same(f.jobName, jobName) && same(f.customerName, customerName) ? { ...f, number: d.number } : f))
+    } catch {
+      /* se mantiene el número actual */
     }
+  }
+
+  function changeCustomer(customerName: string) {
+    if (!form) return
+    setNotice(false)
+    const c = matchCustomer(customerName)
+    // Cliente existente: trae su dirección
+    setForm({ ...form, customerName, address: c ? (c.address ?? '') : form.address })
+  }
+
+  function changeJobName(jobName: string) {
+    if (!form) return
+    setNotice(false)
+    setForm({ ...form, jobName })
+    void suggestNumber(form.customerName, jobName)
   }
 
   const [numberFor, setNumberFor] = useState<EstimateStatus | null>(null)
@@ -146,6 +179,7 @@ export default function EstimateEditorPage() {
     setFieldErrors({})
     const body = {
       ...form,
+      address: form.address || null,
       number: form.number === '' ? undefined : form.number,
       validUntil: form.validUntil || null,
       termsText: form.termsText || null,
@@ -212,7 +246,6 @@ export default function EstimateEditorPage() {
     )
   }
 
-  const selectedJob = jobs.find((j) => j.id === form.jobId)
   const set = <K extends keyof Form>(key: K, value: Form[K]) => {
     setNotice(false)
     setForm({ ...form, [key]: value })
@@ -337,15 +370,43 @@ export default function EstimateEditorPage() {
       )}
 
       <section className="card grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
-        <Field label={t('estimates.fields.job')} error={fieldErrors.jobId} className="sm:col-span-2">
-          <select className="input" value={form.jobId} disabled={locked} onChange={(e) => changeJob(Number(e.target.value))}>
-            {jobs.length === 0 && <option value={0}>—</option>}
-            {jobs.map((j) => (
-              <option key={j.id} value={j.id}>
-                {j.name} — {j.customer?.name}
-              </option>
+        <Field label={t('estimates.fields.customer')} error={fieldErrors.customerName} className="sm:col-span-2">
+          <input
+            className="input"
+            list="invoice-customers"
+            required
+            value={form.customerName}
+            disabled={locked}
+            placeholder={t('estimates.customerHint')}
+            onChange={(e) => changeCustomer(e.target.value)}
+            onBlur={() => void suggestNumber(form.customerName, form.jobName)}
+          />
+          <datalist id="invoice-customers">
+            {customers.map((c) => (
+              <option key={c.id} value={c.name} />
             ))}
-          </select>
+          </datalist>
+        </Field>
+        <Field label={t('estimates.fields.address')} error={fieldErrors.address} className="sm:col-span-2">
+          <input className="input" value={form.address} disabled={locked} onChange={(e) => set('address', e.target.value)} />
+        </Field>
+        <Field label={t('estimates.fields.job')} error={fieldErrors.jobName ?? fieldErrors.jobId} className="sm:col-span-2">
+          <input
+            className="input"
+            list="invoice-jobs"
+            required
+            value={form.jobName}
+            disabled={locked}
+            placeholder={t('estimates.jobHint')}
+            onChange={(e) => changeJobName(e.target.value)}
+          />
+          <datalist id="invoice-jobs">
+            {jobs
+              .filter((j) => j.customerId === matchCustomer(form.customerName)?.id)
+              .map((j) => (
+                <option key={j.id} value={j.name} />
+              ))}
+          </datalist>
         </Field>
         <Field label={t('estimates.fields.number')} error={fieldErrors.number}>
           {estimate && estimate.number === null ? (
@@ -360,9 +421,6 @@ export default function EstimateEditorPage() {
               onChange={(e) => set('number', e.target.value === '' ? '' : Number(e.target.value))}
             />
           )}
-        </Field>
-        <Field label={t('estimates.fields.customer')}>
-          <input className="input" value={selectedJob?.customer?.name ?? estimate?.customer?.name ?? ''} disabled />
         </Field>
         <Field label={t('estimates.fields.issueDate')} error={fieldErrors.issueDate}>
           <input type="date" className="input" required value={form.issueDate} disabled={locked} onChange={(e) => changeIssueDate(e.target.value)} />
@@ -407,7 +465,7 @@ export default function EstimateEditorPage() {
           </div>
           <div className="flex items-center gap-3">
             {notice && <span className="text-sm text-emerald-700">✓ {t('doc.saved')}</span>}
-            <button type="submit" className="btn-primary" disabled={saving || !form.jobId}>
+            <button type="submit" className="btn-primary" disabled={saving || !form.customerName.trim() || !form.jobName.trim()}>
               {saving ? t('common.saving') : t('doc.save')}
             </button>
           </div>

@@ -25,7 +25,7 @@ const ownedBy = (table: string) =>
 const customerFields = {
   address: text(300),
   cityStateZip: text(200),
-  externalCode: text(50),
+  // externalCode (Customer ID) se autogenera: no se recibe
   email: vine.string().trim().email().maxLength(254).nullable().optional(),
   phone: text(30),
   notes: text(5000),
@@ -120,14 +120,22 @@ const estimateFields = {
   notes: text(5000),
   lines: lines(),
 }
+/** Cliente, dirección y obra escritos a mano: se buscan por nombre o se crean */
+const customerJobFields = {
+  customerName: vine.string().trim().minLength(2).maxLength(200).optional(),
+  address: text(300),
+  jobName: vine.string().trim().minLength(2).maxLength(200).optional(),
+}
 export const createEstimateValidator = vine.withMetaData<Meta>().create({
-  jobId: ownedBy('jobs'),
+  jobId: ownedBy('jobs').optional(),
+  ...customerJobFields,
   number: vine.number().withoutDecimals().min(1).max(999999),
   ...estimateFields,
   status: vine.enum(['draft', 'sent', 'approved', 'rejected'] as const).optional(),
 })
 export const updateEstimateValidator = vine.withMetaData<Meta>().create({
   jobId: ownedBy('jobs').optional(),
+  ...customerJobFields,
   number: vine.number().withoutDecimals().min(1).max(999999).optional(),
   issueDate: isoDate().optional(),
   validUntil: estimateFields.validUntil,

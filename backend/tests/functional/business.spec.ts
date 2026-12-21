@@ -115,6 +115,73 @@ test.group('Negocio: clientes, obras, presupuestos e invoices', (group) => {
     est.assertStatus(422)
   })
 
+  test('Customer ID autogenerado por empresa (1.001, 1.002…), no editable', async ({ client, assert }) => {
+    await seed()
+    const token = await tokenFor(client, ADMIN_A)
+    const first = await client.post('/customers').bearerToken(token).json({ name: 'Uno', externalCode: '9.999' })
+    first.assertStatus(201)
+    assert.equal(first.body().data.externalCode, '1.001')
+    const second = await client.post('/customers').bearerToken(token).json({ name: 'Dos' })
+    assert.equal(second.body().data.externalCode, '1.002')
+    const edited = await client
+      .put(`/customers/${first.body().data.id}`)
+      .bearerToken(token)
+      .json({ name: 'Uno bis', externalCode: 'X' })
+    assert.equal(edited.body().data.externalCode, '1.001')
+  })
+
+  test('invoice con cliente, dirección y obra escritos: los crea o reutiliza por nombre', async ({
+    client,
+    assert,
+  }) => {
+    await seed()
+    const token = await tokenFor(client, ADMIN_A)
+    const body = {
+      customerName: 'Acme Homes',
+      address: '12 Main St, Providence, RI',
+      jobName: 'Casa Smith',
+      number: 1,
+      issueDate: '2026-12-21',
+      lines: [{ description: 'Painting', amount: 500 }],
+    }
+    const created = await client.post('/estimates').bearerToken(token).json(body)
+    created.assertStatus(201)
+    const data = created.body().data
+    assert.equal(data.customer.name, 'Acme Homes')
+    assert.equal(data.customer.address, '12 Main St, Providence, RI')
+    assert.equal(data.customer.externalCode, '1.001')
+    assert.equal(data.job.name, 'Casa Smith')
+    assert.equal(data.job.address, '12 Main St, Providence, RI')
+
+    // Mismos nombres (otras mayúsculas): reutiliza cliente y obra
+    const again = await client
+      .post('/estimates')
+      .bearerToken(token)
+      .json({ ...body, customerName: 'acme homes', jobName: 'CASA SMITH', number: 2 })
+    again.assertStatus(201)
+    assert.equal(again.body().data.customerId, data.customerId)
+    assert.equal(again.body().data.jobId, data.jobId)
+    assert.lengthOf((await client.get('/customers').bearerToken(token)).body().data, 1)
+
+    // Editar: otra obra del mismo cliente se crea y el invoice pasa a ella
+    const moved = await client
+      .put(`/estimates/${data.id}`)
+      .bearerToken(token)
+      .json({ customerName: 'Acme Homes', address: '12 Main St, Providence, RI', jobName: 'Casa Jones' })
+    moved.assertStatus(200)
+    assert.notEqual(moved.body().data.jobId, data.jobId)
+    assert.equal(moved.body().data.job.name, 'Casa Jones')
+    assert.equal(moved.body().data.customerId, data.customerId)
+
+    // Falta la obra: error de validación en jobName
+    const missing = await client
+      .post('/estimates')
+      .bearerToken(token)
+      .json({ ...body, jobName: undefined, number: 3 })
+    missing.assertStatus(422)
+    assert.equal(missing.body().errors[0].field, 'jobName')
+  })
+
   test('calcula el total ignorando los subtítulos de sección', async ({ client, assert }) => {
     await seed()
     const token = await tokenFor(client, ADMIN_A)

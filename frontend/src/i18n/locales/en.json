@@ -319,7 +319,8 @@
       "email": "Email",
       "phone": "Phone",
       "notes": "Notes"
-    }
+    },
+    "autoCode": "Generated on save"
   },
   "jobs": {
     "title": "Jobs",
@@ -386,7 +387,8 @@
       "total": "Total",
       "termsText": "Terms",
       "reminderText": "Reminder",
-      "notes": "Notes"
+      "notes": "Notes",
+      "address": "Address"
     },
     "actions": {
       "sent": "Mark as sent",
@@ -424,7 +426,9 @@
     "zipPdf": "Download PDF (.zip)",
     "zipXlsx": "Download Excel (.zip)",
     "clearSelection": "Clear selection",
-    "maxSelection": "You can download up to 50 invoices at once"
+    "maxSelection": "You can download up to 50 invoices at once",
+    "customerHint": "Type or pick a customer",
+    "jobHint": "Type or pick a job"
   },
   "invoices": {
     "title": "Invoices",

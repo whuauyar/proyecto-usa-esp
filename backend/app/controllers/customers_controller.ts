@@ -6,6 +6,7 @@ import { findForTenant, forTenant } from '#helpers/tenant'
 import { customerJson } from '#serializers/business'
 import { createCustomerValidator, updateCustomerValidator } from '#validators/business'
 import { requestLocale, t } from '#i18n/index'
+import { nextCustomerCode } from '#services/customer_codes'
 
 export default class CustomersController {
   async index(ctx: HttpContext) {
@@ -19,7 +20,12 @@ export default class CustomersController {
     const payload = await ctx.request.validateUsing(createCustomerValidator, {
       meta: { companyId: ctx.tenant.companyId },
     })
-    const customer = await Customer.create({ ...payload, companyId: ctx.tenant.companyId })
+    const companyId = ctx.tenant.companyId
+    const customer = await Customer.create({
+      ...payload,
+      companyId,
+      externalCode: await nextCustomerCode(companyId),
+    })
     ctx.response.status(201)
     return { data: customerJson(customer) }
   }

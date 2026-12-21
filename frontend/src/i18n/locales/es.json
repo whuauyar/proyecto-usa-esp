@@ -319,7 +319,8 @@
       "email": "Correo",
       "phone": "Teléfono",
       "notes": "Notas"
-    }
+    },
+    "autoCode": "Se genera al guardar"
   },
   "jobs": {
     "title": "Obras",
@@ -386,7 +387,8 @@
       "total": "Total",
       "termsText": "Condiciones",
       "reminderText": "Recordatorio",
-      "notes": "Notas"
+      "notes": "Notas",
+      "address": "Dirección"
     },
     "actions": {
       "sent": "Marcar enviado",
@@ -424,7 +426,9 @@
     "zipPdf": "Descargar PDF (.zip)",
     "zipXlsx": "Descargar Excel (.zip)",
     "clearSelection": "Quitar selección",
-    "maxSelection": "Puedes descargar hasta 50 invoices a la vez"
+    "maxSelection": "Puedes descargar hasta 50 invoices a la vez",
+    "customerHint": "Escribe o elige un cliente",
+    "jobHint": "Escribe o elige una obra"
   },
   "invoices": {
     "title": "Invoices",
