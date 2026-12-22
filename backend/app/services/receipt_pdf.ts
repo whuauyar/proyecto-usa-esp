@@ -2,7 +2,7 @@ import pdfmake from 'pdfmake'
 import type { DateTime } from 'luxon'
 import type Company from '#models/company'
 import type Receipt from '#models/receipt'
-import { logoNode } from '#services/pdf_service'
+import { companyHeader, PDF_SIDE_MARGIN } from '#services/pdf_header'
 import { photosPdfSection, signatureOf, signaturePdfBlock } from '#services/signed_documents'
 import { receiptLabel } from '#services/receipt_service'
 import { contractLabel } from '#services/contract_service'
@@ -10,7 +10,7 @@ import { contractLabel } from '#services/contract_service'
 /**
  * PDF del recibo: una sola hoja con quién paga, cuánto, por qué y cómo, y las dos
  * firmas. Las fotos Antes/Después van en hojas siguientes.
- * (Las fuentes Helvetica las registra pdf_service al importarse.)
+ * (Las fuentes Helvetica las registra pdf_header al importarse.)
  */
 const L = {
   en: {
@@ -80,7 +80,6 @@ export async function renderReceiptPdf(company: Company, receipt: Receipt): Prom
   const loc = receipt.locale === 'es' ? 'es' : 'en'
   const t = L[loc]
   const brand = company.primaryColor || '#1F5C99'
-  const logo = await logoNode(company)
   const label = receiptLabel(receipt)
   const fmt = (d: DateTime | null | undefined) =>
     d ? d.toFormat(loc === 'es' ? 'dd/MM/yyyy' : 'MM/dd/yyyy') : null
@@ -103,12 +102,6 @@ export async function renderReceiptPdf(company: Company, receipt: Receipt): Prom
     ),
   ].filter(Boolean)
 
-  const companyLines = [
-    { text: company.legalName || company.name, bold: true, fontSize: 13, color: brand },
-    company.address ? { text: company.address, fontSize: 8 } : null,
-    { text: [company.phone, company.email].filter(Boolean).join(' · '), fontSize: 8 },
-  ].filter(Boolean)
-
   const photos = await photosPdfSection(
     receipt.photos ?? [],
     {
@@ -121,7 +114,7 @@ export async function renderReceiptPdf(company: Company, receipt: Receipt): Prom
 
   const definition: any = {
     pageSize: 'LETTER',
-    pageMargins: [50, 40, 50, 50],
+    pageMargins: [PDF_SIDE_MARGIN, 40, PDF_SIDE_MARGIN, 50],
     defaultStyle: { font: 'Helvetica', fontSize: 10, color: '#222222', lineHeight: 1.25 },
     info: { title: `${t.title} ${label}`, author: company.name },
     watermark:
@@ -129,25 +122,15 @@ export async function renderReceiptPdf(company: Company, receipt: Receipt): Prom
         ? { text: t.void, color: '#cc0000', opacity: 0.15, bold: true }
         : undefined,
     content: [
-      {
-        columns: [
-          ...(logo ? [{ ...logo, width: 95 }] : []),
-          { stack: companyLines, width: '*' },
-          { text: label, width: 'auto', bold: true, color: '#555555' },
-        ],
-        columnGap: 12,
-      },
-      {
-        canvas: [{ type: 'line', x1: 0, y1: 6, x2: 512, y2: 6, lineWidth: 1.5, lineColor: brand }],
-        margin: [0, 2, 0, 10],
-      },
+      ...(await companyHeader(company, loc)),
       {
         text: t.title,
         alignment: 'center',
         fontSize: 20,
         characterSpacing: 1,
-        margin: [0, 4, 0, 12],
+        margin: [0, 4, 0, 0],
       },
+      { text: label, alignment: 'center', bold: true, color: '#555555', margin: [0, 0, 0, 10] },
       {
         table: {
           widths: ['*'],

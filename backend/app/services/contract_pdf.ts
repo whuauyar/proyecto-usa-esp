@@ -2,7 +2,7 @@ import pdfmake from 'pdfmake'
 import type { DateTime } from 'luxon'
 import type Company from '#models/company'
 import type Contract from '#models/contract'
-import { logoNode } from '#services/pdf_service'
+import { companyHeader, PDF_SIDE_MARGIN } from '#services/pdf_header'
 import { clausesFor, contractLabel } from '#services/contract_service'
 import { photosPdfSection, signatureOf, signaturePdfBlock } from '#services/signed_documents'
 
@@ -10,7 +10,7 @@ import { photosPdfSection, signatureOf, signaturePdfBlock } from '#services/sign
  * PDF del pre-contrato / contrato con el layout del modelo "Construction Contract":
  * título centrado, datos de las partes, secciones numeradas y líneas de firma.
  * Un dato vacío se imprime como línea en blanco para llenarlo a mano.
- * (Las fuentes Helvetica las registra pdf_service al importarse.)
+ * (Las fuentes Helvetica las registra pdf_header al importarse.)
  */
 const L = {
   en: {
@@ -105,8 +105,6 @@ export async function renderContractPdf(company: Company, contract: Contract): P
   const t = L[loc]
   const kind = contract.kind
   const clauses = await clausesFor(contract, company)
-  const brand = company.primaryColor || '#1F5C99'
-  const logo = await logoNode(company)
   const label = contractLabel(contract)
   const total = contract.totalPrice === null ? null : Number(contract.totalPrice)
   const payments = contract.payments ?? []
@@ -161,36 +159,32 @@ export async function renderContractPdf(company: Company, contract: Contract): P
     after: t.after,
   })
 
-  const companyLines = [
-    { text: company.legalName || company.name, bold: true, fontSize: 13, color: brand },
-    company.registrationNumber ? { text: `${t.registration} ${company.registrationNumber}`, fontSize: 8 } : null,
-    company.licenseInfo ? { text: company.licenseInfo, fontSize: 8, italics: true } : null,
-    company.address ? { text: company.address, fontSize: 8 } : null,
-    { text: [company.phone, company.email].filter(Boolean).join(' · '), fontSize: 8 },
-  ].filter(Boolean)
-
   const definition: any = {
     pageSize: 'LETTER',
-    pageMargins: [50, 40, 50, 50],
+    pageMargins: [PDF_SIDE_MARGIN, 40, PDF_SIDE_MARGIN, 50],
     defaultStyle: { font: 'Helvetica', fontSize: 10, color: '#222222', lineHeight: 1.25 },
     info: { title: `${t.title[kind]} ${label}`, author: company.name },
     footer: (current: number, count: number) => ({
-      margin: [50, 15, 50, 0],
+      margin: [PDF_SIDE_MARGIN, 15, PDF_SIDE_MARGIN, 0],
       columns: [
         { text: [label, clauses.footer ? ` · ${clauses.footer}` : ''].join(''), fontSize: 8, color: '#666666' },
         { text: t.page(current, count), alignment: 'right', fontSize: 8, color: '#666666' },
       ],
     }),
     content: [
-      {
-        columns: [...(logo ? [{ ...logo, width: 95 }] : []), { stack: companyLines, width: '*' }, { text: label, width: 'auto', bold: true, color: '#555555' }],
-        columnGap: 12,
-      },
-      { canvas: [{ type: 'line', x1: 0, y1: 6, x2: 512, y2: 6, lineWidth: 1.5, lineColor: brand }], margin: [0, 2, 0, 10] },
-      { text: t.title[kind], alignment: 'center', fontSize: 22, characterSpacing: 1, margin: [0, 4, 0, 14] },
+      ...(await companyHeader(company, loc)),
+      { text: t.title[kind], alignment: 'center', fontSize: 22, characterSpacing: 1, margin: [0, 4, 0, 0] },
+      { text: label, alignment: 'center', bold: true, color: '#555555', margin: [0, 0, 0, 12] },
       { text: [t.madeOn[kind], ' ', fill(dateText(contract.contractDate, loc), 45), ' ', t.between] },
       ...party(t.client, contract.clientName, contract.clientPhone, contract.clientAddress),
-      ...party(t.contractor, contract.contractorName, contract.contractorPhone, contract.contractorAddress, contract.contractorRegistration),
+      // El n.º de registro ya no va en la cabecera: aquí no puede faltar
+      ...party(
+        t.contractor,
+        contract.contractorName,
+        contract.contractorPhone,
+        contract.contractorAddress,
+        contract.contractorRegistration || company.registrationNumber
+      ),
       section(t.s1, [
         { text: clauses.scope_intro },
         contract.scopeDescription
