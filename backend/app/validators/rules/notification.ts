@@ -2,7 +2,9 @@ import vine from '@vinejs/vine'
 import type { FieldContext } from '@vinejs/vine/types'
 
 export const MAX_NOTIFICATION_EMAILS = 3
-const EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/
+/** Formato de correo (la misma regla que frontend/src/lib/email.ts) */
+export const EMAIL =
+  /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+([a-z]{2,63}|xn--[a-z0-9-]{2,59})$/i
 
 /** "a@x.com, b@y.com" → ['a@x.com', 'b@y.com'] (sin vacíos ni repetidos) */
 export function splitEmails(value: string | null | undefined): string[] {

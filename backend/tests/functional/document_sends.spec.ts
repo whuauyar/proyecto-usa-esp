@@ -176,6 +176,23 @@ test.group('Presupuestos e invoices: convertir y enviar en lote', (group) => {
     missing.assertStatus(422)
     assert.equal(missing.body().errors[0].code, 'E_RECIPIENT_REQUIRED')
 
+    // Un correo mal escrito (Para o CC) detiene todo el envío
+    const send = (to: string, cc?: string) =>
+      client
+        .post('/document-sends/email')
+        .bearerToken(token)
+        .json({ type: 'estimate', ids: [e31.id], recipients: [{ customerId: withEmail.id, to }], cc })
+    for (const [to, cc, field] of [
+      ['steve@buildxri', undefined, 'recipients.0.to'],
+      ['pay@stand..test', undefined, 'recipients.0.to'],
+      ['pay@stand.test ap@stand.test', undefined, 'recipients.0.to'],
+      ['pay@stand.test', 'office@', 'cc'],
+    ] as const) {
+      const bad = await send(to, cc)
+      bad.assertStatus(422)
+      assert.equal(bad.body().errors[0].field, field)
+    }
+
     const fake = mail.fake()
     try {
       const res = await client

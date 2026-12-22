@@ -3,6 +3,7 @@ import type { FormEvent, ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiError, api, errorMessage } from '../lib/api'
+import { isEmail } from '../lib/email'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import Field from '../components/Field'
 import PasswordFields from '../components/PasswordFields'
@@ -59,6 +60,10 @@ export function ForgotPasswordPage() {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
+    if (!isEmail(email)) {
+      setError(new ApiError(422, [{ code: 'E_VALIDATION_ERROR', message: '', field: 'email', rule: 'email' }]))
+      return
+    }
     setSubmitting(true)
     setError(null)
     try {

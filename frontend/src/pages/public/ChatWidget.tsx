@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError, errorMessage } from '../../lib/api'
+import { isEmail } from '../../lib/email'
 import type { PublicCompany } from '../../lib/types'
 import CompanyLogo from '../../components/CompanyLogo'
 import WhatsAppIcon from '../../components/WhatsAppIcon'
@@ -106,8 +107,12 @@ export default function ChatWidget({ company, whatsapp }: { company: PublicCompa
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    setSending(true)
     setError(null)
+    if (!isEmail(draft.email)) {
+      setFieldErrors({ email: t('validation.email') })
+      return
+    }
+    setSending(true)
     setFieldErrors({})
     try {
       await api(`/public/companies/${company.slug}/contact`, {

@@ -2,10 +2,9 @@ import vine from '@vinejs/vine'
 import type { FieldContext } from '@vinejs/vine/types'
 import { SENDABLE_TYPES } from '#models/document_send'
 import { MAX_DOCUMENTS } from '#services/document_delivery'
-import { splitEmails } from '#validators/rules/notification'
+import { EMAIL, splitEmails } from '#validators/rules/notification'
 
 export const MAX_RECIPIENTS = 10
-const EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/
 
 /** Lista de correos separados por coma (hasta 10). Normaliza a "a@x.com, b@y.com" */
 const emailListRule = vine.createRule(

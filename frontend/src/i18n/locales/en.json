@@ -172,6 +172,7 @@
     "currentPassword": "The current password is not correct",
     "passwordSameAsEmail": "The password cannot be the same as the email",
     "heicUnsupported": "HEIC/HEIF photos (iPhone) cannot be converted. On the iPhone: Settings → Camera → Formats → \"Most Compatible\", or choose the photo from the website in Safari (it converts it to JPEG).",
+    "emailInvalid": "“{{email}}” is not a valid email. Example: name@company.com",
     "emailListMax": "You can enter at most {{max}} emails, separated by commas",
     "passwordSameAsCurrent": "The new password must be different from the current one"
   },

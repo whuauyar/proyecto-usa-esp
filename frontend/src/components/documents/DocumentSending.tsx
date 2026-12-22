@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import Modal from '../Modal'
 import WhatsAppIcon from '../WhatsAppIcon'
 import TranslateButton from '../TranslateButton'
-import { api, errorMessage } from '../../lib/api'
+import { api, ApiError, errorMessage } from '../../lib/api'
+import { checkEmailList } from '../../lib/email'
 import { formatDate, money } from '../../lib/format'
 import { useAuth } from '../../auth/AuthContext'
 
@@ -88,6 +89,60 @@ function Variables() {
 
 /* ───────────── Correo ───────────── */
 
+/** Uno o varios correos separados por coma; el error sale bajo el campo al salir de él o al enviar */
+function EmailListField({
+  label,
+  value,
+  onChange,
+  required = false,
+  showError,
+  placeholder,
+}: {
+  label: string
+  value: string
+  onChange: (value: string) => void
+  required?: boolean
+  showError: boolean
+  placeholder: string
+}) {
+  const { t } = useTranslation()
+  const [touched, setTouched] = useState(false)
+  const errorId = useId()
+  const problem = checkEmailList(value, { required })
+  let error: string | null = null
+  if (problem && (showError || (touched && problem.kind !== 'required'))) {
+    if (problem.kind === 'required') error = t('validation.required')
+    else if (problem.kind === 'max') error = t('validation.emailListMax', { max: problem.max })
+    else error = t('validation.emailInvalid', { email: problem.email })
+  }
+  return (
+    <label className="block">
+      <span className="label">
+        {label}
+        {required && ' *'}
+      </span>
+      <input
+        className={`input ${error ? 'border-red-500' : ''}`}
+        type="text"
+        inputMode="email"
+        autoComplete="off"
+        placeholder={placeholder}
+        value={value}
+        aria-required={required}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? errorId : undefined}
+        onChange={(e) => onChange(e.target.value)}
+        onBlur={() => setTouched(true)}
+      />
+      {error && (
+        <span id={errorId} role="alert" className="mt-1 block text-xs text-red-600">
+          {error}
+        </span>
+      )}
+    </label>
+  )
+}
+
 export function EmailDialog({
   type,
   ids,
@@ -110,6 +165,7 @@ export function EmailDialog({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [results, setResults] = useState<EmailResult[] | null>(null)
+  const [attempted, setAttempted] = useState(false)
 
   useEffect(() => {
     if (!setup) return
@@ -122,6 +178,15 @@ export function EmailDialog({
     ev.preventDefault()
     ev.stopPropagation()
     if (!setup) return
+    // No se envía nada mientras haya un correo con formato incorrecto
+    const invalid =
+      checkEmailList(cc) !== null || setup.groups.some((g) => checkEmailList(to[groupKey(g)] ?? '', { required: true }) !== null)
+    if (invalid) {
+      setAttempted(true)
+      const form = ev.currentTarget as HTMLFormElement
+      requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
+      return
+    }
     setBusy(true)
     setError(null)
     try {
@@ -143,7 +208,7 @@ export function EmailDialog({
       setResults(res.results)
       onDone()
     } catch (err) {
-      setError(errorMessage(err))
+      setError((err instanceof ApiError && Object.values(err.fieldErrors)[0]) || errorMessage(err))
     } finally {
       setBusy(false)
     }
@@ -194,19 +259,14 @@ export function EmailDialog({
             return (
               <div key={k} className="space-y-2 rounded-lg border border-slate-200 p-3">
                 <GroupHeader group={g} type={type} />
-                <label className="block">
-                  <span className="label">{t('sending.to')} *</span>
-                  <input
-                    className="input"
-                    type="text"
-                    inputMode="email"
-                    autoComplete="off"
-                    required
-                    placeholder="name@example.com, other@example.com"
-                    value={to[k] ?? ''}
-                    onChange={(e) => setTo((v) => ({ ...v, [k]: e.target.value }))}
-                  />
-                </label>
+                <EmailListField
+                  label={t('sending.to')}
+                  required
+                  showError={attempted}
+                  placeholder="name@example.com, other@example.com"
+                  value={to[k] ?? ''}
+                  onChange={(value) => setTo((v) => ({ ...v, [k]: value }))}
+                />
                 {!g.email && (
                   <label className="flex items-center gap-2 text-sm text-slate-600">
                     <input type="checkbox" className="size-4" checked={Boolean(save[k])} onChange={(e) => setSave((v) => ({ ...v, [k]: e.target.checked }))} />
@@ -216,10 +276,7 @@ export function EmailDialog({
               </div>
             )
           })}
-          <label className="block">
-            <span className="label">CC</span>
-            <input className="input" type="text" inputMode="email" value={cc} onChange={(e) => setCc(e.target.value)} placeholder={t('sending.optional')} />
-          </label>
+          <EmailListField label="CC" showError={attempted} placeholder={t('sending.optional')} value={cc} onChange={setCc} />
           <label className="block">
             <span className="label">{t('sending.subject')}</span>
             <input className="input" maxLength={300} value={subject} onChange={(e) => setSubject(e.target.value)} />

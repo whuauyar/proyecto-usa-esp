@@ -3,6 +3,7 @@ import type { FormEvent, ReactNode } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError, errorMessage } from '../../lib/api'
+import { isEmail } from '../../lib/email'
 import type { PublicCategory, PublicCompany, PublicGalleryResponse, PublicJobGallery } from '../../lib/types'
 import PortfolioSection from './PortfolioSection'
 import HeroSection from './HeroSection'
@@ -225,8 +226,12 @@ function ContactSection({ company, whatsapp }: { company: PublicCompany; whatsap
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    setSending(true)
     setError(null)
+    if (!isEmail(form.email)) {
+      setFieldErrors({ email: t('validation.email') })
+      return
+    }
+    setSending(true)
     setFieldErrors({})
     try {
       await api(`/public/companies/${company.slug}/contact`, {
