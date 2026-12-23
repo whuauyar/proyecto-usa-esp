@@ -471,6 +471,20 @@ Menú **Contratos** con dos pestañas, **Pre-contratos** y **Contratos**. El dis
   `--generate`, genera una y la muestra una vez. En Railway, ejecútalo con `railway ssh` en el
   servicio app.
 
+## Backup y restauración de la base de datos
+
+**Superadmin → Backup** (`/admin/database`). Código en `backend/app/services/database_backup.ts`.
+
+- **Generar**: `GET /admin/database/backup` descarga un `.gz` con los datos de todas las empresas. No incluye
+  los archivos del bucket (fotos, logos, plantillas) ni las sesiones y claves temporales.
+- **Restaurar**: `POST /admin/database/inspect` revisa el archivo sin cambiar nada; `POST /admin/database/restore`
+  pide además `currentPassword`. Se carga en un esquema aparte (`restore_staging`) y solo al final se cambian las
+  tablas, en una transacción: si algo falla, los datos actuales quedan intactos. Cierra todas las sesiones.
+- Antes del cambio se guarda una copia de los datos actuales en `backups/safety/` del bucket (las 5 últimas).
+- El archivo solo contiene datos; la estructura la ponen las migraciones. Por eso sirve un backup antiguo (se le
+  aplican las migraciones que faltan), pero **no hay que renombrar ni borrar migraciones ya publicadas**.
+- Tamaño máximo del archivo: 40 MB.
+
 ## Despliegue en Railway
 
 Un solo servicio construido con el [`Dockerfile`](Dockerfile) de la raíz de este repositorio. El backend AdonisJS sirve la API bajo `/api` y el build del frontend React; cualquier otra ruta (`/c/:slug`, `/estimates`, `/contracts/12`…) devuelve `index.html` y la resuelve React Router. Al ser un solo dominio no hace falta CORS.

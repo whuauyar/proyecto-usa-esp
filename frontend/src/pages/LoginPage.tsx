@@ -52,6 +52,12 @@ export default function LoginPage() {
             <p className="mt-1 text-sm text-slate-500">{t('auth.subtitle')}</p>
           </div>
 
+          {params.has('restored') && error == null && (
+            <div role="status" className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">
+              {t('backup.restoredLogin')}
+            </div>
+          )}
+
           {error != null && !hasFieldErrors && (
             <div role="alert" className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
               {errorMessage(error)}

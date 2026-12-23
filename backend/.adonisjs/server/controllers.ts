@@ -9,6 +9,7 @@ export const controllers = {
     Companies: () => import('#controllers/admin/companies_controller'),
     CompanyDocumentTexts: () => import('#controllers/admin/company_document_texts_controller'),
     CompanyUsers: () => import('#controllers/admin/company_users_controller'),
+    DatabaseBackups: () => import('#controllers/admin/database_backups_controller'),
     EmailDelivery: () => import('#controllers/admin/email_delivery_controller'),
     Superadmins: () => import('#controllers/admin/superadmins_controller'),
   },

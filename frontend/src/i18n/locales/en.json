@@ -145,7 +145,13 @@
     "E_TRANSLATE_NOT_CONFIGURED": "Automatic translation is not configured yet",
     "E_TRANSLATE_FAILED": "The text could not be translated. Please try again",
     "E_TRANSLATE_QUOTA": "The daily free translation limit has been reached",
-    "E_PASSWORD_CHANGE_REQUIRED": "Before continuing, choose your own password."
+    "E_PASSWORD_CHANGE_REQUIRED": "Before continuing, choose your own password.",
+    "E_BACKUP_INVALID": "The file is not a valid backup or is damaged. Nothing was changed",
+    "E_BACKUP_TOO_LARGE": "The backup is too large. Nothing was changed",
+    "E_BACKUP_NEWER": "The backup is from a newer version of the app. Nothing was changed",
+    "E_BACKUP_NO_SUPERADMIN": "The backup has no active superadmin. Nothing was changed",
+    "E_BACKUP_SAFETY_COPY": "The safety copy could not be saved. Nothing was changed",
+    "E_BACKUP_BUSY": "A restore is already in progress"
   },
   "validation": {
     "required": "This field is required",
@@ -262,7 +268,8 @@
     "companies": "Companies",
     "superadmins": "Superadmins",
     "email": "Email delivery",
-    "receipts": "Receipts"
+    "receipts": "Receipts",
+    "backup": "Backup"
   },
   "status": {
     "estimate": {
@@ -1155,6 +1162,45 @@
       "paymentReference": "Reference",
       "notes": "Notes",
       "locale": "Language"
+    }
+  },
+  "backup": {
+    "title": "Backup",
+    "subtitle": "Download a copy of the whole database, or go back to an earlier copy.",
+    "createTitle": "Generate backup",
+    "createDesc": "Includes every company: customers, jobs, invoices, contracts, receipts, users and texts.",
+    "filesNote": "Photos, logos and other uploaded files are not included. They are stored separately.",
+    "sensitive": "The file contains customer data. Keep it in a private place.",
+    "generate": "Generate and download",
+    "generating": "Generating...",
+    "restoreTitle": "Restore",
+    "restoreDesc": "Choose a backup file. It is checked first, and nothing changes until you confirm.",
+    "choose": "Backup file",
+    "checking": "Checking the file...",
+    "madeOn": "Backup from {{date}}",
+    "record": "Records",
+    "now": "Now",
+    "inBackup": "In the backup",
+    "warning": "All current data will be replaced, for every company. Anything created after the backup disappears, and everyone has to sign in again with the password they had on that date. A copy of the current data is saved first.",
+    "notYou": "Your account is not an active superadmin in this backup. You will need one of its superadmin accounts to sign in.",
+    "password": "Your current password",
+    "restore": "Replace all data",
+    "restoring": "Restoring... do not close this page",
+    "copiesTitle": "Copies saved before restoring",
+    "copiesDesc": "The last 5 are kept. To undo a restore, download one and restore it above.",
+    "copiesEmpty": "No restore has been made yet.",
+    "download": "Download",
+    "restoredLogin": "Database restored. Sign in again.",
+    "tables": {
+      "companies": "Companies",
+      "users": "Users",
+      "customers": "Customers",
+      "jobs": "Jobs",
+      "estimates": "Invoices",
+      "contracts": "Contracts",
+      "receipts": "Receipts",
+      "contact_requests": "Contacts",
+      "job_photos": "Photos (records only)"
     }
   }
 }

@@ -145,7 +145,13 @@
     "E_TRANSLATE_NOT_CONFIGURED": "La traducción automática aún no está configurada",
     "E_TRANSLATE_FAILED": "No se pudo traducir el texto. Inténtalo de nuevo",
     "E_TRANSLATE_QUOTA": "Se alcanzó el límite diario de traducción gratis",
-    "E_PASSWORD_CHANGE_REQUIRED": "Antes de seguir, elige tu contraseña definitiva."
+    "E_PASSWORD_CHANGE_REQUIRED": "Antes de seguir, elige tu contraseña definitiva.",
+    "E_BACKUP_INVALID": "El archivo no es un backup válido o está dañado. No se cambió nada",
+    "E_BACKUP_TOO_LARGE": "El backup es demasiado grande. No se cambió nada",
+    "E_BACKUP_NEWER": "El backup es de una versión más nueva de la aplicación. No se cambió nada",
+    "E_BACKUP_NO_SUPERADMIN": "El backup no tiene ningún superadmin activo. No se cambió nada",
+    "E_BACKUP_SAFETY_COPY": "No se pudo guardar la copia previa. No se cambió nada",
+    "E_BACKUP_BUSY": "Ya hay una restauración en curso"
   },
   "validation": {
     "required": "Este campo es obligatorio",
@@ -262,7 +268,8 @@
     "companies": "Empresas",
     "superadmins": "Superadmins",
     "email": "Correo",
-    "receipts": "Recibos"
+    "receipts": "Recibos",
+    "backup": "Backup"
   },
   "status": {
     "estimate": {
@@ -1155,6 +1162,45 @@
       "paymentReference": "Referencia",
       "notes": "Notas",
       "locale": "Idioma"
+    }
+  },
+  "backup": {
+    "title": "Backup",
+    "subtitle": "Descarga una copia de toda la base de datos o vuelve a una copia anterior.",
+    "createTitle": "Generar backup",
+    "createDesc": "Incluye todas las empresas: clientes, obras, invoices, contratos, recibos, usuarios y textos.",
+    "filesNote": "No incluye las fotos, los logos ni otros archivos subidos. Se guardan aparte.",
+    "sensitive": "El archivo contiene datos de clientes. Guárdalo en un lugar privado.",
+    "generate": "Generar y descargar",
+    "generating": "Generando...",
+    "restoreTitle": "Restaurar",
+    "restoreDesc": "Elige un archivo de backup. Primero se revisa y nada cambia hasta que confirmes.",
+    "choose": "Archivo de backup",
+    "checking": "Revisando el archivo...",
+    "madeOn": "Backup del {{date}}",
+    "record": "Registros",
+    "now": "Ahora",
+    "inBackup": "En el backup",
+    "warning": "Se reemplazarán todos los datos actuales, de todas las empresas. Lo creado después del backup desaparece y todos tendrán que volver a entrar con la contraseña que tenían en esa fecha. Antes se guarda una copia de los datos actuales.",
+    "notYou": "Tu cuenta no es un superadmin activo en este backup. Para entrar necesitarás una de sus cuentas de superadmin.",
+    "password": "Tu contraseña actual",
+    "restore": "Reemplazar todos los datos",
+    "restoring": "Restaurando... no cierres esta página",
+    "copiesTitle": "Copias guardadas antes de restaurar",
+    "copiesDesc": "Se conservan las 5 últimas. Para deshacer una restauración, descarga una y restáurala arriba.",
+    "copiesEmpty": "Todavía no se ha hecho ninguna restauración.",
+    "download": "Descargar",
+    "restoredLogin": "Base de datos restaurada. Vuelve a iniciar sesión.",
+    "tables": {
+      "companies": "Empresas",
+      "users": "Usuarios",
+      "customers": "Clientes",
+      "jobs": "Obras",
+      "estimates": "Invoices",
+      "contracts": "Contratos",
+      "receipts": "Recibos",
+      "contact_requests": "Contactos",
+      "job_photos": "Fotos (solo el registro)"
     }
   }
 }

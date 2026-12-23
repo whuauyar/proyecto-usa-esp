@@ -13,6 +13,7 @@ import {
 import AccountPage from './pages/AccountPage'
 import SuperadminsPage from './pages/admin/SuperadminsPage'
 import EmailDeliveryPage from './pages/admin/EmailDeliveryPage'
+import DatabaseBackupPage from './pages/admin/DatabaseBackupPage'
 import CompaniesPage from './pages/admin/CompaniesPage'
 import DashboardPage from './pages/company/DashboardPage'
 import DocumentTextsPage from './pages/company/DocumentTextsPage'
@@ -63,6 +64,7 @@ export default function App() {
           <Route path="/admin/companies/:id/public-page" element={<AdminPublicPageSettings />} />
           <Route path="/admin/superadmins" element={<SuperadminsPage />} />
           <Route path="/admin/email" element={<EmailDeliveryPage />} />
+          <Route path="/admin/database" element={<DatabaseBackupPage />} />
         </Route>
         <Route element={<RequireRole role="company_admin" />}>
           <Route path="/dashboard" element={<DashboardPage />} />
