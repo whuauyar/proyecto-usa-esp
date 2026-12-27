@@ -138,7 +138,7 @@
     "E_RESET_TOKEN_INVALID": "La contraseña temporal no es válida o ya caducó. Pide una nueva.",
     "E_CANNOT_CHANGE_SELF": "No puedes desactivar ni eliminar tu propia cuenta",
     "E_LAST_SUPERADMIN": "Debe quedar al menos un superadmin activo",
-    "E_MAIL_NOT_CONFIGURED": "El envío de correo no está configurado",
+    "E_MAIL_NOT_CONFIGURED": "La empresa no tiene configurado su correo de envío",
     "E_RECIPIENT_REQUIRED": "Indica al menos un destinatario para cada cliente",
     "E_PHONE_REQUIRED": "Indica un teléfono válido para cada cliente",
     "E_LINK_EXPIRED": "Este enlace ha caducado",
@@ -151,7 +151,8 @@
     "E_BACKUP_NEWER": "El backup es de una versión más nueva de la aplicación. No se cambió nada",
     "E_BACKUP_NO_SUPERADMIN": "El backup no tiene ningún superadmin activo. No se cambió nada",
     "E_BACKUP_SAFETY_COPY": "No se pudo guardar la copia previa. No se cambió nada",
-    "E_BACKUP_BUSY": "Ya hay una restauración en curso"
+    "E_BACKUP_BUSY": "Ya hay una restauración en curso",
+    "E_SMTP_HOST_NOT_ALLOWED": "Ese servidor de correo no está permitido"
   },
   "validation": {
     "required": "Este campo es obligatorio",
@@ -180,7 +181,8 @@
     "heicUnsupported": "Las fotos HEIC/HEIF (iPhone) no se pueden convertir. En el iPhone: Ajustes → Cámara → Formatos → «Más compatible», o elige la foto desde la web en Safari (la convierte a JPEG).",
     "emailInvalid": "«{{email}}» no es un correo válido. Ejemplo: nombre@empresa.com",
     "emailListMax": "Puedes poner como máximo {{max}} correos, separados por comas",
-    "passwordSameAsCurrent": "La contraseña nueva debe ser distinta de la actual"
+    "passwordSameAsCurrent": "La contraseña nueva debe ser distinta de la actual",
+    "microsoftPersonal": "Hotmail, Outlook.com, Live y MSN no permiten enviar desde otras aplicaciones con contraseña. Usa Gmail u otro proveedor."
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -269,7 +271,8 @@
     "superadmins": "Superadmins",
     "email": "Correo",
     "receipts": "Recibos",
-    "backup": "Backup"
+    "backup": "Backup",
+    "companyMail": "Correo"
   },
   "status": {
     "estimate": {
@@ -911,8 +914,8 @@
     "signOut": "Cerrar sesión"
   },
   "emailDelivery": {
-    "title": "Envío de correo",
-    "subtitle": "Los enlaces para recuperar la contraseña y los avisos de contacto se envían con este proveedor.",
+    "title": "Correo de la plataforma",
+    "subtitle": "Envía las contraseñas temporales y los avisos de contacto de las empresas que no tienen correo propio. El correo de cada empresa se configura en Empresas → Correo.",
     "provider": "Proveedor activo",
     "configured": "Configurado",
     "incomplete": "Incompleto",
@@ -992,9 +995,7 @@
     },
     "emailTitle": "Enviar por correo",
     "whatsappTitle": "Enviar por WhatsApp",
-    "mailNotConfigured": "El envío de correo no está configurado",
-    "openEmailDelivery": "Abrir Email delivery para configurarlo",
-    "askAdmin": "Pide al administrador de la plataforma que configure el envío de correo.",
+    "mailNotConfigured": "La empresa no tiene configurado su correo de envío",
     "to": "Para",
     "subject": "Asunto",
     "message": "Mensaje",
@@ -1048,7 +1049,8 @@
       "invoice": "Se adjuntan los PDF. Las respuestas llegan al correo de avisos de la empresa.",
       "contract": "Se adjunta el PDF (con fotos y firmas). Un contrato en borrador recibe su número definitivo y pasa a Enviado al salir el correo. Las respuestas llegan al correo de avisos de la empresa.",
       "receipt": "Se adjunta el PDF (con fotos y firmas). Las respuestas llegan al correo de avisos de la empresa."
-    }
+    },
+    "openCompanyMail": "Configurar el correo de la empresa"
   },
   "translate": {
     "button": "EN⇄ES",
@@ -1202,5 +1204,32 @@
       "contact_requests": "Contactos",
       "job_photos": "Fotos (solo el registro)"
     }
+  },
+  "companyMail": {
+    "title": "Correo de envío",
+    "subtitle": "Los invoices, contratos, recibos y avisos de contacto de la empresa salen desde esta cuenta.",
+    "notConfigured": "Sin configurar",
+    "notConfiguredHelp": "Hasta que lo configures no se pueden enviar documentos por correo.",
+    "passwordNeeded": "Falta la contraseña",
+    "fromAddress": "Correo de envío",
+    "fromName": "Nombre del remitente",
+    "provider": "Proveedor",
+    "other": "Otro (servidor SMTP)",
+    "password": "Contraseña de aplicación",
+    "passwordKeep": "Déjala vacía para conservar la actual.",
+    "host": "Servidor SMTP",
+    "port": "Puerto",
+    "username": "Usuario",
+    "gmailHelp": "No sirve la contraseña normal de Gmail. Activa la verificación en dos pasos en esa cuenta y crea una contraseña de aplicación (16 letras).",
+    "gmailLink": "Crear contraseña de aplicación",
+    "appPasswordHelp": "No sirve la contraseña normal: crea una contraseña de aplicación en la seguridad de esa cuenta.",
+    "checking": "Comprobando...",
+    "saved": "Cuenta comprobada y guardada.",
+    "saveFirst": "Guarda los cambios antes de probar",
+    "authFailed": "El servidor rechazó el correo o la contraseña. No se cambió nada. Respuesta:",
+    "connectionFailed": "El servidor de correo no aceptó la operación. Respuesta:",
+    "remove": "Quitar",
+    "removed": "Se quitó la cuenta de correo.",
+    "confirmRemove": "¿Quitar esta cuenta? La empresa no podrá enviar documentos por correo hasta configurar otra."
   }
 }

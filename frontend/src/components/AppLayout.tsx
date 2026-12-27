@@ -18,6 +18,7 @@ const COMPANY_NAV = [
   { to: '/ratings', key: 'ratings' },
   { to: '/public-page', key: 'publicPage' },
   { to: '/dashboard/document-texts', key: 'documentTexts' },
+  { to: '/email', key: 'companyMail' },
 ] as const
 
 const SUPERADMIN_NAV = [

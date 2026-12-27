@@ -17,6 +17,7 @@ import DatabaseBackupPage from './pages/admin/DatabaseBackupPage'
 import CompaniesPage from './pages/admin/CompaniesPage'
 import DashboardPage from './pages/company/DashboardPage'
 import DocumentTextsPage from './pages/company/DocumentTextsPage'
+import CompanyMailPage from './pages/company/CompanyMailPage'
 import NotFoundPage from './pages/NotFoundPage'
 import CustomersPage from './pages/company/CustomersPage'
 import JobsPage from './pages/company/JobsPage'
@@ -69,6 +70,7 @@ export default function App() {
         <Route element={<RequireRole role="company_admin" />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/dashboard/document-texts" element={<DocumentTextsPage />} />
+          <Route path="/email" element={<CompanyMailPage />} />
           <Route path="/customers" element={<CustomersPage />} />
           <Route path="/jobs" element={<JobsPage />} />
           <Route path="/jobs/:id" element={<JobDetailPage />} />

@@ -11,6 +11,7 @@ import app from '@adonisjs/core/services/app'
 const AuthController = () => import('#controllers/auth_controller')
 const CompanyController = () => import('#controllers/company_controller')
 const CompaniesController = () => import('#controllers/admin/companies_controller')
+const CompanyMailController = () => import('#controllers/company_mail_controller')
 const LogosController = () => import('#controllers/logos_controller')
 const DocumentTextsController = () => import('#controllers/document_texts_controller')
 const AdminDocumentTextsController = () =>
@@ -119,6 +120,16 @@ router
     router
       .delete('companies/:id/hero/:slot', [HeroController, 'destroy'])
       .where('id', router.matchers.number())
+    router
+      .group(() => {
+        router.get('/', [CompanyMailController, 'show'])
+        router.put('/', [CompanyMailController, 'update'])
+        router.delete('/', [CompanyMailController, 'destroy'])
+        router.post('/test', [CompanyMailController, 'test'])
+      })
+      .prefix('companies/:id/mail')
+      .as('company_mail')
+      .where('id', router.matchers.number())
     router.get('companies/:id/document-texts', [AdminDocumentTextsController, 'index'])
     router.put('companies/:id/document-texts', [AdminDocumentTextsController, 'update'])
     router
@@ -154,6 +165,10 @@ router
     router.put('/document-texts', [DocumentTextsController, 'update'])
     router.get('/summary', [SummaryController, 'show'])
     router.patch('/settings', [CompanyController, 'updateSettings'])
+    router.get('/mail', [CompanyMailController, 'show'])
+    router.put('/mail', [CompanyMailController, 'update'])
+    router.delete('/mail', [CompanyMailController, 'destroy'])
+    router.post('/mail/test', [CompanyMailController, 'test'])
     router.get('/hero', [HeroController, 'show'])
     router.get('/hero/photos', [HeroController, 'photos'])
     router.patch('/hero', [HeroController, 'update'])

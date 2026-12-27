@@ -15,6 +15,7 @@ export const controllers = {
   },
   Auth: () => import('#controllers/auth_controller'),
   Company: () => import('#controllers/company_controller'),
+  CompanyMail: () => import('#controllers/company_mail_controller'),
   Contacts: () => import('#controllers/contacts_controller'),
   Contracts: () => import('#controllers/contracts_controller'),
   Customers: () => import('#controllers/customers_controller'),

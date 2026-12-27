@@ -138,7 +138,7 @@
     "E_RESET_TOKEN_INVALID": "The temporary password is not valid or has expired. Ask for a new one.",
     "E_CANNOT_CHANGE_SELF": "You cannot deactivate or delete your own account",
     "E_LAST_SUPERADMIN": "At least one active superadmin must remain",
-    "E_MAIL_NOT_CONFIGURED": "Email delivery is not configured",
+    "E_MAIL_NOT_CONFIGURED": "The company has not set up its sending email",
     "E_RECIPIENT_REQUIRED": "Enter at least one recipient for each customer",
     "E_PHONE_REQUIRED": "Enter a valid phone number for each customer",
     "E_LINK_EXPIRED": "This link has expired",
@@ -151,7 +151,8 @@
     "E_BACKUP_NEWER": "The backup is from a newer version of the app. Nothing was changed",
     "E_BACKUP_NO_SUPERADMIN": "The backup has no active superadmin. Nothing was changed",
     "E_BACKUP_SAFETY_COPY": "The safety copy could not be saved. Nothing was changed",
-    "E_BACKUP_BUSY": "A restore is already in progress"
+    "E_BACKUP_BUSY": "A restore is already in progress",
+    "E_SMTP_HOST_NOT_ALLOWED": "That mail server is not allowed"
   },
   "validation": {
     "required": "This field is required",
@@ -180,7 +181,8 @@
     "heicUnsupported": "HEIC/HEIF photos (iPhone) cannot be converted. On the iPhone: Settings → Camera → Formats → \"Most Compatible\", or choose the photo from the website in Safari (it converts it to JPEG).",
     "emailInvalid": "“{{email}}” is not a valid email. Example: name@company.com",
     "emailListMax": "You can enter at most {{max}} emails, separated by commas",
-    "passwordSameAsCurrent": "The new password must be different from the current one"
+    "passwordSameAsCurrent": "The new password must be different from the current one",
+    "microsoftPersonal": "Hotmail, Outlook.com, Live and MSN do not allow sending from other apps with a password. Use Gmail or another provider."
   },
   "notFound": {
     "title": "Page not found",
@@ -269,7 +271,8 @@
     "superadmins": "Superadmins",
     "email": "Email delivery",
     "receipts": "Receipts",
-    "backup": "Backup"
+    "backup": "Backup",
+    "companyMail": "Email"
   },
   "status": {
     "estimate": {
@@ -911,8 +914,8 @@
     "signOut": "Sign out"
   },
   "emailDelivery": {
-    "title": "Email delivery",
-    "subtitle": "Password reset links and contact alerts are sent with this provider.",
+    "title": "Platform email",
+    "subtitle": "Sends temporary passwords, and contact alerts for companies without their own email. Each company email is set up in Companies → Email.",
     "provider": "Active provider",
     "configured": "Configured",
     "incomplete": "Incomplete",
@@ -992,9 +995,7 @@
     },
     "emailTitle": "Send by email",
     "whatsappTitle": "Send by WhatsApp",
-    "mailNotConfigured": "Email delivery is not configured",
-    "openEmailDelivery": "Open Email delivery to set it up",
-    "askAdmin": "Ask the platform administrator to configure email delivery.",
+    "mailNotConfigured": "The company has not set up its sending email",
     "to": "To",
     "subject": "Subject",
     "message": "Message",
@@ -1048,7 +1049,8 @@
       "invoice": "PDFs are attached. Replies go to the company notification email.",
       "contract": "The PDF (with photos and signatures) is attached. A draft contract gets its final number and changes to Sent when the email goes out. Replies go to the company notification email.",
       "receipt": "The PDF (with photos and signatures) is attached. Replies go to the company notification email."
-    }
+    },
+    "openCompanyMail": "Set up the company email"
   },
   "translate": {
     "button": "EN⇄ES",
@@ -1202,5 +1204,32 @@
       "contact_requests": "Contacts",
       "job_photos": "Photos (records only)"
     }
+  },
+  "companyMail": {
+    "title": "Sending email",
+    "subtitle": "The company invoices, contracts, receipts and contact alerts are sent from this account.",
+    "notConfigured": "Not set up",
+    "notConfiguredHelp": "Documents cannot be emailed until you set it up.",
+    "passwordNeeded": "Password missing",
+    "fromAddress": "Sending email",
+    "fromName": "Sender name",
+    "provider": "Provider",
+    "other": "Other (SMTP server)",
+    "password": "App password",
+    "passwordKeep": "Leave it empty to keep the current one.",
+    "host": "SMTP server",
+    "port": "Port",
+    "username": "Username",
+    "gmailHelp": "The regular Gmail password does not work. Turn on 2-Step Verification for that account and create an app password (16 letters).",
+    "gmailLink": "Create app password",
+    "appPasswordHelp": "The regular password does not work: create an app password in that account’s security settings.",
+    "checking": "Checking...",
+    "saved": "Account checked and saved.",
+    "saveFirst": "Save your changes before testing",
+    "authFailed": "The server rejected the email or password. Nothing was changed. Response:",
+    "connectionFailed": "The mail server did not accept the operation. Response:",
+    "remove": "Remove",
+    "removed": "The email account was removed.",
+    "confirmRemove": "Remove this account? The company will not be able to email documents until another one is set up."
   }
 }

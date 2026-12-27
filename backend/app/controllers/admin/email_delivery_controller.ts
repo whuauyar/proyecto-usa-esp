@@ -1,9 +1,9 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import mail from '@adonisjs/mail/services/main'
-import { BaseMail } from '@adonisjs/mail'
 import env from '#start/env'
 import { detectMailer } from '#config/mail'
 import { resolveFromAddress } from '#mails/smtp_options'
+import TestEmail from '#mails/test_email'
 
 /** Qué proveedor se usa y si tiene lo necesario (sin mostrar claves) */
 export function emailDeliveryStatus() {
@@ -33,28 +33,6 @@ export function emailDeliveryStatus() {
     ...(provider === 'smtp'
       ? { smtpHost: env.get('SMTP_HOST') ?? null, smtpPort: env.get('SMTP_PORT') ?? 587 }
       : {}),
-  }
-}
-
-class TestEmail extends BaseMail {
-  constructor(
-    private to: string,
-    private provider: string
-  ) {
-    super()
-  }
-
-  prepare() {
-    const when = new Date().toISOString()
-    this.message
-      .to(this.to)
-      .subject('Test email / Correo de prueba')
-      .text(
-        `This is a test email sent with "${this.provider}" at ${when}.\nEste es un correo de prueba enviado con "${this.provider}".`
-      )
-      .html(
-        `<p>This is a test email sent with <b>${this.provider}</b> at ${when}.</p><p>Este es un correo de prueba enviado con <b>${this.provider}</b>.</p>`
-      )
   }
 }
 

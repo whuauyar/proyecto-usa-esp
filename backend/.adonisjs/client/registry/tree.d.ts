@@ -67,6 +67,14 @@ export interface ApiDefinition {
       upload: typeof routes['admin.hero.upload']
       destroy: typeof routes['admin.hero.destroy']
     }
+    companyMail: {
+      companyMail: {
+        show: typeof routes['admin.company_mail.company_mail.show']
+        update: typeof routes['admin.company_mail.company_mail.update']
+        destroy: typeof routes['admin.company_mail.company_mail.destroy']
+        test: typeof routes['admin.company_mail.company_mail.test']
+      }
+    }
     adminDocumentTexts: {
       index: typeof routes['admin.admin_document_texts.index']
       update: typeof routes['admin.admin_document_texts.update']
@@ -85,6 +93,13 @@ export interface ApiDefinition {
       show: typeof routes['admin.email_delivery.show']
       test: typeof routes['admin.email_delivery.test']
     }
+    databaseBackups: {
+      show: typeof routes['admin.database_backups.show']
+      download: typeof routes['admin.database_backups.download']
+      downloadSafetyCopy: typeof routes['admin.database_backups.download_safety_copy']
+      inspect: typeof routes['admin.database_backups.inspect']
+      restore: typeof routes['admin.database_backups.restore']
+    }
   }
   company: {
     company: {
@@ -97,6 +112,12 @@ export interface ApiDefinition {
     }
     summary: {
       show: typeof routes['company.summary.show']
+    }
+    companyMail: {
+      show: typeof routes['company.company_mail.show']
+      update: typeof routes['company.company_mail.update']
+      destroy: typeof routes['company.company_mail.destroy']
+      test: typeof routes['company.company_mail.test']
     }
     hero: {
       show: typeof routes['company.hero.show']

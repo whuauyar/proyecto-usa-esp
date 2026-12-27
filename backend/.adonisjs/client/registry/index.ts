@@ -206,6 +206,30 @@ const routes = {
     tokens: [[0,"admin"],[0,"companies"],[1,"id"],[0,"hero"],[1,"slot"]],
     types: placeholder as Registry['admin.hero.destroy']['types'],
   },
+  'admin.company_mail.company_mail.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/admin/companies/:id/mail',
+    tokens: [[0,"admin"],[0,"companies"],[1,"id"],[0,"mail"]],
+    types: placeholder as Registry['admin.company_mail.company_mail.show']['types'],
+  },
+  'admin.company_mail.company_mail.update': {
+    methods: ["PUT"],
+    pattern: '/admin/companies/:id/mail',
+    tokens: [[0,"admin"],[0,"companies"],[1,"id"],[0,"mail"]],
+    types: placeholder as Registry['admin.company_mail.company_mail.update']['types'],
+  },
+  'admin.company_mail.company_mail.destroy': {
+    methods: ["DELETE"],
+    pattern: '/admin/companies/:id/mail',
+    tokens: [[0,"admin"],[0,"companies"],[1,"id"],[0,"mail"]],
+    types: placeholder as Registry['admin.company_mail.company_mail.destroy']['types'],
+  },
+  'admin.company_mail.company_mail.test': {
+    methods: ["POST"],
+    pattern: '/admin/companies/:id/mail/test',
+    tokens: [[0,"admin"],[0,"companies"],[1,"id"],[0,"mail"],[0,"test"]],
+    types: placeholder as Registry['admin.company_mail.company_mail.test']['types'],
+  },
   'admin.admin_document_texts.index': {
     methods: ["GET","HEAD"],
     pattern: '/admin/companies/:id/document-texts',
@@ -296,6 +320,36 @@ const routes = {
     tokens: [[0,"admin"],[0,"email-delivery"],[0,"test"]],
     types: placeholder as Registry['admin.email_delivery.test']['types'],
   },
+  'admin.database_backups.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/admin/database',
+    tokens: [[0,"admin"],[0,"database"]],
+    types: placeholder as Registry['admin.database_backups.show']['types'],
+  },
+  'admin.database_backups.download': {
+    methods: ["GET","HEAD"],
+    pattern: '/admin/database/backup',
+    tokens: [[0,"admin"],[0,"database"],[0,"backup"]],
+    types: placeholder as Registry['admin.database_backups.download']['types'],
+  },
+  'admin.database_backups.download_safety_copy': {
+    methods: ["GET","HEAD"],
+    pattern: '/admin/database/safety-copies/:name',
+    tokens: [[0,"admin"],[0,"database"],[0,"safety-copies"],[1,"name"]],
+    types: placeholder as Registry['admin.database_backups.download_safety_copy']['types'],
+  },
+  'admin.database_backups.inspect': {
+    methods: ["POST"],
+    pattern: '/admin/database/inspect',
+    tokens: [[0,"admin"],[0,"database"],[0,"inspect"]],
+    types: placeholder as Registry['admin.database_backups.inspect']['types'],
+  },
+  'admin.database_backups.restore': {
+    methods: ["POST"],
+    pattern: '/admin/database/restore',
+    tokens: [[0,"admin"],[0,"database"],[0,"restore"]],
+    types: placeholder as Registry['admin.database_backups.restore']['types'],
+  },
   'company.company.show': {
     methods: ["GET","HEAD"],
     pattern: '/company',
@@ -325,6 +379,30 @@ const routes = {
     pattern: '/company/settings',
     tokens: [[0,"company"],[0,"settings"]],
     types: placeholder as Registry['company.company.update_settings']['types'],
+  },
+  'company.company_mail.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/company/mail',
+    tokens: [[0,"company"],[0,"mail"]],
+    types: placeholder as Registry['company.company_mail.show']['types'],
+  },
+  'company.company_mail.update': {
+    methods: ["PUT"],
+    pattern: '/company/mail',
+    tokens: [[0,"company"],[0,"mail"]],
+    types: placeholder as Registry['company.company_mail.update']['types'],
+  },
+  'company.company_mail.destroy': {
+    methods: ["DELETE"],
+    pattern: '/company/mail',
+    tokens: [[0,"company"],[0,"mail"]],
+    types: placeholder as Registry['company.company_mail.destroy']['types'],
+  },
+  'company.company_mail.test': {
+    methods: ["POST"],
+    pattern: '/company/mail/test',
+    tokens: [[0,"company"],[0,"mail"],[0,"test"]],
+    types: placeholder as Registry['company.company_mail.test']['types'],
   },
   'company.hero.show': {
     methods: ["GET","HEAD"],

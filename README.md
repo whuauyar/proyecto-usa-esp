@@ -281,6 +281,19 @@ Con Gmail hace falta la verificación en dos pasos y una **contraseña de aplica
 (Cuenta de Google → Seguridad → Contraseñas de aplicaciones). El puerto 465 usa TLS directo; 587, STARTTLS.
 Reinicia el backend después de cambiar el `.env`. Vuelve a `MAIL_MAILER=file` al terminar.
 
+#### Correo de cada empresa
+
+Los invoices, contratos, recibos y avisos de contacto salen desde la cuenta de **cada empresa**. La configura su
+admin en **Correo** (`/email`) o el superadmin en **Empresas → Correo**: correo, contraseña de aplicación y nombre
+del remitente. Al guardar, la app inicia sesión en el servidor; si falla, muestra el motivo y no cambia nada.
+
+- La contraseña se guarda cifrada con `APP_KEY` (tabla `company_mail_settings`) y nunca se devuelve. Si cambia
+  `APP_KEY`, hay que volver a escribirla.
+- Una empresa sin cuenta propia no puede enviar documentos: no se usa la de la plataforma.
+- Las variables `SMTP_*` de abajo son la cuenta de la **plataforma**: contraseñas temporales y avisos de contacto de
+  las empresas sin cuenta. La migración copió esa cuenta a BBB, que era quien la usaba.
+- Hotmail, Outlook.com, Live y MSN no aceptan contraseña por SMTP.
+
 #### Producción por SMTP (Railway Pro + Gmail)
 
 Railway solo permite SMTP saliente en el plan **Pro** o superior (en Free, Trial y Hobby está bloqueado y

@@ -1,9 +1,9 @@
-import mail from '@adonisjs/mail/services/main'
 import logger from '@adonisjs/core/services/logger'
 import { DateTime } from 'luxon'
 import type Company from '#models/company'
 import type ContactRequest from '#models/contact_request'
 import NewContactNotification from '#mails/new_contact_notification'
+import { ownMailer, platformMailer } from '#services/company_mailer'
 import { splitEmails } from '#validators/rules/notification'
 
 /** Destinatarios del aviso: el correo de avisos o, si no hay, el correo de la empresa */
@@ -22,8 +22,9 @@ export async function notifyContact(company: Company, contact: ContactRequest) {
   const recipients = notificationRecipients(company)
   if (!recipients.length) return
   try {
+    const mailer = (await ownMailer(company)) ?? platformMailer(company)
     await Promise.race([
-      mail.send(new NewContactNotification(company, contact, recipients)),
+      mailer.send(new NewContactNotification(company, contact, recipients)),
       new Promise((_, reject) => setTimeout(() => reject(new Error('Tiempo de espera agotado')), TIMEOUT_MS).unref()),
     ])
     contact.notifiedAt = DateTime.now()

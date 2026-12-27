@@ -53,7 +53,10 @@ const messages: Record<Locale, Record<string, string>> = {
     'validation.email': 'El campo {field} debe ser un correo válido',
     'validation.notificationEmails': '«{email}» no es un correo válido',
     'validation.emailListMax': 'Puedes poner como máximo {max} correos, separados por comas',
-    'E_MAIL_NOT_CONFIGURED': 'El envío de correo no está configurado',
+    'E_MAIL_NOT_CONFIGURED': 'La empresa no tiene configurado su correo de envío',
+    'E_SMTP_HOST_NOT_ALLOWED': 'Ese servidor de correo no está permitido',
+    'validation.microsoftPersonal':
+      'Hotmail, Outlook.com, Live y MSN no permiten enviar desde otras aplicaciones con contraseña. Usa Gmail u otro proveedor',
     'E_RECIPIENT_REQUIRED': 'Indica al menos un destinatario para cada cliente',
     'E_PHONE_REQUIRED': 'Indica un teléfono válido para cada cliente',
     'E_LINK_EXPIRED': 'Este enlace ha caducado',
@@ -141,7 +144,10 @@ const messages: Record<Locale, Record<string, string>> = {
     'validation.email': 'The {field} field must be a valid email',
     'validation.notificationEmails': '“{email}” is not a valid email',
     'validation.emailListMax': 'You can enter at most {max} emails, separated by commas',
-    'E_MAIL_NOT_CONFIGURED': 'Email delivery is not configured',
+    'E_MAIL_NOT_CONFIGURED': 'The company has not set up its sending email',
+    'E_SMTP_HOST_NOT_ALLOWED': 'That mail server is not allowed',
+    'validation.microsoftPersonal':
+      'Hotmail, Outlook.com, Live and MSN do not allow sending from other apps with a password. Use Gmail or another provider',
     'E_RECIPIENT_REQUIRED': 'Enter at least one recipient for each customer',
     'E_PHONE_REQUIRED': 'Enter a valid phone number for each customer',
     'E_LINK_EXPIRED': 'This link has expired',

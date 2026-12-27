@@ -437,6 +437,58 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/hero_controller').default['destroy']>>>
     }
   }
+  'admin.company_mail.company_mail.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/admin/companies/:id/mail'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['show']>>>
+    }
+  }
+  'admin.company_mail.company_mail.update': {
+    methods: ["PUT"]
+    pattern: '/admin/companies/:id/mail'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/company_mail').companyMailValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/company_mail').companyMailValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'admin.company_mail.company_mail.destroy': {
+    methods: ["DELETE"]
+    pattern: '/admin/companies/:id/mail'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['destroy']>>>
+    }
+  }
+  'admin.company_mail.company_mail.test': {
+    methods: ["POST"]
+    pattern: '/admin/companies/:id/mail/test'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['test']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['test']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['test']>>>
+    }
+  }
   'admin.admin_document_texts.index': {
     methods: ["GET","HEAD"]
     pattern: '/admin/companies/:id/document-texts'
@@ -632,6 +684,71 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin/email_delivery_controller').default['test']>>>
     }
   }
+  'admin.database_backups.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/admin/database'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['show']>>>
+    }
+  }
+  'admin.database_backups.download': {
+    methods: ["GET","HEAD"]
+    pattern: '/admin/database/backup'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['download']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['download']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['download']>>>
+    }
+  }
+  'admin.database_backups.download_safety_copy': {
+    methods: ["GET","HEAD"]
+    pattern: '/admin/database/safety-copies/:name'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { name: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['downloadSafetyCopy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['downloadSafetyCopy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['downloadSafetyCopy']>>>
+    }
+  }
+  'admin.database_backups.inspect': {
+    methods: ["POST"]
+    pattern: '/admin/database/inspect'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['inspect']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['inspect']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['inspect']>>>
+    }
+  }
+  'admin.database_backups.restore': {
+    methods: ["POST"]
+    pattern: '/admin/database/restore'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['restore']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['restore']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['restore']>>>
+    }
+  }
   'company.company.show': {
     methods: ["GET","HEAD"]
     pattern: '/company'
@@ -695,6 +812,58 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/company_controller').default['updateSettings']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/company_controller').default['updateSettings']>>> | { status: 422; response: { errors: SimpleError[] } }
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/company_controller').default['updateSettings']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'company.company_mail.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/company/mail'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['show']>>>
+    }
+  }
+  'company.company_mail.update': {
+    methods: ["PUT"]
+    pattern: '/company/mail'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/company_mail').companyMailValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/company_mail').companyMailValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'company.company_mail.destroy': {
+    methods: ["DELETE"]
+    pattern: '/company/mail'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['destroy']>>>
+    }
+  }
+  'company.company_mail.test': {
+    methods: ["POST"]
+    pattern: '/company/mail/test'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['test']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['test']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['test']>>>
     }
   }
   'company.hero.show': {

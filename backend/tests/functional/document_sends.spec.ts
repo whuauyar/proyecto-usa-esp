@@ -287,7 +287,7 @@ test.group('Presupuestos e invoices: convertir y enviar en lote', (group) => {
       const res = await client.post('/document-sends/email').bearerToken(token).json(body)
       res.assertStatus(409)
       assert.equal(res.body().errors[0].code, 'E_MAIL_NOT_CONFIGURED')
-      assert.equal(res.body().errors[0].message, 'Email delivery is not configured')
+      assert.equal(res.body().errors[0].message, 'The company has not set up its sending email')
     } finally {
       env.set('MAIL_MAILER', previous as any)
     }

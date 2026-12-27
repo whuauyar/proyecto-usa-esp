@@ -1,6 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { DateTime } from 'luxon'
-import mail from '@adonisjs/mail/services/main'
 import logger from '@adonisjs/core/services/logger'
 import { BaseMail } from '@adonisjs/mail'
 import type Company from '#models/company'
@@ -14,7 +13,6 @@ import DocumentSend from '#models/document_send'
 import type { SendableType } from '#models/document_send'
 import DocumentLink from '#models/document_link'
 import AppError from '#exceptions/app_error'
-import { emailDeliveryStatus } from '#controllers/admin/email_delivery_controller'
 import { frontendUrl } from '#mails/password_reset_mail'
 import { estimateFileName, estimateLabel } from '#services/estimate_numbering'
 import { nextEstimateNumber } from '#services/invoice_service'
@@ -29,7 +27,7 @@ import {
 } from '#services/contract_service'
 import { receiptFileName, receiptLabel } from '#services/receipt_service'
 import { splitEmails } from '#validators/rules/notification'
-import { defaultFromAddress } from '#config/mail'
+import { documentMailer, type CompanyMailer } from '#services/company_mailer'
 
 export type Doc = Estimate | Invoice | Contract | Receipt
 type Locale = 'en' | 'es'
@@ -318,13 +316,6 @@ export async function markEstimatesSent(docs: Estimate[]) {
 
 /* ───────────── Correo ───────────── */
 
-/** Se puede enviar si hay un proveedor real configurado, o en desarrollo (file/log) */
-export function mailAvailability() {
-  const status = emailDeliveryStatus()
-  const canSend = status.configured || ['file', 'log'].includes(status.provider)
-  return { canSend, provider: status.provider, missing: status.missing }
-}
-
 const esc = (value: string) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
 /**
@@ -352,7 +343,7 @@ class DocumentMail extends BaseMail {
       to: string[]
       cc: string[]
       replyTo: string | null
-      fromName: string
+      from: CompanyMailer['from']
       subject: string
       body: string
       signature: string[]
@@ -366,13 +357,11 @@ class DocumentMail extends BaseMail {
 
   prepare() {
     const o = this.options
-    // Nombre visible = la empresa que envía (no el MAIL_FROM_NAME global); la dirección es la cuenta SMTP
-    const from = defaultFromAddress()
-    if (from) this.message.from(from, o.fromName)
+    if (o.from) this.message.from(o.from.address, o.from.name)
     this.message.to(o.to.join(', ')).subject(o.subject).text(withSignature(o.body, o.signature))
     if (o.cc.length) this.message.cc(o.cc.join(', '))
     // Reply-To solo si es otra dirección: uno igual al remitente no aporta y algunos filtros lo miran
-    if (o.replyTo && o.replyTo.toLowerCase() !== from?.toLowerCase())
+    if (o.replyTo && o.replyTo.toLowerCase() !== o.from?.address.toLowerCase())
       this.message.replyTo(o.replyTo)
     const paragraphs = esc(o.body.trimEnd()).replace(/\n/g, '<br>')
     const footer = o.signature.length
@@ -411,8 +400,7 @@ export async function sendByEmail(opts: {
   body?: string | null
 }) {
   const { type, company, docs } = opts
-  const availability = mailAvailability()
-  if (!availability.canSend) throw new AppError('E_MAIL_NOT_CONFIGURED', 409)
+  const mailer = await documentMailer(company)
 
   const { groups, skipped } = groupByCustomer(docs)
   const templates = await templatesFor(company, type)
@@ -449,12 +437,12 @@ export async function sendByEmail(opts: {
           content: await renderPdf(type, company, doc),
         })
       }
-      await mail.send(
+      await mailer.send(
         new DocumentMail({
           to,
           cc: opts.cc,
           replyTo,
-          fromName: company.name,
+          from: mailer.from,
           subject,
           body,
           signature: companySignature(company),

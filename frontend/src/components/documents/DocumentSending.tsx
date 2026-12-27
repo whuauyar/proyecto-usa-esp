@@ -8,7 +8,6 @@ import TranslateButton from '../TranslateButton'
 import { api, ApiError, errorMessage } from '../../lib/api'
 import { checkEmailList } from '../../lib/email'
 import { formatDate, money } from '../../lib/format'
-import { useAuth } from '../../auth/AuthContext'
 
 export type SendableType = 'estimate' | 'invoice' | 'contract' | 'receipt'
 
@@ -21,7 +20,7 @@ interface SetupGroup {
   documents: { id: number; label: string; total: number; status: string }[]
 }
 interface Setup {
-  mail: { canSend: boolean; provider: string; missing: string[] }
+  mail: { canSend: boolean }
   templates: { locale: string; emailSubject: string; emailBody: string; whatsappBody: string }
   groups: SetupGroup[]
   skipped: { id: number; label: string; reason: string }[]
@@ -155,7 +154,6 @@ export function EmailDialog({
   onDone: () => void
 }) {
   const { t } = useTranslation()
-  const { user } = useAuth()
   const { setup, error: loadError } = useSetup(type, ids)
   const [to, setTo] = useState<Record<string, string>>({})
   const [save, setSave] = useState<Record<string, boolean>>({})
@@ -221,13 +219,9 @@ export function EmailDialog({
       {setup && !setup.mail.canSend && (
         <div role="alert" className="space-y-2 rounded-lg bg-amber-50 p-4 text-sm text-amber-900">
           <p className="font-semibold">{t('sending.mailNotConfigured')}</p>
-          {user?.role === 'superadmin' ? (
-            <Link to="/admin/email" className="font-medium text-brand underline">
-              {t('sending.openEmailDelivery')}
-            </Link>
-          ) : (
-            <p>{t('sending.askAdmin')}</p>
-          )}
+          <Link to="/email" className="font-medium text-brand underline">
+            {t('sending.openCompanyMail')}
+          </Link>
         </div>
       )}
       {setup && setup.mail.canSend && results && (

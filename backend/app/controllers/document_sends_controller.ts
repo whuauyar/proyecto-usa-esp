@@ -19,13 +19,13 @@ import {
   groupByCustomer,
   hashToken,
   loadDocuments,
-  mailAvailability,
   prepareWhatsApp,
   renderPdf,
   sendByEmail,
   templatesFor,
   toE164Digits,
 } from '#services/document_delivery'
+import { companyMailAvailability } from '#services/company_mailer'
 import { attachment } from '#services/estimate_numbering'
 import {
   sendEmailValidator,
@@ -46,7 +46,7 @@ export default class DocumentSendsController {
     const { groups, skipped } = groupByCustomer(docs)
     return {
       data: {
-        mail: mailAvailability(),
+        mail: await companyMailAvailability(ctx.tenant.companyId),
         templates: await templatesFor(ctx.tenant.company, type),
         groups: groups.map((g) => ({
           customerId: g.customerId,

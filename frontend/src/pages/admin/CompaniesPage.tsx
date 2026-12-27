@@ -7,6 +7,7 @@ import Modal from '../../components/Modal'
 import CompanyLogo from '../../components/CompanyLogo'
 import CompanyForm from './CompanyForm'
 import CompanyUsers from './CompanyUsers'
+import CompanyMailEditor from '../../components/CompanyMailEditor'
 import DocumentTextsEditor from '../../components/DocumentTextsEditor'
 
 export default function CompaniesPage() {
@@ -16,6 +17,7 @@ export default function CompaniesPage() {
   const [error, setError] = useState<unknown>(null)
   const [formFor, setFormFor] = useState<Company | 'new' | null>(null)
   const [usersFor, setUsersFor] = useState<Company | null>(null)
+  const [mailFor, setMailFor] = useState<Company | null>(null)
   const [textsFor, setTextsFor] = useState<Company | null>(null)
 
   const load = useCallback(async () => {
@@ -102,6 +104,9 @@ export default function CompaniesPage() {
                 <button type="button" className="btn-secondary px-3 py-1.5" onClick={() => setTextsFor(company)}>
                   {t('documentTexts.title')}
                 </button>
+                <button type="button" className="btn-secondary px-3 py-1.5" onClick={() => setMailFor(company)}>
+                  {t('nav.companyMail')}
+                </button>
                 <Link to={`/admin/companies/${company.id}/public-page`} className="btn-secondary px-3 py-1.5">
                   {t('hero.title')}
                 </Link>
@@ -142,6 +147,13 @@ export default function CompaniesPage() {
           onClose={() => setUsersFor(null)}
         >
           <CompanyUsers company={usersFor} />
+        </Modal>
+      )}
+
+      {mailFor && (
+        <Modal wide title={`${t('companyMail.title')} · ${mailFor.name}`} onClose={() => setMailFor(null)}>
+          <p className="mb-3 text-sm text-slate-500">{t('companyMail.subtitle')}</p>
+          <CompanyMailEditor basePath={`/admin/companies/${mailFor.id}/mail`} />
         </Modal>
       )}
 

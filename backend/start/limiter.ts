@@ -20,3 +20,6 @@ export const forgotPasswordLimiter = () => limiter.use({ requests: 3, duration: 
 
 /** Botón de traducir: 60 traducciones cada 10 minutos por usuario */
 export const translateLimiter = () => limiter.use({ requests: 60, duration: '10 mins' })
+
+/** Guardar o probar la cuenta de correo: 20 intentos cada 10 minutos por empresa */
+export const mailAccountLimiter = () => limiter.use({ requests: 20, duration: '10 mins' })

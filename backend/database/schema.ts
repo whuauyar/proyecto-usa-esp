@@ -130,6 +130,31 @@ export class CompanyDocumentTextSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class CompanyMailSettingSchema extends BaseModel {
+  static $columns = ['companyId', 'createdAt', 'fromAddress', 'fromName', 'host', 'id', 'passwordEncrypted', 'port', 'updatedAt', 'username'] as const
+  $columns = CompanyMailSettingSchema.$columns
+  @column()
+  declare companyId: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare fromAddress: string
+  @column()
+  declare fromName: string | null
+  @column()
+  declare host: string
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare passwordEncrypted: string
+  @column()
+  declare port: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare username: string
+}
+
 export class ContactRequestSchema extends BaseModel {
   static $columns = ['companyId', 'createdAt', 'email', 'id', 'interest', 'ipHash', 'locale', 'message', 'name', 'notifiedAt', 'notifyError', 'phone', 'source', 'status', 'subject', 'updatedAt'] as const
   $columns = ContactRequestSchema.$columns
