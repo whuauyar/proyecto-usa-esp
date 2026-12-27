@@ -12,10 +12,10 @@ import {
 } from './pages/PasswordRecoveryPages'
 import AccountPage from './pages/AccountPage'
 import SuperadminsPage from './pages/admin/SuperadminsPage'
-import DatabaseBackupPage from './pages/admin/DatabaseBackupPage'
 import CompaniesPage from './pages/admin/CompaniesPage'
 import DashboardPage from './pages/company/DashboardPage'
 import DocumentTextsPage from './pages/company/DocumentTextsPage'
+import CompanyBackupPage from './pages/company/CompanyBackupPage'
 import CompanyMailPage from './pages/company/CompanyMailPage'
 import NotFoundPage from './pages/NotFoundPage'
 import CustomersPage from './pages/company/CustomersPage'
@@ -63,12 +63,12 @@ export default function App() {
           <Route path="/admin/companies" element={<CompaniesPage />} />
           <Route path="/admin/companies/:id/public-page" element={<AdminPublicPageSettings />} />
           <Route path="/admin/superadmins" element={<SuperadminsPage />} />
-          <Route path="/admin/database" element={<DatabaseBackupPage />} />
         </Route>
         <Route element={<RequireRole role="company_admin" />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/dashboard/document-texts" element={<DocumentTextsPage />} />
           <Route path="/email" element={<CompanyMailPage />} />
+          <Route path="/backup" element={<CompanyBackupPage />} />
           <Route path="/customers" element={<CustomersPage />} />
           <Route path="/jobs" element={<JobsPage />} />
           <Route path="/jobs/:id" element={<JobDetailPage />} />

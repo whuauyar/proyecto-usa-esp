@@ -491,19 +491,22 @@ Menú **Contratos** con dos pestañas, **Pre-contratos** y **Contratos**. El dis
   `--generate`, genera una y la muestra una vez. En Railway, ejecútalo con `railway ssh` en el
   servicio app.
 
-## Backup y restauración de la base de datos
+## Backup y restauración por empresa
 
-**Superadmin → Backup** (`/admin/database`). Código en `backend/app/services/database_backup.ts`.
+Código en `backend/app/services/company_backup.ts`. Cada archivo lleva los datos de **una** empresa.
 
-- **Generar**: `GET /admin/database/backup` descarga un `.gz` con los datos de todas las empresas. No incluye
-  los archivos del bucket (fotos, logos, plantillas) ni las sesiones y claves temporales.
-- **Restaurar**: `POST /admin/database/inspect` revisa el archivo sin cambiar nada; `POST /admin/database/restore`
-  pide además `currentPassword`. Se carga en un esquema aparte (`restore_staging`) y solo al final se cambian las
-  tablas, en una transacción: si algo falla, los datos actuales quedan intactos. Cierra todas las sesiones.
-- Antes del cambio se guarda una copia de los datos actuales en `backups/safety/` del bucket (las 5 últimas).
+- **Admin de empresa → Backup** (`/backup`): solo descarga (`GET /company/backup`).
+- **Superadmin → Empresas → Backup**: descarga y restaura (`/admin/companies/:id/backup` y `/inspect`, `/restore`,
+  `/safety-copies`). Restaurar pide `currentPassword`.
+- No incluye los archivos del bucket (fotos, logos, plantillas), las cuentas de usuario, la cuenta de correo ni los
+  enlaces públicos de documentos: al restaurar, todo eso sigue como está. Tampoco cambian el `slug` ni si está activa.
+- El archivo se carga en un esquema aparte (`restore_staging`) y al final se reemplazan solo las filas de la empresa,
+  en una transacción: si algo falla, los datos actuales quedan intactos. Las demás empresas no cambian.
+- Antes se guarda una copia de los datos actuales en `backups/companies/<id>/` del bucket (las 5 últimas).
 - El archivo solo contiene datos; la estructura la ponen las migraciones. Por eso sirve un backup antiguo (se le
   aplican las migraciones que faltan), pero **no hay que renombrar ni borrar migraciones ya publicadas**.
-- Tamaño máximo del archivo: 40 MB.
+- **Al crear una tabla** hay que añadirla a `COMPANY_TABLES` o a `NOT_INCLUDED`; si falta, una prueba falla.
+- Una empresa eliminada no se puede restaurar. Tamaño máximo del archivo: 40 MB.
 
 ## Despliegue en Railway
 

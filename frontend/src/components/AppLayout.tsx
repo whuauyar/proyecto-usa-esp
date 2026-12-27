@@ -19,12 +19,12 @@ const COMPANY_NAV = [
   { to: '/public-page', key: 'publicPage' },
   { to: '/dashboard/document-texts', key: 'documentTexts' },
   { to: '/email', key: 'companyMail' },
+  { to: '/backup', key: 'backup' },
 ] as const
 
 const SUPERADMIN_NAV = [
   { to: '/admin/companies', key: 'companies' },
   { to: '/admin/superadmins', key: 'superadmins' },
-  { to: '/admin/database', key: 'backup' },
 ] as const
 
 const DEFAULT_PRIMARY = '#1F5C99'
