@@ -181,7 +181,12 @@ test.group('Presupuestos e invoices: convertir y enviar en lote', (group) => {
       client
         .post('/document-sends/email')
         .bearerToken(token)
-        .json({ type: 'estimate', ids: [e31.id], recipients: [{ customerId: withEmail.id, to }], cc })
+        .json({
+          type: 'estimate',
+          ids: [e31.id],
+          recipients: [{ customerId: withEmail.id, to }],
+          cc,
+        })
     for (const [to, cc, field] of [
       ['steve@buildxri', undefined, 'recipients.0.to'],
       ['pay@stand..test', undefined, 'recipients.0.to'],
@@ -225,6 +230,11 @@ test.group('Presupuestos e invoices: convertir y enviar en lote', (group) => {
       assert.lengthOf(first.attachments, 2)
       assert.isTrue(first.attachments.every((a: any) => a.filename.endsWith('.pdf')))
       assert.include(String(first.text), '$1,250.50')
+      // Firma de la empresa al final (texto y HTML) y HTML completo con idioma
+      assert.match(String(first.text), /\n--\n/)
+      assert.include(String(first.html), '<html lang="')
+      assert.include(String(first.html), '<meta charset="utf-8">')
+      assert.include(String(first.html), 'office@acme.test')
       const second = sent[1].message.toJSON().message as any
       assert.lengthOf(second.attachments, 1)
     } finally {

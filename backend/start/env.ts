@@ -86,6 +86,8 @@ export default await Env.create(new URL('../', import.meta.url), {
   SMTP_PASSWORD: Env.schema.string.optional(),
   // Fuerza TLS directo (true) o STARTTLS (false); por defecto true solo con el puerto 465
   SMTP_SECURE: Env.schema.boolean.optional(),
+  // Nombre EHLO; por defecto RAILWAY_PUBLIC_DOMAIN
+  SMTP_HELO_NAME: Env.schema.string.optional(),
 
   // Botón de traducir ES⇄EN. Proveedor: TRANSLATE_PROVIDER o, si falta, DeepL (DEEPL_API_KEY),
   // luego Anthropic (ANTHROPIC_API_KEY) y, sin ninguna clave, MyMemory (gratis, sin registro).

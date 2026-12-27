@@ -37,14 +37,18 @@ const defaultMailer = detectMailer()
  * MAIL_MAILER=log    → no envía; registra destinatario y asunto
  * MAIL_MAILER=none   → no envía (el contacto queda guardado con el motivo)
  */
+/** Dirección del remitente (la cuenta SMTP o MAIL_FROM_ADDRESS); null si no hay */
+export function defaultFromAddress(): string | null {
+  return resolveFromAddress(defaultMailer, {
+    MAIL_FROM_ADDRESS: env.get('MAIL_FROM_ADDRESS'),
+    SMTP_USER: env.get('SMTP_USER'),
+  })
+}
+
 const mailConfig = defineConfig({
   default: defaultMailer,
   from: {
-    address:
-      resolveFromAddress(defaultMailer, {
-        MAIL_FROM_ADDRESS: env.get('MAIL_FROM_ADDRESS'),
-        SMTP_USER: env.get('SMTP_USER'),
-      }) ?? 'no-reply@example.com',
+    address: defaultFromAddress() ?? 'no-reply@example.com',
     name: env.get('MAIL_FROM_NAME') ?? 'Proyecto USA-ESP',
   },
   mailers: {
@@ -59,6 +63,7 @@ const mailConfig = defineConfig({
         SMTP_SECURE: env.get('SMTP_SECURE'),
         SMTP_USER: env.get('SMTP_USER'),
         SMTP_PASSWORD: env.get('SMTP_PASSWORD'),
+        SMTP_HELO_NAME: env.get('SMTP_HELO_NAME') ?? process.env.RAILWAY_PUBLIC_DOMAIN,
       })
     ),
     resend: transports.resend({

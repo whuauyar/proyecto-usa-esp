@@ -29,6 +29,7 @@ import {
 } from '#services/contract_service'
 import { receiptFileName, receiptLabel } from '#services/receipt_service'
 import { splitEmails } from '#validators/rules/notification'
+import { defaultFromAddress } from '#config/mail'
 
 export type Doc = Estimate | Invoice | Contract | Receipt
 type Locale = 'en' | 'es'
@@ -92,10 +93,10 @@ export async function templatesFor(company: Company, type: SendableType) {
   const rows = !['estimate', 'invoice'].includes(type)
     ? []
     : await CompanyDocumentText.query()
-    .where('company_id', company.id)
-    .where('document_type', type)
-    .where('locale', locale)
-    .whereIn('key', ['email_subject', 'email_body', 'whatsapp_body'])
+        .where('company_id', company.id)
+        .where('document_type', type)
+        .where('locale', locale)
+        .whereIn('key', ['email_subject', 'email_body', 'whatsapp_body'])
   const saved = Object.fromEntries(rows.map((r) => [r.key, r.content]))
   const d = DEFAULT_TEMPLATES[locale]
   return {
@@ -326,6 +327,25 @@ export function mailAvailability() {
 
 const esc = (value: string) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
+/**
+ * Firma con los datos reales de la empresa (nombre legal, dirección, teléfono, correo).
+ * Un remitente identificable con dirección física ayuda a que los filtros no lo marquen como spam.
+ */
+export function companySignature(company: Company): string[] {
+  const legal = company.legalName?.trim() || company.name
+  return [
+    legal,
+    company.address?.trim(),
+    company.phone?.trim(),
+    splitEmails(company.email)[0] ?? splitEmails(company.notificationEmail)[0],
+  ].filter((line): line is string => Boolean(line))
+}
+
+/** Añade la firma al final del texto plano, separada con "--" (convención de firmas de correo) */
+function withSignature(body: string, signature: string[]) {
+  return signature.length ? `${body.trimEnd()}\n\n--\n${signature.join('\n')}` : body
+}
+
 class DocumentMail extends BaseMail {
   constructor(
     private options: {
@@ -335,6 +355,9 @@ class DocumentMail extends BaseMail {
       fromName: string
       subject: string
       body: string
+      signature: string[]
+      primaryColor: string
+      lang: string
       attachments: { filename: string; content: Buffer }[]
     }
   ) {
@@ -343,11 +366,28 @@ class DocumentMail extends BaseMail {
 
   prepare() {
     const o = this.options
-    this.message.to(o.to.join(', ')).subject(o.subject).text(o.body)
+    // Nombre visible = la empresa que envía (no el MAIL_FROM_NAME global); la dirección es la cuenta SMTP
+    const from = defaultFromAddress()
+    if (from) this.message.from(from, o.fromName)
+    this.message.to(o.to.join(', ')).subject(o.subject).text(withSignature(o.body, o.signature))
     if (o.cc.length) this.message.cc(o.cc.join(', '))
-    if (o.replyTo) this.message.replyTo(o.replyTo)
+    // Reply-To solo si es otra dirección: uno igual al remitente no aporta y algunos filtros lo miran
+    if (o.replyTo && o.replyTo.toLowerCase() !== from?.toLowerCase())
+      this.message.replyTo(o.replyTo)
+    const paragraphs = esc(o.body.trimEnd()).replace(/\n/g, '<br>')
+    const footer = o.signature.length
+      ? `<hr style="border:none;border-top:1px solid #e2e8f0;margin:24px 0 12px"><p style="margin:0;font-size:13px;color:#475569">${o.signature
+          .map((line, i) =>
+            i === 0
+              ? `<strong style="color:${esc(o.primaryColor)}">${esc(line)}</strong>`
+              : esc(line)
+          )
+          .join('<br>')}</p>`
+      : ''
     this.message.html(
-      `<!doctype html><html><body style="font-family:Arial,Helvetica,sans-serif;color:#0f172a;line-height:1.5">${esc(o.body).replace(/\n/g, '<br>')}</body></html>`
+      `<!doctype html><html lang="${esc(o.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(o.subject)}</title></head>` +
+        `<body style="margin:0;padding:24px;background:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#0f172a;line-height:1.5">` +
+        `<div style="max-width:600px;margin:0 auto"><p style="margin:0">${paragraphs}</p>${footer}</div></body></html>`
     )
     for (const a of o.attachments)
       this.message.attachData(a.content, { filename: a.filename, contentType: 'application/pdf' })
@@ -417,6 +457,9 @@ export async function sendByEmail(opts: {
           fromName: company.name,
           subject,
           body,
+          signature: companySignature(company),
+          primaryColor: company.primaryColor || '#1F5C99',
+          lang: templates.locale,
           attachments,
         })
       )

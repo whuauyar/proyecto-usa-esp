@@ -12,6 +12,8 @@ export type SmtpEnv = {
   SMTP_SECURE?: boolean
   SMTP_USER?: string
   SMTP_PASSWORD?: string
+  /** Nombre con el que el servidor se presenta (EHLO); por defecto el dominio público de Railway */
+  SMTP_HELO_NAME?: string
 }
 
 export function smtpOptions(e: SmtpEnv) {
@@ -26,6 +28,9 @@ export function smtpOptions(e: SmtpEnv) {
     connectionTimeout: 10_000,
     greetingTimeout: 10_000,
     socketTimeout: 20_000,
+    // Sin esto nodemailer usa el nombre interno del contenedor (aleatorio), que algunos filtros
+    // antispam penalizan al leer la cabecera Received
+    ...(e.SMTP_HELO_NAME ? { name: e.SMTP_HELO_NAME } : {}),
     ...(e.SMTP_USER
       ? { auth: { type: 'login' as const, user: e.SMTP_USER, pass: e.SMTP_PASSWORD ?? '' } }
       : {}),

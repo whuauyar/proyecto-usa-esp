@@ -311,6 +311,14 @@ Otros proveedores funcionan igual cambiando `SMTP_HOST` y el puerto: Outlook/Mic
 directo y 587 STARTTLS obligatorio; `SMTP_SECURE=true|false` fuerza el modo si el proveedor usa otro puerto.
 Si no conecta, el envío falla a los 10 segundos con el motivo, sin colgar el formulario de contacto.
 
+> **Spam:** Gmail ya firma con SPF/DKIM de gmail.com, así que lo que más pesa es la **reputación de la
+> cuenta** (una cuenta nueva que de pronto envía PDF a desconocidos cae en spam) y el contenido. La app ya
+> envía con el nombre de la empresa como remitente, versión HTML y texto, firma con dirección y teléfono, y
+> se presenta al servidor con el dominio público (EHLO; `SMTP_HELO_NAME` para cambiarlo). Lo demás es de
+> la cuenta: completar nombre y foto del perfil de Google, empezar con pocos envíos, pedir a los primeros
+> clientes que marquen "No es spam" o agreguen el correo a contactos. La solución de fondo es un dominio
+> propio con SPF, DKIM y DMARC.
+
 > **Límites de Gmail:** unos 500 destinatarios al día en una cuenta gratuita (2.000 en Google Workspace).
 > Para más volumen, o para enviar como `no-reply@tudominio.com`, usa un dominio propio con Resend o Brevo.
 
