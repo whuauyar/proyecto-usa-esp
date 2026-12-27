@@ -14,7 +14,7 @@ Lo que el WebView no hace solo lo resuelve el lado nativo:
 ## Obtener el APK
 
 GitHub Actions lo compila al cambiar `mobile/` en `main` (o a mano: Actions → Android APK → Run workflow)
-y lo publica en **Releases** como `proyecto-usa-esp-1.0.N.apk`.
+y lo publica en **Releases** como `bbbqualitypainting-1.0.N.apk`.
 
 ## Compilar en local
 
