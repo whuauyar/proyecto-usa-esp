@@ -230,6 +230,36 @@ const routes = {
     tokens: [[0,"admin"],[0,"companies"],[1,"id"],[0,"mail"],[0,"test"]],
     types: placeholder as Registry['admin.company_mail.company_mail.test']['types'],
   },
+  'admin.company_backup.company_backups.download': {
+    methods: ["GET","HEAD"],
+    pattern: '/admin/companies/:id/backup',
+    tokens: [[0,"admin"],[0,"companies"],[1,"id"],[0,"backup"]],
+    types: placeholder as Registry['admin.company_backup.company_backups.download']['types'],
+  },
+  'admin.company_backup.company_backups.safety_copies': {
+    methods: ["GET","HEAD"],
+    pattern: '/admin/companies/:id/backup/safety-copies',
+    tokens: [[0,"admin"],[0,"companies"],[1,"id"],[0,"backup"],[0,"safety-copies"]],
+    types: placeholder as Registry['admin.company_backup.company_backups.safety_copies']['types'],
+  },
+  'admin.company_backup.company_backups.download_safety_copy': {
+    methods: ["GET","HEAD"],
+    pattern: '/admin/companies/:id/backup/safety-copies/:name',
+    tokens: [[0,"admin"],[0,"companies"],[1,"id"],[0,"backup"],[0,"safety-copies"],[1,"name"]],
+    types: placeholder as Registry['admin.company_backup.company_backups.download_safety_copy']['types'],
+  },
+  'admin.company_backup.company_backups.inspect': {
+    methods: ["POST"],
+    pattern: '/admin/companies/:id/backup/inspect',
+    tokens: [[0,"admin"],[0,"companies"],[1,"id"],[0,"backup"],[0,"inspect"]],
+    types: placeholder as Registry['admin.company_backup.company_backups.inspect']['types'],
+  },
+  'admin.company_backup.company_backups.restore': {
+    methods: ["POST"],
+    pattern: '/admin/companies/:id/backup/restore',
+    tokens: [[0,"admin"],[0,"companies"],[1,"id"],[0,"backup"],[0,"restore"]],
+    types: placeholder as Registry['admin.company_backup.company_backups.restore']['types'],
+  },
   'admin.admin_document_texts.index': {
     methods: ["GET","HEAD"],
     pattern: '/admin/companies/:id/document-texts',
@@ -308,36 +338,6 @@ const routes = {
     tokens: [[0,"admin"],[0,"superadmins"],[1,"id"],[0,"password"]],
     types: placeholder as Registry['admin.superadmins.password']['types'],
   },
-  'admin.database_backups.show': {
-    methods: ["GET","HEAD"],
-    pattern: '/admin/database',
-    tokens: [[0,"admin"],[0,"database"]],
-    types: placeholder as Registry['admin.database_backups.show']['types'],
-  },
-  'admin.database_backups.download': {
-    methods: ["GET","HEAD"],
-    pattern: '/admin/database/backup',
-    tokens: [[0,"admin"],[0,"database"],[0,"backup"]],
-    types: placeholder as Registry['admin.database_backups.download']['types'],
-  },
-  'admin.database_backups.download_safety_copy': {
-    methods: ["GET","HEAD"],
-    pattern: '/admin/database/safety-copies/:name',
-    tokens: [[0,"admin"],[0,"database"],[0,"safety-copies"],[1,"name"]],
-    types: placeholder as Registry['admin.database_backups.download_safety_copy']['types'],
-  },
-  'admin.database_backups.inspect': {
-    methods: ["POST"],
-    pattern: '/admin/database/inspect',
-    tokens: [[0,"admin"],[0,"database"],[0,"inspect"]],
-    types: placeholder as Registry['admin.database_backups.inspect']['types'],
-  },
-  'admin.database_backups.restore': {
-    methods: ["POST"],
-    pattern: '/admin/database/restore',
-    tokens: [[0,"admin"],[0,"database"],[0,"restore"]],
-    types: placeholder as Registry['admin.database_backups.restore']['types'],
-  },
   'company.company.show': {
     methods: ["GET","HEAD"],
     pattern: '/company',
@@ -391,6 +391,12 @@ const routes = {
     pattern: '/company/mail/test',
     tokens: [[0,"company"],[0,"mail"],[0,"test"]],
     types: placeholder as Registry['company.company_mail.test']['types'],
+  },
+  'company.company_backups.download': {
+    methods: ["GET","HEAD"],
+    pattern: '/company/backup',
+    tokens: [[0,"company"],[0,"backup"]],
+    types: placeholder as Registry['company.company_backups.download']['types'],
   },
   'company.hero.show': {
     methods: ["GET","HEAD"],

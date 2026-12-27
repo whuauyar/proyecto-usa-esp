@@ -158,6 +158,16 @@ test.group('Correo por empresa', (group) => {
     assert.equal(smtp.calls.verified.length, 2)
   })
 
+  test('conserva el proveedor elegido y los datos del servidor', async ({ client, assert }) => {
+    await seed()
+    const token = await login(client, 'a@mail.test')
+    const { password: _, ...visible } = { ...GMAIL, provider: 'other' }
+    const saved = await client.put('/company/mail').bearerToken(token).json({ ...GMAIL, provider: 'other' })
+    assert.containSubset(saved.body().data.settings, visible)
+    const reopened = await client.get('/company/mail').bearerToken(token)
+    assert.containSubset(reopened.body().data.settings, visible)
+  })
+
   test('rechaza Hotmail/Outlook personal, puertos raros e IP o nombres internos', async ({
     client,
     assert,

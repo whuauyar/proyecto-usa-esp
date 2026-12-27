@@ -18,6 +18,7 @@ function present(company: Company, settings: CompanyMailSetting | null) {
     settings: settings && {
       fromAddress: settings.fromAddress,
       fromName: settings.fromName,
+      provider: settings.provider,
       host: settings.host,
       port: settings.port,
       username: settings.username,

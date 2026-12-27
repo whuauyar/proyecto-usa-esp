@@ -131,7 +131,7 @@ export class CompanyDocumentTextSchema extends BaseModel {
 }
 
 export class CompanyMailSettingSchema extends BaseModel {
-  static $columns = ['companyId', 'createdAt', 'fromAddress', 'fromName', 'host', 'id', 'passwordEncrypted', 'port', 'updatedAt', 'username'] as const
+  static $columns = ['companyId', 'createdAt', 'fromAddress', 'fromName', 'host', 'id', 'passwordEncrypted', 'port', 'provider', 'updatedAt', 'username'] as const
   $columns = CompanyMailSettingSchema.$columns
   @column()
   declare companyId: number
@@ -149,6 +149,8 @@ export class CompanyMailSettingSchema extends BaseModel {
   declare passwordEncrypted: string
   @column()
   declare port: number
+  @column()
+  declare provider: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
   @column()

@@ -75,6 +75,15 @@ export interface ApiDefinition {
         test: typeof routes['admin.company_mail.company_mail.test']
       }
     }
+    companyBackup: {
+      companyBackups: {
+        download: typeof routes['admin.company_backup.company_backups.download']
+        safetyCopies: typeof routes['admin.company_backup.company_backups.safety_copies']
+        downloadSafetyCopy: typeof routes['admin.company_backup.company_backups.download_safety_copy']
+        inspect: typeof routes['admin.company_backup.company_backups.inspect']
+        restore: typeof routes['admin.company_backup.company_backups.restore']
+      }
+    }
     adminDocumentTexts: {
       index: typeof routes['admin.admin_document_texts.index']
       update: typeof routes['admin.admin_document_texts.update']
@@ -88,13 +97,6 @@ export interface ApiDefinition {
       update: typeof routes['admin.superadmins.update']
       destroy: typeof routes['admin.superadmins.destroy']
       password: typeof routes['admin.superadmins.password']
-    }
-    databaseBackups: {
-      show: typeof routes['admin.database_backups.show']
-      download: typeof routes['admin.database_backups.download']
-      downloadSafetyCopy: typeof routes['admin.database_backups.download_safety_copy']
-      inspect: typeof routes['admin.database_backups.inspect']
-      restore: typeof routes['admin.database_backups.restore']
     }
   }
   company: {
@@ -114,6 +116,9 @@ export interface ApiDefinition {
       update: typeof routes['company.company_mail.update']
       destroy: typeof routes['company.company_mail.destroy']
       test: typeof routes['company.company_mail.test']
+    }
+    companyBackups: {
+      download: typeof routes['company.company_backups.download']
     }
     hero: {
       show: typeof routes['company.hero.show']

@@ -6,6 +6,7 @@ export const SMTP_PORTS = [465, 587, 2525] as const
 export const companyMailValidator = vine.create({
   fromAddress: vine.string().trim().toLowerCase().email().maxLength(254),
   fromName: vine.string().trim().maxLength(150).nullable().optional(),
+  provider: vine.enum(['gmail', 'yahoo', 'icloud', 'other']).optional(),
   host: vine
     .string()
     .trim()

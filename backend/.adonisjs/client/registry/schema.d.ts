@@ -489,6 +489,71 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['test']>>>
     }
   }
+  'admin.company_backup.company_backups.download': {
+    methods: ["GET","HEAD"]
+    pattern: '/admin/companies/:id/backup'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/company_backups_controller').default['download']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/company_backups_controller').default['download']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/company_backups_controller').default['download']>>>
+    }
+  }
+  'admin.company_backup.company_backups.safety_copies': {
+    methods: ["GET","HEAD"]
+    pattern: '/admin/companies/:id/backup/safety-copies'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/company_backups_controller').default['safetyCopies']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/company_backups_controller').default['safetyCopies']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/company_backups_controller').default['safetyCopies']>>>
+    }
+  }
+  'admin.company_backup.company_backups.download_safety_copy': {
+    methods: ["GET","HEAD"]
+    pattern: '/admin/companies/:id/backup/safety-copies/:name'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; name: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/company_backups_controller').default['downloadSafetyCopy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/company_backups_controller').default['downloadSafetyCopy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/company_backups_controller').default['downloadSafetyCopy']>>>
+    }
+  }
+  'admin.company_backup.company_backups.inspect': {
+    methods: ["POST"]
+    pattern: '/admin/companies/:id/backup/inspect'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/company_backups_controller').default['inspect']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/company_backups_controller').default['inspect']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/company_backups_controller').default['inspect']>>>
+    }
+  }
+  'admin.company_backup.company_backups.restore': {
+    methods: ["POST"]
+    pattern: '/admin/companies/:id/backup/restore'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/company_backups_controller').default['restore']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/company_backups_controller').default['restore']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/company_backups_controller').default['restore']>>>
+    }
+  }
   'admin.admin_document_texts.index': {
     methods: ["GET","HEAD"]
     pattern: '/admin/companies/:id/document-texts'
@@ -658,71 +723,6 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin/superadmins_controller').default['password']>>>
     }
   }
-  'admin.database_backups.show': {
-    methods: ["GET","HEAD"]
-    pattern: '/admin/database'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['show']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['show']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['show']>>>
-    }
-  }
-  'admin.database_backups.download': {
-    methods: ["GET","HEAD"]
-    pattern: '/admin/database/backup'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['download']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['download']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['download']>>>
-    }
-  }
-  'admin.database_backups.download_safety_copy': {
-    methods: ["GET","HEAD"]
-    pattern: '/admin/database/safety-copies/:name'
-    types: {
-      body: {}
-      paramsTuple: [ParamValue]
-      params: { name: ParamValue }
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['downloadSafetyCopy']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['downloadSafetyCopy']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['downloadSafetyCopy']>>>
-    }
-  }
-  'admin.database_backups.inspect': {
-    methods: ["POST"]
-    pattern: '/admin/database/inspect'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['inspect']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['inspect']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['inspect']>>>
-    }
-  }
-  'admin.database_backups.restore': {
-    methods: ["POST"]
-    pattern: '/admin/database/restore'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['restore']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['restore']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin/database_backups_controller').default['restore']>>>
-    }
-  }
   'company.company.show': {
     methods: ["GET","HEAD"]
     pattern: '/company'
@@ -838,6 +838,19 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['test']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['test']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/company_mail_controller').default['test']>>>
+    }
+  }
+  'company.company_backups.download': {
+    methods: ["GET","HEAD"]
+    pattern: '/company/backup'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/company_backups_controller').default['download']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/company_backups_controller').default['download']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/company_backups_controller').default['download']>>>
     }
   }
   'company.hero.show': {

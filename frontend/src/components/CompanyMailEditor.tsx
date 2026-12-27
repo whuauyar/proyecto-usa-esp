@@ -9,6 +9,8 @@ import Field from './Field'
 interface Settings {
   fromAddress: string
   fromName: string | null
+  /** null en las cuentas guardadas antes de recordar la elección */
+  provider: ProviderKey | null
   host: string
   port: number
   username: string
@@ -31,13 +33,13 @@ const emptyForm = {
 
 function toForm(settings: Settings | null) {
   if (!settings) return emptyForm
-  const provider = providerOfHost(settings.host, settings.port)
-  // Con usuario distinto del remitente hay que mostrar todos los datos del servidor
-  const custom = settings.username !== settings.fromAddress
+  // Con un usuario distinto del remitente, los datos no son los de un proveedor conocido
+  const guessed =
+    settings.username === settings.fromAddress ? providerOfHost(settings.host, settings.port) : 'other'
   return {
     fromAddress: settings.fromAddress,
     fromName: settings.fromName ?? '',
-    provider: custom ? ('other' as const) : provider,
+    provider: settings.provider ?? guessed,
     host: settings.host,
     port: settings.port,
     username: settings.username,
@@ -117,6 +119,7 @@ export default function CompanyMailEditor({ basePath }: { basePath: string }) {
         body: {
           fromAddress: form.fromAddress,
           fromName: form.fromName.trim() || null,
+          provider: form.provider,
           ...server,
           password: form.password || null,
         },
@@ -185,7 +188,8 @@ export default function CompanyMailEditor({ basePath }: { basePath: string }) {
           <select
             className="input"
             value={form.provider}
-            onChange={(e) => change({ provider: e.target.value as ProviderKey })}
+            // Al pasar a "Otro" se parte de los datos que ya se veían
+            onChange={(e) => change({ ...server, provider: e.target.value as ProviderKey })}
           >
             {(Object.keys(PROVIDERS) as (keyof typeof PROVIDERS)[]).map((key) => (
               <option key={key} value={key}>
@@ -210,35 +214,38 @@ export default function CompanyMailEditor({ basePath }: { basePath: string }) {
             onChange={(e) => change({ password: e.target.value })}
           />
         </Field>
-        {other && (
-          <>
-            <Field label={t('companyMail.host')} error={errors.host}>
-              <input
-                required
-                className="input"
-                placeholder="smtp.example.com"
-                value={form.host}
-                onChange={(e) => change({ host: e.target.value })}
-              />
-            </Field>
-            <Field label={t('companyMail.port')} error={errors.port}>
-              <select className="input" value={form.port} onChange={(e) => change({ port: Number(e.target.value) })}>
-                <option value={587}>587 (STARTTLS)</option>
-                <option value={465}>465 (TLS)</option>
-                <option value={2525}>2525 (STARTTLS)</option>
-              </select>
-            </Field>
-            <Field label={t('companyMail.username')} error={errors.username}>
-              <input
-                required
-                className="input"
-                autoComplete="off"
-                value={form.username}
-                onChange={(e) => change({ username: e.target.value })}
-              />
-            </Field>
-          </>
-        )}
+        <Field label={t('companyMail.host')} error={errors.host}>
+          <input
+            required
+            disabled={!other}
+            className="input disabled:bg-slate-50 disabled:text-slate-600"
+            placeholder="smtp.example.com"
+            value={other ? form.host : server.host}
+            onChange={(e) => change({ host: e.target.value })}
+          />
+        </Field>
+        <Field label={t('companyMail.port')} error={errors.port}>
+          <select
+            disabled={!other}
+            className="input disabled:bg-slate-50 disabled:text-slate-600"
+            value={server.port}
+            onChange={(e) => change({ port: Number(e.target.value) })}
+          >
+            <option value={587}>587 (STARTTLS)</option>
+            <option value={465}>465 (TLS)</option>
+            <option value={2525}>2525 (STARTTLS)</option>
+          </select>
+        </Field>
+        <Field label={t('companyMail.username')} error={errors.username}>
+          <input
+            required
+            disabled={!other}
+            className="input disabled:bg-slate-50 disabled:text-slate-600"
+            autoComplete="off"
+            value={other ? form.username : server.username}
+            onChange={(e) => change({ username: e.target.value })}
+          />
+        </Field>
       </div>
 
       {microsoft ? (
