@@ -6,6 +6,7 @@ import { ApiError, api, errorMessage } from '../lib/api'
 import { isEmail } from '../lib/email'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import Field from '../components/Field'
+import PasswordInput from '../components/PasswordInput'
 import PasswordFields from '../components/PasswordFields'
 import { homePathFor, useAuth } from '../auth/AuthContext'
 
@@ -261,8 +262,7 @@ export function ChangePasswordRequiredPage() {
         )}
         <p className="text-sm text-slate-600">{user.email}</p>
         <Field label={t('recovery.currentTemporary')} error={fe.currentPassword}>
-          <input
-            type="password"
+          <PasswordInput
             autoComplete="current-password"
             className="input"
             value={current}

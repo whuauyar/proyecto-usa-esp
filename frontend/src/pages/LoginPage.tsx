@@ -6,6 +6,7 @@ import { homePathFor, useAuth } from '../auth/AuthContext'
 import { ApiError, errorMessage } from '../lib/api'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import Field from '../components/Field'
+import PasswordInput from '../components/PasswordInput'
 
 export default function LoginPage() {
   const { t } = useTranslation()
@@ -71,8 +72,7 @@ export default function LoginPage() {
             </Field>
             <div>
             <Field label={t('auth.password')} error={fieldErrors.password}>
-              <input
-                type="password"
+              <PasswordInput
                 autoComplete="current-password"
                 className="input"
                 value={password}

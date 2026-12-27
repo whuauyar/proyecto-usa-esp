@@ -860,6 +860,8 @@
     }
   },
   "password": {
+    "show": "Mostrar contraseña",
+    "hide": "Ocultar contraseña",
     "new": "Contraseña nueva",
     "confirm": "Confirmar contraseña",
     "hint": "Mínimo {{min}} caracteres y distinta de tu correo",

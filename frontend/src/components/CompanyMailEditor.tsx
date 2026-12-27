@@ -5,6 +5,7 @@ import { api, ApiError, errorMessage } from '../lib/api'
 import { isMicrosoftPersonal, PROVIDERS, providerFor, providerOfHost } from '../lib/mailProviders'
 import type { ProviderKey } from '../lib/mailProviders'
 import Field from './Field'
+import PasswordInput from './PasswordInput'
 
 interface Settings {
   fromAddress: string
@@ -204,8 +205,7 @@ export default function CompanyMailEditor({ basePath }: { basePath: string }) {
           error={errors.password}
           help={keepsPassword ? t('companyMail.passwordKeep') : undefined}
         >
-          <input
-            type="password"
+          <PasswordInput
             className="input"
             autoComplete="new-password"
             required={!keepsPassword}

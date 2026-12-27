@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext'
 import { ApiError, api, errorMessage } from '../lib/api'
 import { chooseLanguage } from '../i18n'
 import Field from '../components/Field'
+import PasswordInput from '../components/PasswordInput'
 import PageHeader from '../components/PageHeader'
 import PasswordFields from '../components/PasswordFields'
 import MySignatureCard from '../components/signatures/MySignatureCard'
@@ -148,9 +149,8 @@ export default function AccountPage() {
               <input className="input" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
             </Field>
             <Field label={t('account.currentPassword')} error={emailForm.fe.currentPassword}>
-              <input
+              <PasswordInput
                 className="input"
-                type="password"
                 autoComplete="current-password"
                 value={emailPassword}
                 onChange={(e) => setEmailPassword(e.target.value)}
@@ -183,9 +183,8 @@ export default function AccountPage() {
           <input type="email" autoComplete="username" value={user.email} readOnly hidden />
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t('account.currentPassword')} error={passwordForm.fe.currentPassword} className="sm:col-span-2">
-              <input
+              <PasswordInput
                 className="input"
-                type="password"
                 autoComplete="current-password"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}

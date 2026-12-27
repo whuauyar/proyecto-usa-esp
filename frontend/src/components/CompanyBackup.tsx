@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, ApiError, downloadFile, errorMessage } from '../lib/api'
 import Field from './Field'
+import PasswordInput from './PasswordInput'
 
 type Counts = Record<string, number>
 
@@ -174,8 +175,7 @@ function RestoreCompany({ basePath, onRestored }: { basePath: string; onRestored
               {t('backup.warning', { company: inspection.companyName })}
             </p>
             <Field label={t('backup.password')} error={passwordError}>
-              <input
-                type="password"
+              <PasswordInput
                 autoComplete="current-password"
                 className="input"
                 value={password}

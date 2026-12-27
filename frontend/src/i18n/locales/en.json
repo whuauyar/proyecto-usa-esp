@@ -860,6 +860,8 @@
     }
   },
   "password": {
+    "show": "Show password",
+    "hide": "Hide password",
     "new": "New password",
     "confirm": "Confirm password",
     "hint": "At least {{min}} characters, different from your email",

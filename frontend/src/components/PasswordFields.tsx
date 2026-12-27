@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import Field from './Field'
+import PasswordInput from './PasswordInput'
 
 export const PASSWORD_MIN = 10
 
@@ -65,8 +66,7 @@ export default function PasswordFields({
     <>
       <div>
         <Field label={label ?? t('password.new')} error={errors.password}>
-          <input
-            type="password"
+          <PasswordInput
             className="input"
             autoComplete="new-password"
             value={password}
@@ -79,8 +79,7 @@ export default function PasswordFields({
         label={t('password.confirm')}
         error={errors.passwordConfirmation ?? (mismatch ? t('validation.confirmed') : undefined)}
       >
-        <input
-          type="password"
+        <PasswordInput
           className="input"
           autoComplete="new-password"
           value={confirmation}

@@ -44,6 +44,11 @@ body::before {
   @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/30;
 }
 
+/* Edge añade su propio ojo a las contraseñas: se oculta para no mostrar dos */
+input::-ms-reveal {
+  display: none;
+}
+
 @utility label {
   @apply mb-1 block text-sm font-medium text-slate-700;
 }
