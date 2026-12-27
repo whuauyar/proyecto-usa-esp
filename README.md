@@ -316,8 +316,8 @@ de la empresa:
    `BREVO_API_KEY` o `RESEND_API_KEY`, que tienen prioridad: en ese caso pon `MAIL_MAILER=smtp`.
    `MAIL_FROM_ADDRESS` es opcional: si falta se usa `SMTP_USER`. Con Gmail tiene que ser la misma cuenta
    (o un alias "Enviar como" verificado); si no, Gmail lo reemplaza.
-3. Superadmin → **Email delivery** (`/admin/email`) → **Send test email**. Si falla, muestra el error del
-   servidor SMTP (por ejemplo `Invalid login` = contraseña de aplicación mal copiada).
+3. Pruébala con **¿Olvidaste tu contraseña?**. Si falla, el error del servidor SMTP queda en los logs de Railway
+   (por ejemplo `Invalid login` = contraseña de aplicación mal copiada).
 
 Otros proveedores funcionan igual cambiando `SMTP_HOST` y el puerto: Outlook/Microsoft 365
 `smtp.office365.com:587`, Brevo `smtp-relay.brevo.com:587`, Zoho `smtp.zoho.com:465`. El puerto 465 usa TLS
@@ -347,8 +347,7 @@ opción es **Brevo** (plan gratuito, unos 300 correos al día) con un remitente 
 4. Variables del servicio **app** en Railway: `BREVO_API_KEY=xkeysib-…`, `MAIL_FROM_ADDRESS=tu-cuenta@gmail.com`
    (exactamente el remitente verificado) y `MAIL_FROM_NAME=BBB Quality Painting`. `MAIL_MAILER` puede
    quedar vacío: se detecta solo por la clave (o pon `MAIL_MAILER=brevo`).
-5. Entra como superadmin → **Email delivery** (`/admin/email`): muestra el proveedor activo y si falta algo;
-   **Send test email** te manda un correo a ti y, si falla, enseña el error real de Brevo.
+5. Pruébala con **¿Olvidaste tu contraseña?**. Si falla, el error real de Brevo queda en los logs de Railway.
 
 > **Aviso:** con un remitente @gmail.com enviado desde servidores de Brevo, Gmail no puede firmar el correo
 > con tu dominio (SPF/DKIM/DMARC) y algunos mensajes pueden llegar a **spam** o ser rechazados. Lo ideal es

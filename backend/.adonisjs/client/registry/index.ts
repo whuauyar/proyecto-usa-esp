@@ -308,18 +308,6 @@ const routes = {
     tokens: [[0,"admin"],[0,"superadmins"],[1,"id"],[0,"password"]],
     types: placeholder as Registry['admin.superadmins.password']['types'],
   },
-  'admin.email_delivery.show': {
-    methods: ["GET","HEAD"],
-    pattern: '/admin/email-delivery',
-    tokens: [[0,"admin"],[0,"email-delivery"]],
-    types: placeholder as Registry['admin.email_delivery.show']['types'],
-  },
-  'admin.email_delivery.test': {
-    methods: ["POST"],
-    pattern: '/admin/email-delivery/test',
-    tokens: [[0,"admin"],[0,"email-delivery"],[0,"test"]],
-    types: placeholder as Registry['admin.email_delivery.test']['types'],
-  },
   'admin.database_backups.show': {
     methods: ["GET","HEAD"],
     pattern: '/admin/database',

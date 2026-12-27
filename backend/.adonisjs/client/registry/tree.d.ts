@@ -89,10 +89,6 @@ export interface ApiDefinition {
       destroy: typeof routes['admin.superadmins.destroy']
       password: typeof routes['admin.superadmins.password']
     }
-    emailDelivery: {
-      show: typeof routes['admin.email_delivery.show']
-      test: typeof routes['admin.email_delivery.test']
-    }
     databaseBackups: {
       show: typeof routes['admin.database_backups.show']
       download: typeof routes['admin.database_backups.download']

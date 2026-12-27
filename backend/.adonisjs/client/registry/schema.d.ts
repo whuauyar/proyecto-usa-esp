@@ -658,32 +658,6 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin/superadmins_controller').default['password']>>>
     }
   }
-  'admin.email_delivery.show': {
-    methods: ["GET","HEAD"]
-    pattern: '/admin/email-delivery'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin/email_delivery_controller').default['show']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin/email_delivery_controller').default['show']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin/email_delivery_controller').default['show']>>>
-    }
-  }
-  'admin.email_delivery.test': {
-    methods: ["POST"]
-    pattern: '/admin/email-delivery/test'
-    types: {
-      body: {}
-      paramsTuple: []
-      params: {}
-      query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin/email_delivery_controller').default['test']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin/email_delivery_controller').default['test']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/admin/email_delivery_controller').default['test']>>>
-    }
-  }
   'admin.database_backups.show': {
     methods: ["GET","HEAD"]
     pattern: '/admin/database'

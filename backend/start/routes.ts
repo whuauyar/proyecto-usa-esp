@@ -19,7 +19,6 @@ const AdminDocumentTextsController = () =>
 const CompanyUsersController = () => import('#controllers/admin/company_users_controller')
 const SuperadminsController = () => import('#controllers/admin/superadmins_controller')
 const AccountController = () => import('#controllers/account_controller')
-const EmailDeliveryController = () => import('#controllers/admin/email_delivery_controller')
 const DatabaseBackupsController = () => import('#controllers/admin/database_backups_controller')
 const CustomersController = () => import('#controllers/customers_controller')
 const JobsController = () => import('#controllers/jobs_controller')
@@ -145,8 +144,6 @@ router
     router
       .post('superadmins/:id/password', [SuperadminsController, 'password'])
       .where('id', router.matchers.number())
-    router.get('email-delivery', [EmailDeliveryController, 'show'])
-    router.post('email-delivery/test', [EmailDeliveryController, 'test'])
     router.get('database', [DatabaseBackupsController, 'show'])
     router.get('database/backup', [DatabaseBackupsController, 'download'])
     router.get('database/safety-copies/:name', [DatabaseBackupsController, 'downloadSafetyCopy'])

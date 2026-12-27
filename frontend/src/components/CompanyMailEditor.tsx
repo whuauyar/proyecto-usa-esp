@@ -130,7 +130,7 @@ export default function CompanyMailEditor({ basePath }: { basePath: string }) {
   const sendTest = () =>
     run('test', async () => {
       const r = await api<{ to: string }>(`${basePath}/test`, { method: 'POST' })
-      return t('emailDelivery.sent', { to: r.to })
+      return t('companyMail.sent', { to: r.to })
     })
 
   function remove() {
@@ -146,7 +146,7 @@ export default function CompanyMailEditor({ basePath }: { basePath: string }) {
   const status = !saved
     ? { cls: 'bg-amber-100 text-amber-800', text: t('companyMail.notConfigured') }
     : saved.hasPassword
-      ? { cls: 'bg-green-100 text-green-800', text: t('emailDelivery.configured') }
+      ? { cls: 'bg-green-100 text-green-800', text: t('companyMail.configured') }
       : { cls: 'bg-amber-100 text-amber-800', text: t('companyMail.passwordNeeded') }
 
   return (
@@ -283,7 +283,7 @@ export default function CompanyMailEditor({ basePath }: { basePath: string }) {
               disabled={busy !== null || dirty || !saved.hasPassword}
               title={dirty ? t('companyMail.saveFirst') : undefined}
             >
-              {busy === 'test' ? t('emailDelivery.sending') : t('emailDelivery.sendTest')}
+              {busy === 'test' ? t('companyMail.sending') : t('companyMail.sendTest')}
             </button>
           </>
         )}

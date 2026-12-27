@@ -269,7 +269,6 @@
     "contracts": "Contracts",
     "companies": "Companies",
     "superadmins": "Superadmins",
-    "email": "Email delivery",
     "receipts": "Receipts",
     "backup": "Backup",
     "companyMail": "Email"
@@ -880,7 +879,7 @@
     "sendByEmail": "Send it by email",
     "temporaryHelp": "It is a temporary password: when signing in, the person will have to choose their own.",
     "emailSent": "Temporary password emailed to {{email}}.",
-    "emailFailed": "The email to {{email}} could not be sent. Check the settings in Email delivery and give it to the person another way."
+    "emailFailed": "The email to {{email}} could not be sent. Give it to the person another way."
   },
   "account": {
     "title": "My account",
@@ -912,21 +911,6 @@
     "requiredSubtitle": "You signed in with a temporary password. To continue, choose the password you will use from now on.",
     "currentTemporary": "Temporary password (the one you used to sign in)",
     "signOut": "Sign out"
-  },
-  "emailDelivery": {
-    "title": "Platform email",
-    "subtitle": "Sends temporary passwords, and contact alerts for companies without their own email. Each company email is set up in Companies → Email.",
-    "provider": "Active provider",
-    "configured": "Configured",
-    "incomplete": "Incomplete",
-    "notSending": "Not sending real email",
-    "from": "Sender",
-    "server": "SMTP server",
-    "missing": "Missing variables",
-    "howTo": "To send real email, add SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD to the app service in Railway (for example, Gmail with an app password). See the README.",
-    "sendTest": "Send test email",
-    "sending": "Sending...",
-    "sent": "Test email sent to {{to}}. Check the inbox and the spam folder."
   },
   "photos": {
     "hint": "Photos are compressed in the browser (max 2000 px, location data removed) · max 8 MB each after compression",
@@ -1230,6 +1214,10 @@
     "connectionFailed": "The mail server did not accept the operation. Response:",
     "remove": "Remove",
     "removed": "The email account was removed.",
-    "confirmRemove": "Remove this account? The company will not be able to email documents until another one is set up."
+    "confirmRemove": "Remove this account? The company will not be able to email documents until another one is set up.",
+    "configured": "Configured",
+    "sendTest": "Send test email",
+    "sending": "Sending...",
+    "sent": "Test email sent to {{to}}. Check the inbox and the spam folder."
   }
 }

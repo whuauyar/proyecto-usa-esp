@@ -54,8 +54,6 @@ export type ScannedRoutes = {
     'admin.superadmins.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.superadmins.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.superadmins.password': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
-    'admin.email_delivery.show': { paramsTuple?: []; params?: {} }
-    'admin.email_delivery.test': { paramsTuple?: []; params?: {} }
     'admin.database_backups.show': { paramsTuple?: []; params?: {} }
     'admin.database_backups.download': { paramsTuple?: []; params?: {} }
     'admin.database_backups.download_safety_copy': { paramsTuple: [ParamValue]; params: {'name': ParamValue} }
@@ -192,7 +190,6 @@ export type ScannedRoutes = {
     'admin.companies.users.index': { paramsTuple: [ParamValue]; params: {'companyId': ParamValue} }
     'admin.companies.users.show': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
     'admin.superadmins.index': { paramsTuple?: []; params?: {} }
-    'admin.email_delivery.show': { paramsTuple?: []; params?: {} }
     'admin.database_backups.show': { paramsTuple?: []; params?: {} }
     'admin.database_backups.download': { paramsTuple?: []; params?: {} }
     'admin.database_backups.download_safety_copy': { paramsTuple: [ParamValue]; params: {'name': ParamValue} }
@@ -251,7 +248,6 @@ export type ScannedRoutes = {
     'admin.companies.users.index': { paramsTuple: [ParamValue]; params: {'companyId': ParamValue} }
     'admin.companies.users.show': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
     'admin.superadmins.index': { paramsTuple?: []; params?: {} }
-    'admin.email_delivery.show': { paramsTuple?: []; params?: {} }
     'admin.database_backups.show': { paramsTuple?: []; params?: {} }
     'admin.database_backups.download': { paramsTuple?: []; params?: {} }
     'admin.database_backups.download_safety_copy': { paramsTuple: [ParamValue]; params: {'name': ParamValue} }
@@ -305,7 +301,6 @@ export type ScannedRoutes = {
     'admin.company_users.password': { paramsTuple: [ParamValue,ParamValue]; params: {'companyId': ParamValue,'id': ParamValue} }
     'admin.superadmins.store': { paramsTuple?: []; params?: {} }
     'admin.superadmins.password': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
-    'admin.email_delivery.test': { paramsTuple?: []; params?: {} }
     'admin.database_backups.inspect': { paramsTuple?: []; params?: {} }
     'admin.database_backups.restore': { paramsTuple?: []; params?: {} }
     'company.company_mail.test': { paramsTuple?: []; params?: {} }

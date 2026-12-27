@@ -24,7 +24,6 @@ const COMPANY_NAV = [
 const SUPERADMIN_NAV = [
   { to: '/admin/companies', key: 'companies' },
   { to: '/admin/superadmins', key: 'superadmins' },
-  { to: '/admin/email', key: 'email' },
   { to: '/admin/database', key: 'backup' },
 ] as const
 

@@ -269,7 +269,6 @@
     "contracts": "Contratos",
     "companies": "Empresas",
     "superadmins": "Superadmins",
-    "email": "Correo",
     "receipts": "Recibos",
     "backup": "Backup",
     "companyMail": "Correo"
@@ -880,7 +879,7 @@
     "sendByEmail": "Enviársela por correo",
     "temporaryHelp": "Es una contraseña temporal: al entrar, la persona deberá elegir la suya.",
     "emailSent": "Contraseña temporal enviada por correo a {{email}}.",
-    "emailFailed": "No se pudo enviar el correo a {{email}}. Revisa la configuración en Envío de correo y entrégasela de otra forma."
+    "emailFailed": "No se pudo enviar el correo a {{email}}. Entrégasela de otra forma."
   },
   "account": {
     "title": "Mi cuenta",
@@ -912,21 +911,6 @@
     "requiredSubtitle": "Entraste con una contraseña temporal. Para seguir, elige la contraseña que usarás desde ahora.",
     "currentTemporary": "Contraseña temporal (la que usaste para entrar)",
     "signOut": "Cerrar sesión"
-  },
-  "emailDelivery": {
-    "title": "Correo de la plataforma",
-    "subtitle": "Envía las contraseñas temporales y los avisos de contacto de las empresas que no tienen correo propio. El correo de cada empresa se configura en Empresas → Correo.",
-    "provider": "Proveedor activo",
-    "configured": "Configurado",
-    "incomplete": "Incompleto",
-    "notSending": "No envía correos reales",
-    "from": "Remitente",
-    "server": "Servidor SMTP",
-    "missing": "Variables que faltan",
-    "howTo": "Para enviar correos reales, añade al servicio app en Railway SMTP_HOST, SMTP_PORT, SMTP_USER y SMTP_PASSWORD (por ejemplo, Gmail con una contraseña de aplicación). Mira el README.",
-    "sendTest": "Enviar correo de prueba",
-    "sending": "Enviando...",
-    "sent": "Correo de prueba enviado a {{to}}. Revisa la bandeja de entrada y la de spam."
   },
   "photos": {
     "hint": "Las fotos se comprimen en el navegador (máx. 2000 px, sin datos de ubicación) · máx. 8 MB cada una después de comprimir",
@@ -1230,6 +1214,10 @@
     "connectionFailed": "El servidor de correo no aceptó la operación. Respuesta:",
     "remove": "Quitar",
     "removed": "Se quitó la cuenta de correo.",
-    "confirmRemove": "¿Quitar esta cuenta? La empresa no podrá enviar documentos por correo hasta configurar otra."
+    "confirmRemove": "¿Quitar esta cuenta? La empresa no podrá enviar documentos por correo hasta configurar otra.",
+    "configured": "Configurado",
+    "sendTest": "Enviar correo de prueba",
+    "sending": "Enviando...",
+    "sent": "Correo de prueba enviado a {{to}}. Revisa la bandeja de entrada y la de spam."
   }
 }
