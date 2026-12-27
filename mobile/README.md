@@ -1,6 +1,6 @@
 # App Android (Capacitor)
 
-APK que abre la web de producción (`https://app-production-cbeb60da.up.railway.app`) dentro de una app
+APK que abre la web de producción (`https://bbbqualitypainting.up.railway.app`) dentro de una app
 nativa. Toda la funcionalidad es la de la web, y cada deploy de la web llega a la app sin reinstalar.
 Lo que el WebView no hace solo lo resuelve el lado nativo:
 
