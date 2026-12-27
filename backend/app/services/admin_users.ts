@@ -16,7 +16,7 @@ import {
 } from '#services/account_service'
 import { requestLocale, t } from '#i18n/index'
 import logger from '@adonisjs/core/services/logger'
-import { sendAccountMail } from '#services/company_mailer'
+import { assertCanSendMail, sendAccountMail } from '#services/company_mailer'
 import PasswordResetMail from '#mails/password_reset_mail'
 
 /** Envía la contraseña temporal al usuario; si el correo falla, no rompe la petición */
@@ -79,6 +79,7 @@ export async function createUser(scope: AdminScope, defaultLocale: 'es' | 'en', 
     sendEmail,
     ...payload
   } = await ctx.request.validateUsing(createAdminValidator, { meta: {} })
+  if (sendEmail) await assertCanSendMail(scope.companyId)
   const generated = generate ? generatePassword() : null
   const finalPassword = generated ?? password
   if (!finalPassword) throw fieldError('password', 'required')
@@ -123,11 +124,12 @@ export async function setPassword(scope: AdminScope, id: number, ctx: HttpContex
   const input = await ctx.request.validateUsing(setPasswordValidator)
   // Temporal salvo que el superadmin cambie la suya propia
   const temporary = ctx.auth.user?.id !== user.id
+  const sendEmail = input.sendEmail && temporary
+  if (sendEmail) await assertCanSendMail(scope.companyId)
   const generated = await setUserPassword(user, input, { temporary })
-  const emailSent =
-    input.sendEmail && temporary
-      ? await sendTemporaryPassword(user, generated ?? input.password!)
-      : false
+  const emailSent = sendEmail
+    ? await sendTemporaryPassword(user, generated ?? input.password!)
+    : false
   return {
     data: { generatedPassword: generated, emailSent },
     message: t(requestLocale(ctx), 'PASSWORD_CHANGED'),

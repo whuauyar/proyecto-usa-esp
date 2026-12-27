@@ -21,8 +21,8 @@ import type User from '#models/user'
  *   envían: saldrían desde el correo de otra.
  * - Avisos de contacto: con la cuenta de la empresa o, si no tiene, la de la plataforma (el aviso
  *   lo recibe la propia empresa).
- * - Contraseñas temporales: con la cuenta de la empresa del usuario o, si no tiene (o es
- *   superadmin), la de la plataforma (config/mail.ts).
+ * - Contraseñas temporales: igual que los documentos, con la cuenta de la empresa del usuario.
+ *   Solo los superadmins, que no tienen empresa, usan la de la plataforma (config/mail.ts).
  */
 export interface SmtpAccount {
   host: string
@@ -124,16 +124,21 @@ export function platformMailer(company: Company): CompanyMailer {
   }
 }
 
-/** Correos de la cuenta de un usuario (contraseña temporal) */
-export async function sendAccountMail(user: User, message: BaseMail) {
-  const company = user.companyId ? await Company.find(user.companyId) : null
-  const own = company && (await ownMailer(company))
-  await (own ? own.send(message) : mail.send(message))
-}
-
 export async function documentMailer(company: Company): Promise<CompanyMailer> {
   const own = await ownMailer(company)
   if (own) return own
   if ((await companyMailAvailability(company.id)).canSend) return platformMailer(company)
   throw new AppError('E_MAIL_NOT_CONFIGURED', 409)
+}
+
+/** Correos de la cuenta de un usuario (contraseña temporal) */
+export async function sendAccountMail(user: User, message: BaseMail) {
+  if (!user.companyId) return mail.send(message)
+  return (await documentMailer(await Company.findOrFail(user.companyId))).send(message)
+}
+
+/** Para avisar antes de crear o cambiar nada, no después */
+export async function assertCanSendMail(companyId: number | null) {
+  if (companyId !== null && !(await companyMailAvailability(companyId)).canSend)
+    throw new AppError('E_MAIL_NOT_CONFIGURED', 409)
 }

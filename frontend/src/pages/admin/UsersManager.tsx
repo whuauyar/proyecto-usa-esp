@@ -31,8 +31,22 @@ const empty = (): FormState => ({
   sendEmail: true,
 })
 
+/** Correo de la empresa con el que se avisa a sus administradores */
+export interface SenderMail {
+  canSend: boolean
+  from: string | null
+}
+
 /** Casilla "enviarla por correo" + aviso de que es temporal */
-function SendByEmail({ checked, onChange }: { checked: boolean; onChange: (value: boolean) => void }) {
+function SendByEmail({
+  checked,
+  mail,
+  onChange,
+}: {
+  checked: boolean
+  mail?: SenderMail | null
+  onChange: (value: boolean) => void
+}) {
   const { t } = useTranslation()
   return (
     <div className="space-y-1 sm:col-span-2">
@@ -41,10 +55,13 @@ function SendByEmail({ checked, onChange }: { checked: boolean; onChange: (value
           type="checkbox"
           className="h-4 w-4 accent-brand"
           checked={checked}
+          disabled={mail?.canSend === false}
           onChange={(e) => onChange(e.target.checked)}
         />
         {t('password.sendByEmail')}
       </label>
+      {mail?.canSend === false && <p className="text-xs text-amber-800">{t('password.noCompanyMail')}</p>}
+      {mail?.from && <p className="text-xs text-slate-500">{t('password.sentFrom', { email: mail.from })}</p>}
       <p className="text-xs text-slate-500">{t('password.temporaryHelp')}</p>
     </div>
   )
@@ -82,10 +99,13 @@ export default function UsersManager({
   base,
   emptyText,
   newLabel,
+  mail,
 }: {
   base: string
   emptyText: string
   newLabel?: string
+  /** Solo en los admins de una empresa: sin correo configurado no se puede enviar la contraseña */
+  mail?: SenderMail | null
 }) {
   const { t } = useTranslation()
   const { user: me } = useAuth()
@@ -98,6 +118,8 @@ export default function UsersManager({
   const [passwordFor, setPasswordFor] = useState<User | null>(null)
   const [generated, setGenerated] = useState<{ user: string; value: string } | null>(null)
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null)
+
+  const wantsEmail = form.sendEmail && mail?.canSend !== false
 
   /** Resultado del envío por correo, si se pidió */
   function reportEmail(requested: boolean, sent: boolean | undefined, email: string) {
@@ -159,12 +181,12 @@ export default function UsersManager({
         }
         if (form.generatePassword) body.generatePassword = true
         else Object.assign(body, { password: form.password, passwordConfirmation: form.passwordConfirmation })
-        if (form.sendEmail) body.sendEmail = true
+        if (wantsEmail) body.sendEmail = true
         const result = await api<{ user: User; generatedPassword: string | null; emailSent?: boolean }>(base, {
           method: 'POST',
           body,
         })
-        reportEmail(form.sendEmail, result.emailSent, result.user.email)
+        reportEmail(wantsEmail, result.emailSent, result.user.email)
         if (result.generatedPassword) setGenerated({ user: result.user.email, value: result.generatedPassword })
       } else if (editing) {
         await api(`${base}/${editing.id}`, {
@@ -188,7 +210,7 @@ export default function UsersManager({
     setError(null)
     try {
       const own = passwordFor.id === me?.id
-      const sendEmail = form.sendEmail && !own
+      const sendEmail = wantsEmail && !own
       const body = {
         ...(form.generatePassword
           ? { generate: true }
@@ -307,7 +329,7 @@ export default function UsersManager({
                     label={t('admin.users.password')}
                   />
                 )}
-                <SendByEmail checked={form.sendEmail} onChange={(v) => set('sendEmail', v)} />
+                <SendByEmail checked={wantsEmail} mail={mail} onChange={(v) => set('sendEmail', v)} />
               </>
             )}
           </div>
@@ -399,7 +421,7 @@ export default function UsersManager({
               />
             )}
             {passwordFor.id !== me?.id && (
-              <SendByEmail checked={form.sendEmail} onChange={(v) => set('sendEmail', v)} />
+              <SendByEmail checked={wantsEmail} mail={mail} onChange={(v) => set('sendEmail', v)} />
             )}
             <p className="text-xs text-slate-500">{t('admin.users.setPasswordHelp')}</p>
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

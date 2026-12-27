@@ -86,7 +86,9 @@
       "setPasswordHelp": "Se cerrarán todas las sesiones de esta persona.",
       "activate": "Activar",
       "deactivate": "Desactivar",
-      "you": "tú"
+      "you": "tú",
+      "mailMissing": "Esta empresa no tiene correo de envío configurado. Configúralo para poder enviar las contraseñas a sus administradores.",
+      "configureMail": "Configurar correo"
     },
     "superadmins": {
       "title": "Superadmins",
@@ -888,7 +890,9 @@
     "sendByEmail": "Enviársela por correo",
     "temporaryHelp": "Es una contraseña temporal: al entrar, la persona deberá elegir la suya.",
     "emailSent": "Contraseña temporal enviada por correo a {{email}}.",
-    "emailFailed": "No se pudo enviar el correo a {{email}}. Entrégasela de otra forma."
+    "emailFailed": "No se pudo enviar el correo a {{email}}. Entrégasela de otra forma.",
+    "noCompanyMail": "Primero configura el correo de la empresa.",
+    "sentFrom": "Saldrá desde {{email}}."
   },
   "account": {
     "title": "Mi cuenta",
@@ -1201,9 +1205,9 @@
   },
   "companyMail": {
     "title": "Correo de envío",
-    "subtitle": "Los invoices, contratos, recibos y avisos de contacto de la empresa salen desde esta cuenta.",
+    "subtitle": "Los invoices, contratos, recibos, avisos de contacto y contraseñas temporales de la empresa salen desde esta cuenta.",
     "notConfigured": "Sin configurar",
-    "notConfiguredHelp": "Hasta que lo configures no se pueden enviar documentos por correo.",
+    "notConfiguredHelp": "Hasta que lo configures no se pueden enviar documentos ni contraseñas por correo.",
     "passwordNeeded": "Falta la contraseña",
     "fromAddress": "Correo de envío",
     "fromName": "Nombre del remitente",

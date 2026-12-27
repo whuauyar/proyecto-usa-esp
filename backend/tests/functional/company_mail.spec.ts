@@ -202,12 +202,50 @@ test.group('Correo por empresa', (group) => {
     assert.lengthOf(smtp.calls.sent, 3)
     assert.include(JSON.stringify(last().message.to), 'a@mail.test')
 
-    // Una empresa sin cuenta nunca usa la de otra
+    // Otra empresa: con su propia cuenta, no con la de Acme
+    await client
+      .put(`/admin/companies/${b.id}/mail`)
+      .bearerToken(sup)
+      .json({ ...GMAIL, fromAddress: 'blue@gmail.com', username: 'blue@gmail.com' })
     await client
       .post(`/admin/companies/${b.id}/users`)
       .bearerToken(sup)
       .json({ fullName: 'Otro', email: 'otro@mail.test', generatePassword: true, sendEmail: true })
-    assert.lengthOf(smtp.calls.sent, 3)
+    assert.equal(last().account.auth.user, 'blue@gmail.com')
+  })
+
+  test('sin correo configurado no se crea la cuenta ni se cambia la contraseña si se pidió enviarla', async ({
+    client,
+    assert,
+  }) => {
+    const { b } = await seed()
+    const sup = await login(client, 'super@mail.test')
+    const admin = await User.findByOrFail('email', 'b@mail.test')
+    const nuevo = { fullName: 'Otro', email: 'otro@mail.test', generatePassword: true }
+    const original = env.get('MAIL_MAILER')
+    env.set('MAIL_MAILER', 'none')
+    try {
+      const mail = await client.get(`/admin/companies/${b.id}/mail`).bearerToken(sup)
+      assert.isFalse(mail.body().data.canSend)
+
+      const url = `/admin/companies/${b.id}/users`
+      const created = await client.post(url).bearerToken(sup).json({ ...nuevo, sendEmail: true })
+      created.assertStatus(409)
+      assert.equal(created.body().errors[0].code, 'E_MAIL_NOT_CONFIGURED')
+      assert.isNull(await User.findBy('email', nuevo.email))
+
+      const changed = await client
+        .post(`${url}/${admin.id}/password`)
+        .bearerToken(sup)
+        .json({ generate: true, sendEmail: true })
+      changed.assertStatus(409)
+      await login(client, 'b@mail.test')
+
+      // Sin pedir el envío se puede crear igual
+      ;(await client.post(url).bearerToken(sup).json(nuevo)).assertStatus(201)
+    } finally {
+      env.set('MAIL_MAILER', original)
+    }
   })
 
   test('rechaza Hotmail/Outlook personal, puertos raros e IP o nombres internos', async ({

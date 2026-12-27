@@ -86,7 +86,9 @@
       "setPasswordHelp": "The user will be signed out of all sessions.",
       "activate": "Activate",
       "deactivate": "Deactivate",
-      "you": "you"
+      "you": "you",
+      "mailMissing": "This company has no sending email set up. Set it up to be able to email passwords to its administrators.",
+      "configureMail": "Set up email"
     },
     "superadmins": {
       "title": "Superadmins",
@@ -888,7 +890,9 @@
     "sendByEmail": "Send it by email",
     "temporaryHelp": "It is a temporary password: when signing in, the person will have to choose their own.",
     "emailSent": "Temporary password emailed to {{email}}.",
-    "emailFailed": "The email to {{email}} could not be sent. Give it to the person another way."
+    "emailFailed": "The email to {{email}} could not be sent. Give it to the person another way.",
+    "noCompanyMail": "Set up the company email first.",
+    "sentFrom": "It will be sent from {{email}}."
   },
   "account": {
     "title": "My account",
@@ -1201,9 +1205,9 @@
   },
   "companyMail": {
     "title": "Sending email",
-    "subtitle": "The company invoices, contracts, receipts and contact alerts are sent from this account.",
+    "subtitle": "The company invoices, contracts, receipts, contact alerts and temporary passwords are sent from this account.",
     "notConfigured": "Not set up",
-    "notConfiguredHelp": "Documents cannot be emailed until you set it up.",
+    "notConfiguredHelp": "Documents and passwords cannot be emailed until you set it up.",
     "passwordNeeded": "Password missing",
     "fromAddress": "Sending email",
     "fromName": "Sender name",

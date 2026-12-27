@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -15,8 +15,14 @@ export default function Modal({
   wide?: boolean
 }) {
   const { t } = useTranslation()
+  const dialog = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    // Con un modal encima de otro, Escape cierra solo el de arriba
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || [...document.querySelectorAll('[role=dialog]')].at(-1) !== dialog.current) return
+      e.stopImmediatePropagation()
+      onClose()
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
@@ -27,6 +33,7 @@ export default function Modal({
       onClick={onClose}
     >
       <div
+        ref={dialog}
         role="dialog"
         aria-modal="true"
         aria-label={title}

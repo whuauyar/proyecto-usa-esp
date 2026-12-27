@@ -4,7 +4,12 @@ import CompanyMailSetting from '#models/company_mail_setting'
 import AppError from '#exceptions/app_error'
 import TestEmail from '#mails/test_email'
 import { fieldError } from '#services/account_service'
-import { findMailSettings, ownMailer, verifyAccount } from '#services/company_mailer'
+import {
+  companyMailAvailability,
+  findMailSettings,
+  ownMailer,
+  verifyAccount,
+} from '#services/company_mailer'
 import { mailAccountLimiter } from '#start/limiter'
 import { companyMailValidator } from '#validators/company_mail'
 
@@ -47,7 +52,8 @@ export default class CompanyMailController {
 
   async show(ctx: HttpContext) {
     const company = await this.company(ctx)
-    return { data: present(company, await findMailSettings(company.id)) }
+    const { canSend } = await companyMailAvailability(company.id)
+    return { data: { ...present(company, await findMailSettings(company.id)), canSend } }
   }
 
   /** PUT: comprueba usuario y contraseña con el servidor; si fallan no guarda nada */
