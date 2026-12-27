@@ -168,6 +168,48 @@ test.group('Correo por empresa', (group) => {
     assert.containSubset(reopened.body().data.settings, visible)
   })
 
+  test('la contraseña temporal sale desde la cuenta de la empresa del usuario', async ({
+    client,
+    assert,
+  }) => {
+    const { a, b } = await seed()
+    await client.put('/company/mail').bearerToken(await login(client, 'a@mail.test')).json(GMAIL)
+    const sup = await login(client, 'super@mail.test')
+    const last = () => smtp.calls.sent.at(-1)!
+
+    const created = await client
+      .post(`/admin/companies/${a.id}/users`)
+      .bearerToken(sup)
+      .json({ fullName: 'Nuevo', email: 'nuevo@mail.test', generatePassword: true, sendEmail: true })
+    created.assertStatus(201)
+    const { emailSent, generatedPassword, user } = created.body().data
+    assert.isTrue(emailSent)
+    assert.equal(last().account.auth.user, 'acme@gmail.com')
+    assert.include(JSON.stringify(last().message.to), 'nuevo@mail.test')
+    assert.include(last().message.text, generatedPassword)
+
+    const reset = await client
+      .post(`/admin/companies/${a.id}/users/${user.id}/password`)
+      .bearerToken(sup)
+      .json({ generate: true, sendEmail: true })
+    assert.isTrue(reset.body().data.emailSent)
+    assert.include(last().message.text, reset.body().data.generatedPassword)
+
+    // "Olvidé mi contraseña" se envía en segundo plano
+    ;(await client.post('/auth/forgot-password').json({ email: 'a@mail.test' })).assertStatus(200)
+    for (let i = 0; i < 40 && smtp.calls.sent.length < 3; i++)
+      await new Promise((resolve) => setTimeout(resolve, 25))
+    assert.lengthOf(smtp.calls.sent, 3)
+    assert.include(JSON.stringify(last().message.to), 'a@mail.test')
+
+    // Una empresa sin cuenta nunca usa la de otra
+    await client
+      .post(`/admin/companies/${b.id}/users`)
+      .bearerToken(sup)
+      .json({ fullName: 'Otro', email: 'otro@mail.test', generatePassword: true, sendEmail: true })
+    assert.lengthOf(smtp.calls.sent, 3)
+  })
+
   test('rechaza Hotmail/Outlook personal, puertos raros e IP o nombres internos', async ({
     client,
     assert,

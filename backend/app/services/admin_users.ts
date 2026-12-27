@@ -15,14 +15,14 @@ import {
   setUserPassword,
 } from '#services/account_service'
 import { requestLocale, t } from '#i18n/index'
-import mail from '@adonisjs/mail/services/main'
 import logger from '@adonisjs/core/services/logger'
+import { sendAccountMail } from '#services/company_mailer'
 import PasswordResetMail from '#mails/password_reset_mail'
 
 /** Envía la contraseña temporal al usuario; si el correo falla, no rompe la petición */
 async function sendTemporaryPassword(user: User, password: string) {
   try {
-    await mail.send(new PasswordResetMail(user, password, 'admin'))
+    await sendAccountMail(user, new PasswordResetMail(user, password, 'admin'))
     return true
   } catch (error: any) {
     logger.error(

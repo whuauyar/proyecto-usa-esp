@@ -6,7 +6,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import UserTransformer from '#transformers/user_transformer'
 import CompanyTransformer from '#transformers/company_transformer'
 import { requestLocale, t } from '#i18n/index'
-import mail from '@adonisjs/mail/services/main'
+import { sendAccountMail } from '#services/company_mailer'
 import logger from '@adonisjs/core/services/logger'
 import db from '@adonisjs/lucid/services/db'
 import { forgotPasswordValidator, resetPasswordValidator } from '#validators/account'
@@ -88,7 +88,7 @@ export default class AuthController {
     const company = user?.companyId ? await Company.find(user.companyId) : null
     if (user && user.isActive && (!company || company.isActive)) {
       const token = await createResetToken(user)
-      mail.send(new PasswordResetMail(user, token)).catch((error) => {
+      sendAccountMail(user, new PasswordResetMail(user, token)).catch((error) => {
         logger.error(
           { userId: user.id, err: String(error?.message ?? error) },
           'No se pudo enviar la contraseña temporal por correo (¿falta configurar el correo?)'

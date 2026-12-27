@@ -10,8 +10,9 @@ import env from '#start/env'
 import { defaultFromAddress, detectMailer } from '#config/mail'
 import AppError from '#exceptions/app_error'
 import { smtpOptions } from '#mails/smtp_options'
-import type Company from '#models/company'
+import Company from '#models/company'
 import CompanyMailSetting from '#models/company_mail_setting'
+import type User from '#models/user'
 
 /**
  * Correo de cada empresa.
@@ -20,7 +21,8 @@ import CompanyMailSetting from '#models/company_mail_setting'
  *   envían: saldrían desde el correo de otra.
  * - Avisos de contacto: con la cuenta de la empresa o, si no tiene, la de la plataforma (el aviso
  *   lo recibe la propia empresa).
- * - Contraseñas y pruebas del superadmin: cuenta de la plataforma (config/mail.ts).
+ * - Contraseñas temporales: con la cuenta de la empresa del usuario o, si no tiene (o es
+ *   superadmin), la de la plataforma (config/mail.ts).
  */
 export interface SmtpAccount {
   host: string
@@ -120,6 +122,13 @@ export function platformMailer(company: Company): CompanyMailer {
     from: address ? { address, name: company.name } : null,
     send: (message) => mail.send(message),
   }
+}
+
+/** Correos de la cuenta de un usuario (contraseña temporal) */
+export async function sendAccountMail(user: User, message: BaseMail) {
+  const company = user.companyId ? await Company.find(user.companyId) : null
+  const own = company && (await ownMailer(company))
+  await (own ? own.send(message) : mail.send(message))
 }
 
 export async function documentMailer(company: Company): Promise<CompanyMailer> {
