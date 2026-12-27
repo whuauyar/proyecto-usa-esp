@@ -5,7 +5,7 @@ import type Estimate from '#models/estimate'
 import type Invoice from '#models/invoice'
 import type EstimateLine from '#models/estimate_line'
 import type InvoiceLine from '#models/invoice_line'
-import { companyHeader, PDF_SIDE_MARGIN } from '#services/pdf_header'
+import { companyHeader, PDF_LINE_HEIGHT, PDF_SIDE_MARGIN } from '#services/pdf_header'
 import { documentDefaults } from '#services/document_defaults'
 
 /**
@@ -134,7 +134,12 @@ async function render(
   const definition: any = {
     pageSize: 'LETTER',
     pageMargins: [PDF_SIDE_MARGIN, 40, PDF_SIDE_MARGIN, 60],
-    defaultStyle: { font: 'Helvetica', fontSize: 9, color: '#222222' },
+    defaultStyle: {
+      font: 'Helvetica',
+      fontSize: 9,
+      color: '#222222',
+      lineHeight: PDF_LINE_HEIGHT,
+    },
     info: { title: `${title} ${kind === 'estimate' ? estimateLabel(doc as Estimate) : doc.number}`, author: company.name },
     footer: (current: number, count: number) => ({
       margin: [40, 10, 40, 0],
@@ -146,7 +151,7 @@ async function render(
     content: compact<any>([
       ...header,
       { text: title, style: 'title', color: brand },
-      job && { text: job.address || job.name, bold: true, margin: [0, 6, 0, 0] },
+      job && { text: job.address || job.name, bold: true, margin: [0, 6, 0, 2] },
       job && { text: `Bldg # - ${workType}`, margin: [0, 0, 0, 8] },
       texts.headerNote && { text: texts.headerNote, italics: true, margin: [0, 0, 0, 8] },
       {
@@ -156,7 +161,7 @@ async function render(
             width: 220,
             stack: compact<any>([
               { text: L.billTo, bold: true },
-              { text: customer?.name ?? '', bold: true },
+              { text: customer?.name ?? '', bold: true, margin: [0, 2, 0, 2] },
               customer?.address && { text: customer.address },
               customer?.cityStateZip && { text: customer.cityStateZip },
             ]),
@@ -190,7 +195,7 @@ async function render(
             table: {
               body: [
                 [
-                  { text: L.amountDue, bold: true, fontSize: 11 },
+                  { text: L.amountDue, bold: true, fontSize: 11, noWrap: true },
                   { text: money(doc.total), bold: true, fontSize: 11, alignment: 'right' },
                 ],
               ],

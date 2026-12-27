@@ -2,7 +2,7 @@ import pdfmake from 'pdfmake'
 import type { DateTime } from 'luxon'
 import type Company from '#models/company'
 import type Receipt from '#models/receipt'
-import { companyHeader, PDF_SIDE_MARGIN } from '#services/pdf_header'
+import { companyHeader, PDF_LINE_HEIGHT, PDF_SIDE_MARGIN } from '#services/pdf_header'
 import { photosPdfSection, signatureOf, signaturePdfBlock } from '#services/signed_documents'
 import { receiptLabel } from '#services/receipt_service'
 import { contractLabel } from '#services/contract_service'
@@ -115,7 +115,7 @@ export async function renderReceiptPdf(company: Company, receipt: Receipt): Prom
   const definition: any = {
     pageSize: 'LETTER',
     pageMargins: [PDF_SIDE_MARGIN, 40, PDF_SIDE_MARGIN, 50],
-    defaultStyle: { font: 'Helvetica', fontSize: 10, color: '#222222', lineHeight: 1.25 },
+    defaultStyle: { font: 'Helvetica', fontSize: 10, color: '#222222', lineHeight: PDF_LINE_HEIGHT },
     info: { title: `${t.title} ${label}`, author: company.name },
     watermark:
       receipt.status === 'void'

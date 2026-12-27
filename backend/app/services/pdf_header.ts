@@ -15,6 +15,12 @@ pdfmake.setFonts({
 // Nunca se descarga nada de internet al generar un PDF
 pdfmake.setUrlAccessPolicy(() => false)
 
+/**
+ * Interlineado de todos los PDF. Con 1 las líneas de Helvetica salen encimadas:
+ * la altura que declara la fuente es menor que la de sus letras.
+ */
+export const PDF_LINE_HEIGHT = 1.25
+
 /** Márgenes laterales de todos los PDF: la cabecera ocupa siempre el mismo ancho */
 export const PDF_SIDE_MARGIN = 40
 const LETTER_WIDTH = 612
@@ -52,7 +58,7 @@ export async function companyHeader(company: Company, locale: 'es' | 'en'): Prom
   const logo = await logoNode(company)
 
   const companyLines = [
-    { text: company.legalName || company.name, fontSize: 15, bold: true, color: brand },
+    { text: company.legalName || company.name, fontSize: 15, bold: true, color: brand, margin: [0, 0, 0, 2] },
     company.address ? { text: company.address } : null,
     company.licenseInfo ? { text: company.licenseInfo, italics: true, fontSize: 8 } : null,
   ].filter(Boolean)
@@ -64,7 +70,7 @@ export async function companyHeader(company: Company, locale: 'es' | 'en'): Prom
   return [
     {
       fontSize: 9,
-      lineHeight: 1,
+      lineHeight: PDF_LINE_HEIGHT,
       columns: [
         ...(logo ? [{ ...logo, width: 100 }] : []),
         { stack: companyLines, width: '*' },
