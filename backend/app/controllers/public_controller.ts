@@ -15,6 +15,7 @@ import { notifyContact } from '#services/contact_notifier'
 import { publicContactValidator } from '#validators/public'
 import { publicRatingValidator } from '#validators/portfolio'
 import { heroPublicJson } from '#services/hero'
+import { companySeo } from '#services/seo'
 import { contactLimiter, ratingLimiter } from '#start/limiter'
 import { requestLocale, t } from '#i18n/index'
 
@@ -40,6 +41,7 @@ export function publicCompanyJson(c: Company) {
     email: c.email,
     whatsappNumber: c.whatsappNumber,
     address: c.address,
+    serviceArea: c.serviceArea,
     defaultLocale: c.defaultLocale,
     /** Saludo del panel de mensajes (null = texto por defecto del idioma) */
     chatGreeting: { es: c.chatGreetingEs, en: c.chatGreetingEn },
@@ -79,7 +81,8 @@ export default class PublicController {
   /** GET /public/companies/:slug */
   async company({ params }: HttpContext) {
     const company = await activeCompany(params.slug)
-    return { data: { ...publicCompanyJson(company), hero: await heroPublicJson(company) } }
+    const [hero, seo] = await Promise.all([heroPublicJson(company), companySeo(company)])
+    return { data: { ...publicCompanyJson(company), hero, seo } }
   }
 
   /**

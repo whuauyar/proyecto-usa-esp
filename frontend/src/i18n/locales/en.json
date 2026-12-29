@@ -548,6 +548,7 @@
     "notifyFailed": "Notification failed"
   },
   "public": {
+    "about": "About us",
     "quote": "Get a quote",
     "contactUs": "Contact us",
     "work": "Our work",
@@ -737,6 +738,12 @@
     "playVideo": "Play video",
     "videoTitle": "Company video",
     "chat": "Message panel",
+    "seo": "Search engines",
+    "seoHelp": "Shown on your public page and used by Google and Bing. Write what you do and the cities you work in, in your own words.",
+    "serviceArea": "Service area",
+    "serviceAreaPlaceholder": "e.g. Providence, Rhode Island",
+    "aboutEs": "About the company in Spanish",
+    "aboutEn": "About the company in English",
     "chatHelp": "Greeting visitors see when they open the message button. Leave it empty to use the default text.",
     "chatGreetingEs": "Greeting in Spanish",
     "chatGreetingEn": "Greeting in English"

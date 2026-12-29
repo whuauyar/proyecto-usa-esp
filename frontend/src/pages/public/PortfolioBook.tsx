@@ -399,7 +399,7 @@ function PageView({
             aria-label={photo.caption ?? page.chapter.title}
           >
             {load && (
-              <img src={photo.thumbUrl} alt={photo.caption ?? ''} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+              <img src={photo.thumbUrl} alt={photo.caption ?? `${companyName} · ${page.chapter.title}`} loading="lazy" decoding="async" className="h-full w-full object-cover" />
             )}
           </button>
           {/* Pie de la hoja: el texto de la foto (sin el nombre de la obra) */}

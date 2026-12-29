@@ -548,6 +548,7 @@
     "notifyFailed": "No se pudo enviar el aviso"
   },
   "public": {
+    "about": "Sobre nosotros",
     "quote": "Pedir cotización",
     "contactUs": "Escríbenos",
     "work": "Nuestros trabajos",
@@ -737,6 +738,12 @@
     "playVideo": "Reproducir video",
     "videoTitle": "Video de la empresa",
     "chat": "Panel de mensajes",
+    "seo": "Buscadores",
+    "seoHelp": "Se muestra en tu página pública y lo usan Google y Bing. Escribe qué haces y en qué ciudades trabajas, con tus propias palabras.",
+    "serviceArea": "Zona de trabajo",
+    "serviceAreaPlaceholder": "p. ej. Providence, Rhode Island",
+    "aboutEs": "Presentación en español",
+    "aboutEn": "Presentación en inglés",
     "chatHelp": "Saludo que ve el visitante al abrir el botón de mensajes. Déjalo vacío para usar el texto por defecto.",
     "chatGreetingEs": "Saludo en español",
     "chatGreetingEn": "Saludo en inglés"

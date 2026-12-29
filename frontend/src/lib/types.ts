@@ -180,8 +180,12 @@ export interface PublicCompany {
   email: string | null
   whatsappNumber: string | null
   address: string | null
+  /** Zona donde trabaja, p. ej. "Providence, Rhode Island" */
+  serviceArea?: string | null
   defaultLocale: Locale
   hero?: PublicHero
+  /** Título, descripción y presentación por idioma (los calcula el backend) */
+  seo?: Record<Locale, { title: string; description: string; about: string | null }>
   /** Saludo del panel de mensajes; null = texto por defecto */
   chatGreeting?: { es: string | null; en: string | null }
 }
@@ -218,6 +222,9 @@ export interface HeroSettings {
   logoBackground: LogoBackground
   chatGreetingEs: string | null
   chatGreetingEn: string | null
+  serviceArea: string | null
+  aboutEs: string | null
+  aboutEn: string | null
   files: Record<HeroSlot, string | null>
   preview: PublicHero
 }

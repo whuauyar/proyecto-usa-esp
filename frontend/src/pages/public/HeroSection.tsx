@@ -177,7 +177,9 @@ export default function HeroSection({
           </div>
           <div className="min-w-0 flex-1 [text-shadow:0_1px_12px_rgba(0,0,0,0.35)]">
             <h1 className="text-3xl font-bold sm:text-4xl">{company.name}</h1>
-            {company.industry && <p className="mt-1 text-lg text-white/85">{company.industry}</p>}
+            {(company.industry || company.serviceArea) && (
+              <p className="mt-1 text-lg text-white/85">{[company.industry, company.serviceArea].filter(Boolean).join(' · ')}</p>
+            )}
             <div className="mt-3 flex flex-wrap gap-2 text-sm">
               {company.licenseInfo && <span className="rounded-full bg-white/15 px-3 py-1 backdrop-blur-sm">✔ {company.licenseInfo}</span>}
               {company.insuranceInfo && <span className="rounded-full bg-white/15 px-3 py-1 backdrop-blur-sm">✔ {company.insuranceInfo}</span>}

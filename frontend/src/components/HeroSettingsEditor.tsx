@@ -9,7 +9,7 @@ import { compressImage, MAX_UPLOAD_BYTES, uploadWithProgress } from '../lib/imag
 import type { UploadHandle } from '../lib/imageUpload'
 
 type Photo = { id: number; url: string; caption: string | null }
-type Draft = Pick<HeroSettings, 'bgType' | 'bgPhotoId' | 'overlay' | 'mediaType' | 'mediaPhotoId' | 'embedUrl' | 'logoBackground' | 'chatGreetingEs' | 'chatGreetingEn'>
+type Draft = Pick<HeroSettings, 'bgType' | 'bgPhotoId' | 'overlay' | 'mediaType' | 'mediaPhotoId' | 'embedUrl' | 'logoBackground' | 'chatGreetingEs' | 'chatGreetingEn' | 'serviceArea' | 'aboutEs' | 'aboutEn'>
 
 const IMAGE_ACCEPT = 'image/*,.heic,.heif'
 const VIDEO_ACCEPT = 'video/mp4,video/webm'
@@ -70,6 +70,9 @@ export default function HeroSettingsEditor({ company, apiBase }: { company: Comp
       logoBackground: s.logoBackground,
       chatGreetingEs: s.chatGreetingEs,
       chatGreetingEn: s.chatGreetingEn,
+      serviceArea: s.serviceArea,
+      aboutEs: s.aboutEs,
+      aboutEn: s.aboutEn,
     })
   }
 
@@ -161,7 +164,7 @@ export default function HeroSettingsEditor({ company, apiBase }: { company: Comp
   if (!settings || !draft || !previewHero) return <p className="text-slate-500">{error ?? t('common.loading')}</p>
 
   const set = (patch: Partial<Draft>) => setDraft({ ...draft, ...patch })
-  const previewCompany: PublicCompany = { ...company, hero: previewHero }
+  const previewCompany: PublicCompany = { ...company, serviceArea: draft.serviceArea, hero: previewHero }
 
   return (
     <div className="space-y-6">
@@ -335,6 +338,49 @@ export default function HeroSettingsEditor({ company, apiBase }: { company: Comp
           label={(v) => t(`hero.logoBg.${v}`)}
           onChange={(logoBackground) => set({ logoBackground })}
         />
+      </section>
+
+      {/* Buscadores: zona y presentación */}
+      <section className="card space-y-3 p-5">
+        <div>
+          <h2 className="font-semibold text-slate-900">🔎 {t('hero.seo')}</h2>
+          <p className="text-sm text-slate-500">{t('hero.seoHelp')}</p>
+        </div>
+        <div>
+          <label className="label" htmlFor="hero-serviceArea">
+            {t('hero.serviceArea')}
+          </label>
+          <input
+            id="hero-serviceArea"
+            className="input"
+            maxLength={160}
+            placeholder={t('hero.serviceAreaPlaceholder')}
+            value={draft.serviceArea ?? ''}
+            onChange={(e) => set({ serviceArea: e.target.value })}
+          />
+          {fieldErrors.serviceArea && <p className="mt-1 text-sm text-red-600">{fieldErrors.serviceArea}</p>}
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          {(['En', 'Es'] as const).map((l) => {
+            const key = `about${l}` as const
+            return (
+              <div key={l}>
+                <label className="label" htmlFor={`hero-${key}`}>
+                  {t(`hero.${key}`)}
+                </label>
+                <textarea
+                  id={`hero-${key}`}
+                  className="input"
+                  rows={5}
+                  maxLength={1500}
+                  value={draft[key] ?? ''}
+                  onChange={(e) => set({ [key]: e.target.value })}
+                />
+                {fieldErrors[key] && <p className="mt-1 text-sm text-red-600">{fieldErrors[key]}</p>}
+              </div>
+            )
+          })}
+        </div>
       </section>
 
       {/* Saludo del panel de mensajes */}

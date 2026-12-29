@@ -1,8 +1,10 @@
-import { existsSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { extname, join, normalize, sep } from 'node:path'
 import app from '@adonisjs/core/services/app'
 import type { HttpContext } from '@adonisjs/core/http'
 import type { NextFn } from '@adonisjs/core/types/http'
+import logger from '@adonisjs/core/services/logger'
+import { companyPage, indexNowKey, plainPage, robotsTxt, sitemapXml } from '#services/seo'
 
 /**
  * Producción en un solo servicio: el mismo servidor entrega el frontend (React) y la API.
@@ -10,6 +12,8 @@ import type { NextFn } from '@adonisjs/core/types/http'
  * - /api/...  → la API. Se quita el prefijo antes de buscar la ruta, igual que el proxy de Vite
  *               en desarrollo, así las rutas del backend no cambian.
  * - /health   → comprobación de salud de Railway.
+ * - /robots.txt, /sitemap.xml y la clave de IndexNow → generados para los buscadores (services/seo).
+ * - /c/:slug  → index.html con los datos de la empresa ya escritos; 404 si no existe.
  * - el resto  → archivo del build del frontend (carpeta public/) o, si no existe, index.html,
  *               para que React Router resuelva /c/:slug, /estimates, /contracts, etc.
  *
@@ -19,6 +23,7 @@ import type { NextFn } from '@adonisjs/core/types/http'
 const ROOT = app.makePath('public')
 const INDEX = join(ROOT, 'index.html')
 const ENABLED = existsSync(INDEX)
+const INDEX_HTML = ENABLED ? readFileSync(INDEX, 'utf8') : ''
 
 function isFile(path: string) {
   try {
@@ -29,7 +34,7 @@ function isFile(path: string) {
 }
 
 export default class FrontendMiddleware {
-  handle(ctx: HttpContext, next: NextFn) {
+  async handle(ctx: HttpContext, next: NextFn) {
     if (!ENABLED) return next()
 
     const parsed = ctx.request.parsedUrl
@@ -49,6 +54,17 @@ export default class FrontendMiddleware {
         .status(404)
         .json({ errors: [{ code: 'E_ROUTE_NOT_FOUND', message: 'Not found' }] })
       return
+    }
+
+    if (pathname === '/robots.txt' || pathname === `/${indexNowKey()}.txt`) {
+      ctx.response.header('Content-Type', 'text/plain; charset=utf-8')
+      return ctx.response.send(pathname === '/robots.txt' ? robotsTxt() : indexNowKey())
+    }
+    if (pathname === '/sitemap.xml') {
+      const xml = await sitemapXml()
+      ctx.response.header('Content-Type', 'application/xml; charset=utf-8')
+      ctx.response.header('Cache-Control', 'public, max-age=3600')
+      return ctx.response.send(xml)
     }
 
     // Archivo estático, sin salir de public/ (normalize + prefijo evita ../)
@@ -81,6 +97,21 @@ export default class FrontendMiddleware {
     res.header('Cache-Control', 'no-cache')
     res.header('X-Frame-Options', 'SAMEORIGIN')
     res.header('Content-Type', 'text/html; charset=utf-8')
-    return res.download(INDEX)
+
+    const slug = pathname.match(/^\/c\/([^/]+)\/?$/)?.[1]
+    if (slug) {
+      try {
+        const html = await companyPage(INDEX_HTML, decodeURIComponent(slug))
+        if (html) return res.send(html)
+        res.status(404)
+      } catch (error) {
+        // Sin base de datos la página igual carga: React muestra el error
+        if (!(error instanceof URIError)) logger.error({ err: error }, 'SEO de la página pública')
+        return res.send(plainPage(INDEX_HTML))
+      }
+    }
+    // Login, panel y páginas inexistentes: fuera de los buscadores
+    res.header('X-Robots-Tag', 'noindex')
+    return res.send(plainPage(INDEX_HTML))
   }
 }

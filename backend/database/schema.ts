@@ -33,8 +33,12 @@ export class AuthAccessTokenSchema extends BaseModel {
 }
 
 export class CompanySchema extends BaseModel {
-  static $columns = ['address', 'autoApproveRatings', 'chatGreetingEn', 'chatGreetingEs', 'createdAt', 'defaultLocale', 'email', 'estimateTemplatePath', 'heroBgImagePath', 'heroBgPhotoId', 'heroBgType', 'heroBgVideoPath', 'heroMediaEmbedUrl', 'heroMediaImagePath', 'heroMediaPhotoId', 'heroMediaType', 'heroMediaVideoPath', 'heroOverlay', 'id', 'industry', 'insuranceInfo', 'isActive', 'legalName', 'licenseInfo', 'logoBackground', 'logoPath', 'name', 'notificationEmail', 'phone', 'primaryColor', 'registrationNumber', 'secondaryColor', 'slug', 'timezone', 'updatedAt', 'whatsappNumber'] as const
+  static $columns = ['aboutEn', 'aboutEs', 'address', 'autoApproveRatings', 'chatGreetingEn', 'chatGreetingEs', 'createdAt', 'defaultLocale', 'email', 'estimateTemplatePath', 'heroBgImagePath', 'heroBgPhotoId', 'heroBgType', 'heroBgVideoPath', 'heroMediaEmbedUrl', 'heroMediaImagePath', 'heroMediaPhotoId', 'heroMediaType', 'heroMediaVideoPath', 'heroOverlay', 'id', 'industry', 'insuranceInfo', 'isActive', 'legalName', 'licenseInfo', 'logoBackground', 'logoPath', 'name', 'notificationEmail', 'phone', 'primaryColor', 'registrationNumber', 'secondaryColor', 'serviceArea', 'slug', 'timezone', 'updatedAt', 'whatsappNumber'] as const
   $columns = CompanySchema.$columns
+  @column()
+  declare aboutEn: string | null
+  @column()
+  declare aboutEs: string | null
   @column()
   declare address: string | null
   @column()
@@ -99,6 +103,8 @@ export class CompanySchema extends BaseModel {
   declare registrationNumber: string | null
   @column()
   declare secondaryColor: string | null
+  @column()
+  declare serviceArea: string | null
   @column()
   declare slug: string
   @column()

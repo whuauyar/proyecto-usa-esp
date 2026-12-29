@@ -72,6 +72,11 @@ export default function PublicCompanyPage() {
     root.style.setProperty('--brand-secondary', company.secondaryColor ?? company.primaryColor)
   }, [company])
 
+  // El servidor ya manda título y metaetiquetas en el HTML (data-seo): se quitan al poner las de la página
+  useEffect(() => {
+    if (company || notFound) document.head.querySelectorAll('[data-seo]').forEach((el) => el.remove())
+  }, [company, notFound])
+
   // Logo de la empresa como icono de la pestaña
   useCompanyFavicon(company?.logoUrl, company?.hero?.logoBackground ?? 'white')
 
@@ -90,7 +95,8 @@ export default function PublicCompanyPage() {
 
   const waText = t('public.whatsappText')
   const whatsapp = company.whatsappNumber ? waLink(company.whatsappNumber, waText) : null
-  const description = t('public.metaDescription', {
+  const seo = company.seo?.[i18n.resolvedLanguage === 'es' ? 'es' : 'en']
+  const description = seo?.description ?? t('public.metaDescription', {
     name: company.name,
     industry: company.industry ?? t('public.work'),
   })
@@ -105,11 +111,11 @@ export default function PublicCompanyPage() {
   return (
     <div className="min-h-screen bg-slate-50">
       {/* SEO / OpenGraph (React 19 los lleva al <head>) */}
-      <title>{`${company.name}${company.industry ? ` · ${company.industry}` : ''}`}</title>
+      <title>{seo?.title ?? company.name}</title>
       <meta name="description" content={description} />
       <link rel="canonical" href={pageUrl} />
       <meta property="og:type" content="website" />
-      <meta property="og:title" content={company.name} />
+      <meta property="og:title" content={seo?.title ?? company.name} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={pageUrl} />
       <meta property="og:locale" content={i18n.resolvedLanguage === 'es' ? 'es_US' : 'en_US'} />
@@ -167,6 +173,12 @@ export default function PublicCompanyPage() {
 
       {/* Trabajos */}
       <main className="mx-auto max-w-6xl px-4 py-10">
+        {seo?.about && (
+          <section className="mb-10">
+            <h2 className="text-2xl font-semibold text-slate-900">{t('public.about')}</h2>
+            <p className="mt-2 max-w-3xl whitespace-pre-line text-slate-600">{seo.about}</p>
+          </section>
+        )}
         <h2 className="text-2xl font-semibold text-slate-900">{t('public.work')}</h2>
         <p className="mt-1 text-slate-500">{t('public.workDesc')}</p>
 

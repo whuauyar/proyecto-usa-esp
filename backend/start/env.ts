@@ -97,6 +97,10 @@ export default await Env.create(new URL('../', import.meta.url), {
   ANTHROPIC_API_KEY: Env.schema.string.optional(),
   TRANSLATE_MODEL: Env.schema.string.optional(),
 
+  // Verificación del sitio en Google Search Console y Bing Webmaster Tools (contenido de la metaetiqueta)
+  GOOGLE_SITE_VERIFICATION: Env.schema.string.optional(),
+  BING_SITE_VERIFICATION: Env.schema.string.optional(),
+
   // URL pública del frontend (para el link de la página pública en los correos)
   FRONTEND_URL: Env.schema.string.optional({ format: 'url', tld: false }),
 })
