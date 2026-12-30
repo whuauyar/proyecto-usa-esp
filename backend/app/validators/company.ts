@@ -31,6 +31,9 @@ const optionalFields = {
   isActive: vine.boolean().optional(),
 }
 
+/** Nombre visible del remitente; se guarda en la cuenta de correo de la empresa */
+export const mailFromName = () => vine.string().trim().maxLength(150).nullable().optional()
+
 export const createCompanyValidator = vine.create({
   name: vine.string().trim().minLength(2).maxLength(150),
   slug: slug().unique({ table: 'companies', column: 'slug' }),
@@ -50,5 +53,6 @@ export const updateCompanyValidator = vine.withMetaData<{ companyId: number }>()
     })
     .optional(),
   primaryColor: hexColor().optional(),
+  mailFromName: mailFromName(),
   ...optionalFields,
 })

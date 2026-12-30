@@ -67,7 +67,9 @@
       "defaultLocale": "Default language",
       "isActive": "Active company",
       "notificationEmail": "Email for contact notifications",
-      "registrationNumber": "RI Contractor registration #"
+      "registrationNumber": "RI Contractor registration #",
+      "mailFromNameHelp": "The name customers see when they get an email.",
+      "mailFromNameMissing": "Set up the company email first (Email button)."
     },
     "users": {
       "title": "{{company}} administrators",

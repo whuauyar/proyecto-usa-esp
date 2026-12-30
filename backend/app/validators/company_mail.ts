@@ -1,11 +1,12 @@
 import vine from '@vinejs/vine'
+import { mailFromName } from '#validators/company'
 
 /** 465 usa TLS directo; 587 y 2525, STARTTLS obligatorio */
 export const SMTP_PORTS = [465, 587, 2525] as const
 
 export const companyMailValidator = vine.create({
   fromAddress: vine.string().trim().toLowerCase().email().maxLength(254),
-  fromName: vine.string().trim().maxLength(150).nullable().optional(),
+  fromName: mailFromName(),
   provider: vine.enum(['gmail', 'yahoo', 'icloud', 'other']).optional(),
   host: vine
     .string()

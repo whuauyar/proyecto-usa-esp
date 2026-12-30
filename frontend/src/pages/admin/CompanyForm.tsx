@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError, api, errorMessage } from '../../lib/api'
@@ -88,6 +88,21 @@ export default function CompanyForm({
   // undefined = sin cambios, File = subir, null = quitar
   const [logoChange, setLogoChange] = useState<File | null | undefined>(undefined)
 
+  // Mismo dato que Correo → "Nombre del remitente". undefined = cargando o no se pudo leer
+  const [mail, setMail] = useState<{ fromName: string | null } | null | undefined>(undefined)
+  const [mailFromName, setMailFromName] = useState('')
+  const companyId = company?.id
+
+  useEffect(() => {
+    if (!companyId) return
+    api<{ settings: { fromName: string | null } | null }>(`/admin/companies/${companyId}/mail`)
+      .then(({ settings }) => {
+        setMail(settings)
+        setMailFromName(settings?.fromName ?? '')
+      })
+      .catch(() => {})
+  }, [companyId])
+
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((f) => ({ ...f, [key]: value }))
 
@@ -99,6 +114,7 @@ export default function CompanyForm({
     for (const key of [...TEXT_FIELDS, 'secondaryColor'] as const) {
       body[key] = form[key].trim() === '' ? null : form[key].trim()
     }
+    if (mail) body.mailFromName = mailFromName.trim() || null
     try {
       let saved = company
         ? await api<Company>(`/admin/companies/${company.id}`, { method: 'PATCH', body })
@@ -196,6 +212,22 @@ export default function CompanyForm({
             />
           </Field>
         ))}
+        {company && (
+          <Field
+            label={t('companyMail.fromName')}
+            error={fe.mailFromName}
+            help={mail === null ? t('admin.fields.mailFromNameMissing') : t('admin.fields.mailFromNameHelp')}
+          >
+            <input
+              className="input disabled:bg-slate-50"
+              maxLength={150}
+              disabled={!mail}
+              placeholder={form.name}
+              value={mailFromName}
+              onChange={(e) => setMailFromName(e.target.value)}
+            />
+          </Field>
+        )}
         <Field label={t('contacts.timezone')} error={fe.timezone}>
           <select className="input" value={form.timezone} onChange={(e) => set('timezone', e.target.value)}>
             {(TIMEZONES.includes(form.timezone as (typeof TIMEZONES)[number]) ? TIMEZONES : [form.timezone, ...TIMEZONES]).map((z) => (

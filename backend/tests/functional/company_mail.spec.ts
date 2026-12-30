@@ -248,6 +248,31 @@ test.group('Correo por empresa', (group) => {
     }
   })
 
+  test('el nombre del remitente se edita también desde Editar empresa', async ({
+    client,
+    assert,
+  }) => {
+    const { a, b } = await seed()
+    const sup = await login(client, 'super@mail.test')
+    const edit = (id: number, body: object) =>
+      client.patch(`/admin/companies/${id}`).bearerToken(sup).json(body)
+    await client.put(`/admin/companies/${a.id}/mail`).bearerToken(sup).json(GMAIL)
+    const saved = () => CompanyMailSetting.findByOrFail('company_id', a.id)
+
+    ;(await edit(a.id, { mailFromName: 'Carlos - Acme' })).assertStatus(200)
+    assert.equal((await saved()).fromName, 'Carlos - Acme')
+    assert.equal((await saved()).password, 'abcdefghijklmnop')
+    // Sin el campo no cambia; vacío vuelve al nombre de la empresa
+    await edit(a.id, { phone: '401' })
+    assert.equal((await saved()).fromName, 'Carlos - Acme')
+    await edit(a.id, { mailFromName: null })
+    assert.isNull((await saved()).fromName)
+
+    // Empresa sin correo: se guarda lo demás y no se crea ninguna cuenta
+    ;(await edit(b.id, { mailFromName: 'Nadie', phone: '402' })).assertStatus(200)
+    assert.isNull(await CompanyMailSetting.findBy('company_id', b.id))
+  })
+
   test('rechaza Hotmail/Outlook personal, puertos raros e IP o nombres internos', async ({
     client,
     assert,

@@ -2,6 +2,7 @@ import Company from '#models/company'
 import type { HttpContext } from '@adonisjs/core/http'
 import CompanyTransformer from '#transformers/company_transformer'
 import { createCompanyValidator, updateCompanyValidator } from '#validators/company'
+import { findMailSettings } from '#services/company_mailer'
 import { requestLocale, t } from '#i18n/index'
 
 /**
@@ -28,11 +29,16 @@ export default class CompaniesController {
 
   async update({ params, request, serialize }: HttpContext) {
     const company = await Company.findOrFail(params.id)
-    const payload = await request.validateUsing(updateCompanyValidator, {
+    const { mailFromName, ...payload } = await request.validateUsing(updateCompanyValidator, {
       meta: { companyId: company.id },
     })
     company.merge(payload)
     await company.save()
+    // Es el mismo dato que la pantalla Correo; sin cuenta configurada no hay dónde guardarlo
+    if (mailFromName !== undefined) {
+      const settings = await findMailSettings(company.id)
+      await settings?.merge({ fromName: mailFromName || null }).save()
+    }
     return serialize(CompanyTransformer.transform(company))
   }
 

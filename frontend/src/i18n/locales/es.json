@@ -67,7 +67,9 @@
       "defaultLocale": "Idioma por defecto",
       "isActive": "Empresa activa",
       "notificationEmail": "Correo para avisos de contactos",
-      "registrationNumber": "N.º de registro de contratista (RI)"
+      "registrationNumber": "N.º de registro de contratista (RI)",
+      "mailFromNameHelp": "Es el nombre que ve el cliente al recibir un correo.",
+      "mailFromNameMissing": "Primero configura el correo de la empresa (botón Correo)."
     },
     "users": {
       "title": "Administradores de {{company}}",
